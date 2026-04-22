@@ -1,0 +1,269 @@
+import Analysis from "../../../assets/icons/UserIcon/Analysis";
+import {
+  ProvincialHeadDashboardMainBox, MainButton, ProvencialInternalChart, RequestTypeCard,
+  MainModal, MainCheckBox
+} from "../../../components";
+import { useState, useEffect } from "react";
+import { axiosReq } from "../../../commons/axiosReq";
+import { OrbitProgress } from 'react-loading-indicators';
+
+
+const cards = [
+  {
+    id: 1,
+    title: "درخواست‌های در انتظار بررسی اولیه و بارگزاری گزارش ارزیابی و تعیین زمان جلسه و ارسال دعوتنامه",
+    countLabel: "تعداد پرونده",
+    count: 25,
+    to: "initialReview",
+  },
+  {
+    id: 2,
+    title: "درخواست‌های رفع نقص شده و نیاز به بررسی مجدد و تعیین زمان جلسه",
+    countLabel: "تعداد پرونده",
+    count: 25,
+    to: "defectReReview",
+  },
+  {
+    id: 3,
+    title: "درخواست‌های در انتظار بارگذاری صورتجلسه و ابلاغ نتیجه جلسه هیئت استانی به متقاضی",
+    countLabel: "تعداد پرونده",
+    count: 25,
+    to: "sessionMinutesUpload",
+  },
+  {
+    id: 4,
+    title: "درخواست‌های در انتظار صحت‌سنجی قبض مالیاتی و بررسی کارشناس",
+    countLabel: "تعداد پرونده",
+    count: 25,
+    to: "taxReceiptVerification",
+  },
+  {
+    id: 5,
+    title: "درخواست‌های در انتظار بررسی اطلاعات مکان کاریابی و بررسی کارشناس",
+    countLabel: "تعداد پرونده",
+    count: 25,
+    to: "workplaceInfoReview",
+  },
+  {
+    id: 6,
+    title: "نتیجه ارزیابی سازمان بنادر",
+    countLabel: "تعداد پرونده",
+    count: 25,
+    to: "seaInfoReview",
+  },
+  {
+    id: 7,
+    title: "نتایج ارزیابی حراست",
+    countLabel: "تعداد مجوزها",
+    count: 25,
+    to: "securityEvaluationResults",
+  },
+  {
+    id: 8,
+    title: 'مجوزهای صادر شده',
+    countLabel: "تعداد مجوزها",
+    count: 25,
+    to: "issuedLicenses",
+  },
+];
+const columnOptions = [
+  {
+    label: "تعداد کل درخواست‌های کاریابی داخلی",
+    value: "total_internal_requests",
+  },
+  {
+    label: "تعداد درخواست‌های کاریابی فیزیکی",
+    value: "physical_agency_requests",
+  },
+  {
+    label: "تعداد درخواست‌های کاریابی دریایی",
+    value: "marine_agency_requests",
+  },
+  {
+    label: "تعداد درخواست‌های کاریابی الکترونیکی",
+    value: "electronic_agency_requests",
+  },
+
+
+  {
+    label: "تعداد درخواست‌های در انتظار بررسی اولیه مدارک",
+    value: "pending_initial_document_review_requests",
+  },
+  {
+    label: "تعداد درخواست‌های اعلام نقص شده",
+    value: "deficient_requests",
+  },
+  {
+    label: "تعداد درخواست‌های در انتظار بررسی قبض مالیاتی",
+    value: "pending_tax_receipt_check_requests",
+  },
+];
+const ProvincialInternalRecruitmentDashboard = ({ isDakheli }) => {
+  const [reportModal, setReportModal] = useState(false);
+  const [selectedCols, setSelectedCols] = useState([]);
+  const [provincesResData, setProvincesResData] = useState(null);
+  const [data, setData] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [tableLoading, setTableLoading] = useState([]);
+  const [requests, setRequests] = useState([]);
+  const [filters, setFilters] = useState({
+    fromDate: "",
+    toDate: "",
+    city: "",
+  });
+  const updateFilter = (key, value) => {
+    setFilters(prev => ({
+      ...prev,
+      [key]: value,
+    }));
+  };
+
+  const getTableData = async () => {
+    setTableLoading(true);
+    try {
+      var noe = filters.noeShakhsCo ? filters.noeShakhsCo : "";
+      const response = await axiosReq("expert/GetRequestsChart?shahr=" + filters.city + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate + "&isDakheli=" + true, "get");
+      console.log("Response from getTableData API:");
+      console.log(response?.data?.data)
+
+      if (response?.status === 200 || response?.status === 204) {
+        const list = response?.data?.data ?? [];
+        setData(list);
+      }
+
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+    finally {
+      setTableLoading(false);
+    }
+  };
+
+  const getProvincesList = async () => {
+    if (provincesResData) return;
+    try {
+      const res = await axiosReq("baseInfo/GetProvinces", "get");
+      if ((res?.status === 200 || res?.status === 204)) {
+        var prov = [];
+        res.data.data.forEach(item => {
+
+          prov.push({ id: item.code, name: item.name })
+        });
+        setProvincesResData(prov);
+        console.log(res.data.data);
+      } else {
+        console.warn("Unexpected API structure:", res);
+      }
+    } catch (err) {
+      console.error("❌ Error fetching alerts:", err);
+    }
+  };
+
+  const getRequestStatus = async () => {
+    try {
+      setLoading(true);
+      const res = await axiosReq("expert/GetRequestStatusCount?isDakheli=" + isDakheli, "get");
+      console.log("Response from getRequestStatus API:");
+      console.log(res?.data?.data)
+      if (res?.status === 200 || res?.status === 204) {
+        setRequests(res?.data?.data || []);
+      }
+    } catch (err) {
+      console.log(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    getTableData();
+  }, [filters.fromDate, filters.toDate, filters.city, isDakheli]);
+
+  useEffect(() => {
+    getProvincesList();
+    getRequestStatus();
+    console.log("isDakheli");
+    console.log(isDakheli);
+  }, [isDakheli]);
+
+  return (
+    <div className="w-full pt-[32px] px-[23px]">
+      {tableLoading ?
+        <div className='w-full flex justify-center mt-7'><OrbitProgress variant="dotted" color="#33658A" size="medium" text="" textColor="" /></div>
+        :
+        isDakheli ?
+          <div className="w-full mt-2">
+            <ProvincialHeadDashboardMainBox
+              icon={< Analysis width={
+                24
+              }
+                bold={
+                  3
+                }
+                color={
+                  "#F6AE2D"
+                } />}
+              title={'گزارش نموداری کاریابی‌‌های داخلی استان'}
+              buttonComponent={< MainButton label="گزارش‌گیری" icon={< Analysis color={
+                "#86BBD8"
+              } />
+              } onClick={() => setReportModal(true)} />}
+              mainComponent={< ProvencialInternalChart updateFilter={updateFilter} provincesResData={provincesResData} filterss={filters} data={data} />} />
+          </div>
+          :
+          null
+      }
+      {reportModal && (
+        <MainModal
+          title="گزارش‌گیری"
+          big={true}
+          setShowModal={setReportModal}
+          text={
+
+            <MainCheckBox
+              options={columnOptions}
+              selectedValues={selectedCols}
+              onChange={setSelectedCols}
+              column={false}
+            />
+          }
+          modalButton={
+            <div className="w-full flex justify-center gap-3 mt-6">
+
+              <button
+                onClick={() => setReportModal(false)}
+                className="px-[23px] h-[48px] rounded-[5px] border-none flex justify-center items-center"
+              >
+                <p className="text-[16px] text-black font-IRANYekanMedium">
+                  انصراف
+                </p>
+              </button>
+
+
+              <button
+
+                className="px-[23px] h-[48px] bg-mainOrange rounded-[5px] shadow-mainBlueButtonShadow flex justify-center items-center"
+              >
+                <p className="text-[16px] text-white font-IRANYekanExtra">
+                  دریافت گزارش
+                </p>
+              </button>
+            </div>
+          }
+        />
+      )}
+      {!tableLoading && loading ?
+        <div className='w-full flex justify-center mt-7'><OrbitProgress variant="dotted" color="#33658A" size="medium" text="" textColor="" /></div>
+        :
+        <div className="grid grid-cols-2 md:grid-cols-1 gap-5 mt-5">
+          {requests.map((card, index) => (
+            <RequestTypeCard key={index} {...card} />
+          ))}
+        </div>
+      }
+
+    </div>
+  )
+}
+
+export default ProvincialInternalRecruitmentDashboard;

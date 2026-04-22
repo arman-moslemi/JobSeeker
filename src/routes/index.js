@@ -1,0 +1,291 @@
+import { createBrowserRouter } from "react-router-dom";
+import TicketLayout from "../layouts/TicketLayout";
+
+import {
+    TicketLogin, ExpertLogin, UserTicketListPage, UserTicketShowPage, ExpertTicketShowPage,
+    ExpertTicketList, VerifyLogin, MainLogin, ExpertForget, VerifyExpert, ChangePasswordExpertPage,
+    RequestInformationPage,
+    SecurityInternalRequestDetail,
+    SecurityRequestsHistory,
+    SetadDetailReport,
+    ExpertMainLogin,
+    UserRequestInformationForm,
+    ProvincialExternalRecruitmentDashboard,
+    FAQ,
+    ContactUs,
+    AdminDashboardPage,
+    AdminUsersList,
+    AdminIncreaseTime,
+    ProvincialReport,
+    OldManagerList,
+
+
+
+} from "../pages";
+import TicketUserLayout from "../layouts/TicketUserLayout";
+import ExpertTicketListPage from "../pages/Ticket/ExpertTicketListPage";
+import UserLayout from "../layouts/UserLayout";
+import ProvincialHeadLayout from "../layouts/ProvincialHeadLayout";
+import SetadLayout from "../layouts/SetadLayout";
+import SecurityLayout from "../layouts/SecurityLayout";
+import CentralLayout from "../layouts/CentralLayout";
+import ProvincialMemberLayout from "../layouts/ProvincialMemberLayout";
+import {
+    UserDashboardPage, UserRequestsHistoryPage, UserLicensesPage, UserNoticesPage, UserProtestsPage, UserDocumentationPage,
+    UserSupportPage, UserRequestInformationPage, UserRequestInformationAdditionalPage, UserRequestInformationEmploymentPage,
+    UserRequestInformationJobPage, UserRequestInformationPersonalPage, UserRequestInformationUploadDocumentsPage
+    , ProvincialHeadDashboard, ProvincialInternalRecruitmentDashboard, ProvencialInternalInitialReview, ProvencialInternalInitialReviewDetail
+    , OldAgenciesListPage, OldAgenciesDetailPage, AddOldAgency, ProvencialUsersList, ProvincialAddUser,
+    SetadDashboardPage, SetadChangePassPage, SignListPage, SetadStatisticalReportsPage, SetadForgetPass,
+    SecurityDashboardPage, SecurityInternalRequests, CentralDashboardPage, CentralSubmittedAppeals,
+    CentralSubmittedAppealsDetail, ProvincialMemberNewRequest, ProvincialMemberRequestDetail, ProvincialMemberRequestHistory,
+    SetadMessageDetail, SetadMessageList, KaryabiList, UserNewTicketPage, ProvincialHeadViewRequestsStepsPage
+} from "../pages";
+import AdminLayout from "../layouts/AdminLayout";
+
+export const router = createBrowserRouter([
+
+    {
+        element: <TicketLayout />,
+        errorElement: (
+            <h3 className="text-center">Nothing !</h3>
+        ),
+        children: [
+            {
+                // path: '/ticketLogin',
+                // element: <TicketLogin />,
+                path: '/',
+                element: <TicketLogin />,
+            },
+
+            {
+                path: '/expertLogin',
+                element: <ExpertLogin />,
+
+            }
+            ,
+            {
+                path: '/verifyExpert',
+                element: <VerifyExpert />,
+
+            },
+            {
+                path: '/verify',
+                element: <VerifyLogin />,
+
+            },
+            {
+                path: '/forgetPassword',
+                element: <ExpertForget />,
+
+            },
+
+            {
+                path: '/changePassword',
+                element: <ChangePasswordExpertPage />,
+
+            },
+
+        ],
+    },
+    {
+        element: <TicketUserLayout />,
+        errorElement: (
+            <h3 className="text-center">Nothing !</h3>
+        ),
+        children: [
+            {
+                path: '/userTicketList',
+                element: <UserTicketListPage />,
+
+            },
+            {
+                path: '/userTicketShow',
+                element: <UserTicketShowPage />,
+
+            },
+            {
+                path: '/expertTicketShow',
+                element: <ExpertTicketShowPage />,
+
+            },
+            {
+                path: '/expertTicketList',
+                element: <ExpertTicketListPage />,
+
+            },
+        ],
+    },
+    {
+        element: <UserLayout />,
+        path: '/user',
+        errorElement: (
+            <h3 className="text-center">Nothing !</h3>
+        ),
+        children: [
+
+            { path: 'dashboard', element: <UserDashboardPage /> },
+            { path: 'requestsHistory', element: <UserRequestsHistoryPage /> },
+            { path: 'licenses', element: <UserLicensesPage /> },
+            { path: 'notices', element: <UserNoticesPage /> },
+            { path: 'protests', element: <UserProtestsPage /> },
+            { path: 'documentation', element: <UserDocumentationPage /> },
+            { path: 'support', element: <UserSupportPage /> },
+            { path: 'newTicket', element: <UserNewTicketPage /> },
+            {
+                path: 'requestInformation', element: <UserRequestInformationPage />, errorElement: (<h3 className="text-center">No Information !</h3>),
+                children: [
+
+                    { path: 'additional', element: <UserRequestInformationAdditionalPage /> },
+                    { path: 'employment', element: <UserRequestInformationEmploymentPage /> },
+                    { path: 'job', element: <UserRequestInformationJobPage /> },
+                    { path: 'personal', element: <UserRequestInformationPersonalPage /> },
+                    { path: 'uploadDocuments', element: <UserRequestInformationUploadDocumentsPage /> },
+                    { path: 'form', element: <UserRequestInformationForm /> },
+                ],
+            },
+
+        ],
+    },
+    {
+        element: <ProvincialHeadLayout />,
+        path: '/provincial',
+        errorElement: (
+            <h3 className="text-center">Nothing !</h3>
+        ),
+        children: [
+
+            { path: 'dashboard', element: <ProvincialHeadDashboard /> },
+
+
+
+            { path: 'internal/dashboard', element: <ProvincialInternalRecruitmentDashboard isDakheli={true} /> },
+            { path: 'external/dashboard', element: <ProvincialInternalRecruitmentDashboard isDakheli={false} /> },
+            { path: 'internal/:requestType', element: <ProvencialInternalInitialReview isDakheli={true} /> },
+            { path: 'external/:requestType', element: <ProvencialInternalInitialReview isDakheli={false} /> },
+            { path: 'internal/:requestType/:requestId', element: <ProvencialInternalInitialReviewDetail isDakheli={true} /> },
+            { path: 'external/:requestType/:requestId', element: <ProvencialInternalInitialReviewDetail isDakheli={false} /> },
+            { path: 'requestsStepsPage', element: <ProvincialHeadViewRequestsStepsPage /> },
+            { path: 'oldAgenciesList', element: <OldAgenciesListPage /> },
+            { path: 'oldAgenciesList/detail', element: <OldAgenciesDetailPage /> },
+            { path: 'addOldAgency', element: <AddOldAgency /> },
+            { path: 'usersList', element: <ProvencialUsersList /> },
+            { path: 'usersList/add', element: <ProvincialAddUser /> },
+            {
+                path: 'requestInformation', element: <RequestInformationPage />, errorElement: (<h3 className="text-center">No Information !</h3>),
+            },
+            { path: 'report', element: <ProvincialReport /> },
+            { path: 'oldManagerList', element: <OldManagerList /> }
+        ],
+    },
+    {
+        element: <SetadLayout />,
+        path: '/setad',
+        errorElement: (
+            <h3 className="text-center">Nothing !</h3>
+        ),
+        children: [
+
+            { path: 'dashboard', element: <SetadDashboardPage /> },
+            { path: 'staticalReport', element: <SetadStatisticalReportsPage /> },
+            { path: 'detailReport', element: <SetadDetailReport /> },
+            { path: 'signList', element: <SignListPage /> },
+            { path: 'changepassword', element: <SetadChangePassPage /> },
+            { path: 'message', element: <SetadMessageList /> },
+            { path: 'message/view', element: <SetadMessageDetail /> },
+
+        ],
+    }, {
+        element: <SecurityLayout />,
+        path: '/security',
+        errorElement: (
+            <h3 className="text-center">Nothing !</h3>
+        ),
+        children: [
+
+            { path: 'dashboard', element: <SecurityDashboardPage /> },
+            { path: 'internalRequest', element: <SecurityInternalRequests /> },
+            { path: 'internalRequest/detail', element: <SecurityInternalRequestDetail /> },
+            { path: 'requestsHistory', element: <SecurityRequestsHistory /> },
+
+        ],
+    }, {
+        element: <CentralLayout />,
+        path: '/central',
+        errorElement: (
+            <h3 className="text-center">Nothing !</h3>
+        ),
+        children: [
+
+            { path: 'dashboard', element: <CentralDashboardPage /> },
+            { path: 'submittedAppeals', element: <CentralSubmittedAppeals /> },
+            { path: 'submittedAppeals/detail', element: <CentralSubmittedAppealsDetail /> },
+            { path: 'requestsHistory', element: <SecurityRequestsHistory /> },
+
+        ],
+    }, {
+        element: <ProvincialMemberLayout />,
+        path: '/provincialMember',
+        errorElement: (
+            <h3 className="text-center">Nothing !</h3>
+        ),
+        children: [
+
+            { path: 'newRequest', element: <ProvincialMemberNewRequest /> },
+            { path: 'request/detail', element: <ProvincialMemberRequestDetail /> },
+            { path: 'requestHistory', element: <ProvincialMemberRequestHistory /> },
+
+
+        ],
+    }, {
+        element: <AdminLayout />,
+        path: '/admin',
+        errorElement: (
+            <h3 className="text-center">Nothing !</h3>
+        ),
+        children: [
+
+            { path: 'dashboard', element: <AdminDashboardPage /> },
+            { path: 'usersList', element: <AdminUsersList /> },
+            { path: 'increaseTime', element: <AdminIncreaseTime /> }
+
+
+
+        ],
+    },
+    {
+
+        path: "/karyabiLogin",
+        element: <MainLogin />,
+        errorElement: <h3 className="text-center">Nothing !</h3>,
+    },
+    {
+
+        path: "/karyabiList",
+        element: <KaryabiList />,
+        errorElement: <h3 className="text-center">Nothing !</h3>,
+    },
+    {
+
+        path: "/faq",
+        element: <FAQ />,
+        errorElement: <h3 className="text-center">Nothing !</h3>,
+    },
+    {
+
+        path: "/contact-us",
+        element: <ContactUs />,
+        errorElement: <h3 className="text-center">Nothing !</h3>,
+    },
+    {
+        path: "/expertMainLogin",
+        element: <ExpertMainLogin />,
+        errorElement: <h3 className="text-center">Nothing !</h3>,
+    },
+    {
+        path: "/forgetPass",
+        element: <SetadForgetPass />,
+        errorElement: <h3 className="text-center">Nothing !</h3>,
+    },
+
+])

@@ -1,0 +1,154 @@
+import React, { useState } from 'react';
+import { useNavigate } from "react-router-dom";
+import { MainInput2, MainRadioInput, DashboardTable1, UploadFile, MainModal } from "../..";
+import NoData from '../../../assets/icons/UserIcon/NoData';
+import Download from '../../../assets/icons/UserIcon/Download';
+import Eye from '../../../assets/icons/UserIcon/Eye';
+import MainSearch from '../../../assets/icons/UserIcon/MainSearch';
+import Ok from '../../../assets/icons/UserIcon/Ok';
+import Warning from '../../../assets/icons/UserIcon/Warning';
+import NotOk from '../../../assets/icons/UserIcon/NotOk';
+
+
+const list1 = [
+    {
+        id: 1,
+        name: 'عکس 4*3',
+    },
+    {
+        id: 2,
+        name: 'اساسنامه شرکت',
+    },
+    {
+        id: 3,
+        name: 'مستندات وب‌سایت (اسکرین شات از صفحه اصلی سایت)',
+    },
+    {
+        id: 4,
+        name: 'مدرک زبان ...',
+    },
+]
+
+const tableColumns1 = [
+    {
+        name: 'name',
+        title: <div className='w-full flex justify-start'><p className='text-[18px] font-IRANYekanExtra'>نام فایل</p></div>,
+    },
+    {
+        name: 'type',
+        title: <div className='w-full flex justify-center'><p className='text-[18px] font-IRANYekanExtra'>نوع فایل</p></div>,
+    },
+    {
+        name: 'Operation',
+        title: <div className='w-full flex justify-end pl-14'><p className='text-[18px] font-IRANYekanExtra'>عملیات</p></div>,
+    }
+];
+
+
+
+const tableColumns2 = [
+    {
+        name: 'title',
+        title: <div className='w-full flex justify-start'><p className='text-[18px] font-IRANYekanExtra'>گام</p></div>,
+    },
+    {
+        name: 'date',
+        title: <div className='w-full flex justify-center'><p className='text-[18px] font-IRANYekanExtra'>آخرین تاریخ به‌روزرسانی</p></div>,
+    },
+    {
+        name: 'status',
+        title: <div className='w-full flex justify-center'><p className='text-[18px] font-IRANYekanExtra'>وضعیت</p></div>,
+    }
+
+];
+
+const tableData2 = [
+    {
+        title: <p className="text-[15px] font-IRANYekanMedium">بررسی اولیه مدارک</p>,
+        date: <p className="text-[15px] font-IRANYekanMedium">1404/05/02</p>,
+        status: <div className='w-full flex justify-center'><div className='w-[30px] h-[30px] rounded-full bg-lightGreen flex justify-center items-center'><Ok /></div></div>,
+
+    },
+    {
+        title: <p className="text-[15px] font-IRANYekanMedium">ارسال دعوت‌نامه برای هیئت استانی</p>,
+        date: <p className="text-[15px] font-IRANYekanMedium">1404/05/02</p>,
+        status: <div className='w-full flex justify-center'><div className='w-[30px] h-[30px] rounded-full bg-lightGreen flex justify-center items-center'><Ok /></div></div>,
+
+    },
+    {
+        title: <p className="text-[15px] font-IRANYekanMedium">بررسی قبض مالیاتی</p>,
+        date: <p className="text-[15px] font-IRANYekanMedium">1404/05/02</p>,
+        status: <div className='w-full flex justify-center'><div className='w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center'><Warning /></div></div>,
+
+    },
+    {
+        title: <p className="text-[15px] font-IRANYekanMedium">درخواست شما رد شد.</p>,
+        date: <p className="text-[15px] font-IRANYekanMedium">1404/05/02</p>,
+        status: <div className='w-full flex justify-center'><div className='w-[30px] h-[30px] rounded-full bg-lightRed flex justify-center items-center'><NotOk /></div></div>,
+    },
+
+];
+
+
+
+
+const RequestInformationUploadDocumentsPage = () => {
+
+    const navigate = useNavigate();
+    const [isFile, setIsFile] = useState(true);
+    const [showSuccessModal, setShowSuccessModal] = useState(false);
+    const [showRejectReasonModal, setShowRejectReasonModal] = useState(false);
+    const [protest, setProtest] = useState(false);
+
+    const tableData1 = [
+        {
+            name: <>{protest ? <p className="text-[14px] text-mainOrange font-IRANYekanMedium">Pic.png</p>
+                : <p className="text-[14px] font-IRANYekanMedium">Pic.png</p>
+            }</>,
+            type: <> {protest ? <p className="text-[14px] text-mainOrange font-IRANYekanMedium">عکس پرسنلی 4*3</p>
+                : <p className="text-[14px] font-IRANYekanMedium">عکس پرسنلی 4*3</p>
+            } </>,
+            Operation: <> {protest ? <div className='flex justify-end items-center'><button onClick={() => setShowRejectReasonModal(true)} className='px-[7px] h-[26px] bg-mainOrange rounded-[5px] flex justify-center items-center'><p className='text-[14px] text-white font-IRANYekanMedium'>مشاهده علت و بارگزاری مجدد</p></button></div>
+                : <div className='flex justify-end items-center pl-[46px]'><button className='w-[30px] h-[30px] rounded-full bg-lightBlue flex justify-center items-center ml-[6px]'><Download /></button><button className='w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center'><Eye color={'#F6AE2D'} /></button></div>
+            }</>,
+        },
+        {
+            name: <p className="text-[14px] font-IRANYekanMedium">اساسنامه.pdf</p>,
+            type: <p className="text-[14px] font-IRANYekanMedium">اساسنامه شرکت</p>,
+            Operation: <div className='flex justify-end items-center pl-[46px]'>
+                <button className='w-[30px] h-[30px] rounded-full bg-lightBlue flex justify-center items-center ml-[6px]'><Download /></button>
+                </div>,
+        }
+    ];
+
+    return (
+        <>
+            <div className="w-full pb-[40px] pt-[40px] px-[100px]">
+                <div className="w-full px-[50px]">
+               
+                    {isFile &&
+                        <div className="col-span-3 mt-[50px] ">
+                            <p className="text-[18px] font-IRANYekanExtra mb-[11px] px-[28px]">مدارک و مستندات بارگزاری شده</p>
+                            <div className="w-full px-[28px]"><DashboardTable1 data={tableData1} columns={tableColumns1} /></div>
+                         
+                        </div>
+                    }
+                    {!isFile && !protest &&
+                        <div className='w-full flex flex-col items-center'>
+                            <div><NoData /></div>
+                            <p className='text-[20px] text-mainOrange font-IRANYekanExtra mt-4'>تاکنون هیچ فایلی بارگزاری نشده است !</p>
+                        </div>
+                    }
+
+                </div>
+
+
+              
+
+            </div>
+          
+        </>
+    )
+}
+
+export default RequestInformationUploadDocumentsPage;

@@ -1,0 +1,42 @@
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import "./assets/fonts/stylesheet.css";
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-size: cover;
+  background-image: url('../src/assets/img/MainLoginBg.png');
+  direction: rtl;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
+}
+.captcha canvas{
+  height: 48px;
+  border-radius: 5px;
+}
+@media screen and (max-width:427px) {
+
+  .captcha canvas{
+  height: 48px;
+  border-radius: 5px;
+  width: 100px !important;
+}
+}
+@media screen and (max-width:365px) {
+
+  .captcha canvas{
+  height: 48px;
+  border-radius: 5px;
+  width: 180px !important;
+}
+}

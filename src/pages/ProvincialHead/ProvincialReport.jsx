@@ -1,0 +1,198 @@
+// src/pages/Provincial/ProvincialReport.jsx
+import React, { useMemo, useState, useEffect } from "react";
+import { MainInput2, MainTable2, MainButton } from "../../components";
+import Analysis from "../../assets/icons/UserIcon/Analysis";
+import { axiosReq } from "../../commons/axiosReq";
+import { OrbitProgress } from 'react-loading-indicators';
+
+
+const tableColumns = [
+  { name: "row", title: <div className="w-full flex justify-start"><p>ردیف</p></div> },
+  { name: "fullName", title: <div className="w-full flex justify-start"><p>نام و نام خانوادگی</p></div> },
+  { name: "trackingCode", title: <div className="w-full flex justify-center"><p>کد رهگیری</p></div> },
+  { name: "nationalCode", title: <div className="w-full flex justify-center"><p>کد ملی</p></div> },
+  { name: "agencyName", title: <div className="w-full flex justify-center"><p>نام کاریابی</p></div> },
+  { name: "city", title: <div className="w-full flex justify-center"><p>شهرستان</p></div> },
+];
+
+const baseRows = [
+  {
+    id: 1,
+    fullName: "علی الهیاری",
+    trackingCode: "۱۲۵۶۹۸۴۵۶۵۶",
+    nationalCode: "۰۰۲۰۳۶۹۸۵۲",
+    agencyName: "فراپویش نماد تهرانیان",
+    city: "تهران",
+  },
+  {
+    id: 2,
+    fullName: "زهرا محمدی",
+    trackingCode: "۹۸۷۴۵۲۱۰۳۳",
+    nationalCode: "۰۰۵۷۸۹۶۵۴۲",
+    agencyName: "توسعه هوشمند ورنا ایرانیان",
+    city: "اصفهان",
+  },
+  {
+    id: 3,
+    fullName: "مهدی رضایی",
+    trackingCode: "۷۴۵۶۱۲۳۹۸۰",
+    nationalCode: "۱۴۰۰۵۶۳۲۱۴",
+    agencyName: "رهپویان ایرانیان",
+    city: "مشهد",
+  },
+];
+
+const ProvincialReport = () => {
+
+  const [page, setPage] = useState(1);
+  const [row, setRow] = useState(10);
+  const [count, setCount] = useState();
+  const [tableData, setTableData] = useState([]);
+  const [tableLoading, setTableLoading] = useState(true);
+
+  const [filters, setFilters] = useState({
+    nationalCode: "",
+    trackingCode: "",
+    agencyName: "",
+  });
+  const updateFilter = (key, value) => {
+    setFilters(prev => ({
+      ...prev,
+      [key]: value,
+    }));
+  };
+
+  const getTableData = async () => {
+    setTableLoading(true);
+    try {
+      var noe = filters.noeShakhsCo ? filters.noeShakhsCo : "";
+      const response = await axiosReq("expert/GetEstelam?pageNumber=" + page + "&pageSize=" + row + "&nationalCode=" + filters.nationalCode + "&rahgiriCode=" + filters.trackingCode + "&karyabiName=" + filters.agencyName, "get");
+      console.log("Response from getTableData API:");
+      console.log(response)
+
+      if (response?.status === 200 || response?.status === 204) {
+        var prot = []
+        setCount(response.data?.count)
+        const list = response?.data?.data?.data ?? [];
+        const mapped = list.map((u, index) => ({
+          id: index + 1,
+          fullName: u.fullName,
+          trackingCode: u.rahgiriCode,
+          nationalCode: u.nationalCode,
+          agencyName: u.karyabiName,
+          city: u.shahrestanName,
+        }));
+
+        setTableData(mapped);
+      }
+
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+    finally {
+      setTableLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    getTableData();
+  }, []);
+
+  const tableData1 = tableData.map((row) => ({
+    row: (
+      <div className="w-full flex justify-start"><p>{row.id}</p></div>
+    ),
+    fullName: (
+      <div className="w-full flex justify-start"><p>{row.fullName}</p></div>
+    ),
+    trackingCode: (
+      <div className="w-full flex justify-center"><p>{row.trackingCode}</p></div>
+    ),
+    nationalCode: (
+      <div className="w-full flex justify-center"><p>{row.nationalCode}</p></div>
+    ),
+    agencyName: (
+      <div className="w-full flex justify-center text-center"><p>{row.agencyName}</p></div>
+    ),
+    city: (
+      <div className="w-full flex justify-center"><p>{row.city}</p></div>
+    ),
+  }));
+
+
+  return (
+    <div className="w-full px-[23px] pt-[57px] pb-[70px]">
+      <div className="w-full rounded-[15px] bg-white px-[24px] pt-[30px] pb-[70px]">
+        {/* عنوان صفحه */}
+        <div className="w-full flex items-center justify-between">
+          <p className="font-IRANYekanExtra text-[18px] text-black">
+            استعلام و گزارش‌گیری
+          </p>
+
+          <div className="w-[160px]">
+            <MainButton
+              label="گزارش‌گیری"
+              icon={<Analysis color={"#86BBD8"} />}
+              onClick={() => console.log("TODO: گزارش‌گیری")}
+            />
+          </div>
+        </div>
+
+        {/* ردیف فیلترها + دکمه‌ها (همه در یک خط) */}
+        <div className="w-full mt-6 grid grid-cols-12 gap-3 items-end">
+          {/* 1) نام کاریابی */}
+          <div className="col-span-4 md:col-span-6 xs:col-span-12">
+            <MainInput2
+              label="جستجو بر اساس نام کاریابی"
+              holder="مثلاً فراپویش..."
+              value={filters.agencyName}
+              onChange={(e) => updateFilter('agencyName', e.target.value)}
+
+            />
+          </div>
+
+          {/* 2) کد رهگیری */}
+          <div className="col-span-3 md:col-span-6 xs:col-span-12">
+            <MainInput2
+              label="کد رهگیری"
+              holder="مثلاً 125698..."
+              value={filters.trackingCode}
+              onChange={(e) => updateFilter('trackingCode', e.target.value)}
+
+            />
+          </div>
+
+          {/* 3) کد ملی */}
+          <div className="col-span-3 md:col-span-6 xs:col-span-12">
+            <MainInput2
+              label="کد ملی"
+              holder="مثلاً 0012345678"
+              value={filters.nationalCode}
+              onChange={(e) => updateFilter('nationalCode', e.target.value)}
+
+            />
+          </div>
+
+          {/* دکمه‌ها کنار اینپوت‌ها */}
+          <div className="col-span-2 md:col-span-6 xs:col-span-12 flex gap-2 justify-end">
+            {/* سرچ */}
+            <div className="w-[140px]">
+              <MainButton onClick={() => getTableData()} label="جستجو" />
+            </div>
+          </div>
+        </div>
+
+        {/* جدول */}
+        <div className="w-full mt-6">
+          {tableLoading ?
+            <div className='w-full flex justify-center'><OrbitProgress variant="dotted" color="#33658A" size="medium" text="" textColor="" /></div>
+            :
+            <MainTable2 data={tableData1} columns={tableColumns} />
+          }
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ProvincialReport;

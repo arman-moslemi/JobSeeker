@@ -1,0 +1,44 @@
+@font-face {
+    font-family: 'IRANYekanMedium';
+    src: url('IRANYekanFN-Medium.woff2') format('woff2'),
+        url('IRANYekanFN-Medium.woff') format('woff'),
+        url('IRANYekanFN-Medium.ttf') format('truetype');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'IRANYekanBold';
+    src: url('IRANYekanFN-Bold.woff2') format('woff2'),
+        url('IRANYekanFN-Bold.woff') format('woff'),
+        url('IRANYekanFN-Bold.ttf') format('truetype');
+    font-weight: bold;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'IRANYekanExtra';
+    src: url('IRANYekanFN-ExtraBold.woff2') format('woff2'),
+        url('IRANYekanFN-ExtraBold.woff') format('woff'),
+        url('IRANYekanFN-ExtraBold.ttf') format('truetype');
+    font-weight: bold;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+
+    font-family: 'BTitr';
+    src:
+        url('BTitr.ttf') format('truetype');
+
+}
+@font-face {
+    font-family: 'Nastaligh';
+    src : url('Nastaligh.ttf') format('truetype');
+    font-weight: bold;
+    font-style: normal;
+    font-display: swap;
+}
