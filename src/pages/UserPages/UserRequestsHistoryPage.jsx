@@ -204,7 +204,7 @@ const UserRequestsHistoryPage = () => {
         employmentType: <div className='w-full flex justify-center'><p>{data.employmentType}</p></div>,
         date: <div className='w-full flex justify-center'><p>{data.date}</p></div>,
         latestStatus: <div className='w-full flex justify-center'><div onClick={() => { setSelectedStatus(data.latestStatus); setViewInfoModal(true); }} className='cursor-pointer'><Info /></div></div>,
-        view: <div className='w-full flex justify-end pl-12'><button onClick={() => navigate("/user/requestInformation/personal", { state: data.view })} className='w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center'><Eye color={'#F6AE2D'} /></button></div>,
+        view: <div className='w-full flex justify-end pl-12'><button onClick={() => navigate(`/user/requestInformation/personal?edit=${data.view}`)} className='w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center'><Eye color={'#F6AE2D'} /></button></div>,
 
     }));
 

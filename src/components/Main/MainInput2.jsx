@@ -101,30 +101,27 @@ const MainInput2 = ({ label, leftIcon, necessary, disable, value, holder, listBo
 
 
                 :
-                listBox ?
-                    <div className='w-full mt-2 '>
+                listBox ? (
+                    <div className='w-full mt-2'>
                         <Listbox onFocus={onClick} value={selectedNumberOfContents} onChange={(e) => { setSelectedNumberOfContents(e); onChange(e) }}>
-                            {/* <Label className="block text-sm/6 font-medium text-gray-900">Assigned to</Label> */}
                             <div className="relative w-full">
-                                <ListboxButton className="relative w-full h-[40px] cursor-default rounded-md bg-white py-1 px-2 text-right  ring-[1px] ring-inset ring-inputBorderGreen focus:outline-none  focus:ring-indigo-500 sm:text-sm/6">
+                                <ListboxButton className="relative w-full h-[40px] cursor-default rounded-md bg-white py-1 px-2 text-right ring-[1px] ring-inset ring-inputBorderGreen">
                                     <span className="flex items-center">
                                         {defaultVal ?
-
-                                            <span className="ml-3 block truncate font-IRANYekanMedium text-[16px]">{listItems.find(x => x.id == defaultVal)?.name}</span>
-
+                                            <span className="ml-3 truncate font-IRANYekanMedium text-[16px]">
+                                                {listItems?.find(x => x.id == defaultVal)?.name}
+                                            </span>
                                             :
-                                            selectedNumberOfContents.name ?
-                                                <span className="ml-3 block truncate font-IRANYekanMedium text-[15px]">{selectedNumberOfContents.name}</span>
+                                            selectedNumberOfContents?.name ?
+                                                <span className="ml-3 truncate font-IRANYekanMedium text-[15px]">
+                                                    {selectedNumberOfContents.name}
+                                                </span>
                                                 :
-                                                selectedNumberOfContents.title ?
-                                                    <span className="ml-3 block truncate font-IRANYekanMedium text-[15px]">{selectedNumberOfContents.title}</span>
+                                                listBoxHolder ?
+                                                    <span className="ml-3 truncate font-IRANYekanBold text-[15px]">{listBoxHolder}</span>
                                                     :
-                                                    listBoxHolder ?
-                                                        <span className="ml-3 block truncate font-IRANYekanBold text-[15px] ">{listBoxHolder}</span>
-                                                        :
-                                                        <span className="ml-3 block truncate font-IRANYekanBold text-[15px] ">انتخاب کنید</span>
+                                                    <span className="ml-3 truncate font-IRANYekanBold text-[15px]">انتخاب کنید</span>
                                         }
-
                                     </span>
                                     <span className="pointer-events-none absolute inset-y-0 left-0 ml-3 flex items-center pr-2">
                                         <Down color={'#7b7b7d'} size={'14px'} />
@@ -133,26 +130,24 @@ const MainInput2 = ({ label, leftIcon, necessary, disable, value, holder, listBo
 
                                 <ListboxOptions
                                     transition
-                                    className="z-50 absolute z-10 mt-[3px] max-h-56 w-full overflow-auto border-[1px] border-darkGray rounded-md bg-white  text-base shadow-lg focus:outline-none data-[closed]:data-[leave]:opacity-0 data-[leave]:transition data-[leave]:duration-100 data-[leave]:ease-in sm:text-sm"
+                                    className="absolute mt-[3px] max-h-56 w-full overflow-auto border border-darkGray rounded-md bg-white shadow-lg z-50"
                                 >
                                     {listItems?.map((item) => (
                                         <ListboxOption
                                             key={item.id}
                                             value={item}
-                                            className="group relative cursor-default select-none py-[7px] px-3 text-gray-900 border-b-[1px] border-dGray hover:bg-disableGray text-[12px] data-[focus]:bg-bgGray"
+                                            className="cursor-default py-[7px] px-3 text-[12px] hover:bg-disableGray"
                                         >
-                                            <div className="flex items-center">
-                                                <span className="ml-3 block truncate font-IRANYekanMedium text-[14px] text-darkGray  group-data-[selected]:font-IRANYekanBold">
-                                                    {item.name ? item.name : item.title}
-                                                </span>
-                                            </div>
+                                            <span className="ml-3 truncate font-IRANYekanMedium text-[14px]">{item.name || item.title}</span>
                                         </ListboxOption>
                                     ))}
                                 </ListboxOptions>
                             </div>
                         </Listbox>
                     </div>
-                    :
+                ) :
+
+
                     listBoxM1 ?
                         <div className='w-full mt-2 '>
                             <Listbox value={selectedNumberOfContents} onChange={(e) => { setSelectedNumberOfContents(e); onChange(e) }}>
