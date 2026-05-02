@@ -118,6 +118,7 @@ const UserDashboardPage = () => {
                     requestType: u.requestType,
                     employmentType: u.karyabiType,
                     date: moment(u.insertDate).locale("fa").format("jYYYY/jMM/jDD"),
+                    idm: u.idm,
                 }));
                 const mapped2 = list2.map((u, index) => ({
                     number: u.requestNumber,
@@ -164,6 +165,7 @@ const UserDashboardPage = () => {
         title: data.requestType,
         type: data.employmentType,
         date: data.date,
+        idm: data.idm,
     }));
 
     useEffect(() => {

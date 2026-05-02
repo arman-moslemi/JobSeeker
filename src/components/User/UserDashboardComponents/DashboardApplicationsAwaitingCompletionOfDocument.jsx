@@ -14,7 +14,8 @@ const DashboardApplicationsAwaitingCompletionOfDocument = ({ mainData }) => {
                     <div className="w-[150px]">
                         <MainButton
                             label={'تکمیل مدارک'}
-                            onClick={() => navigate('/user/requestInformation/personal')}
+
+                            onClick={() => navigate(`/user/requestInformation/personal?edit=${mainData.idm}`)}
                             className="h-[48px] min-w-[139px] bg-mainBlue px-5 flex justify-center items-center rounded-[5px] shadow-mainBlueButtonShadow " />
 
 

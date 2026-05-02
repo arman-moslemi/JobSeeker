@@ -142,7 +142,8 @@ const DashboardRequestRow = ({ mainData }) => {
             {open && <div className="border-t-[1px] px-10 z940:px-2 border-borderGray flex flex-col items-center min-w-[750px] ">
                 <div className='mt-10 z940:mt-2 z940:mb-2 mb-[22px] w-full'><DashboardTable1 data={tableData1} columns={tableColumns1} /></div>
                 <button
-                    onClick={() => navigate("/user/requestInformation/personal")}
+
+                    onClick={() => navigate(`/user/requestInformation/personal?edit=${mainData.idm}`)}
                     className='flex justify-center items-center px-[9px] py-[9px] bg-mainBlue rounded-[5px] shadow-mainBlueButtonShadow mb-[24px]'>
                     <p className='text-[18px] z940:text-[16px] text-white font-IRANYekanExtra'>مشاهده درخواست</p>
                 </button>
