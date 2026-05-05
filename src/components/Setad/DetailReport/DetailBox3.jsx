@@ -1,110 +1,174 @@
-import React, { useMemo, useState } from "react";
+import React, { useState, useEffect } from "react";
 import { MainButton, MainInput2, MainTable2 } from "../..";
 import Analysis from "../../../assets/icons/UserIcon/Analysis";
 import Eye from "../../../assets/icons/UserIcon/Eye";
 import Ok from "../../../assets/icons/UserIcon/Ok";
-import RedCross from "../../../assets/icons/UserIcon/RedCross";
 import Cross from "../../../assets/icons/UserIcon/Cross";
+import { axiosReq } from "../../../commons/axiosReq";
+
 // نوع کاریابی
 const jobTypeOptions = [
-  { id: 1, name: "همه انواع کاریابی" },
-  { id: 2, name: "کاریابی داخلی - فیزیکی" },
+  { id: 0, name: "همه انواع کاریابی" },
+  { id: 1, name: "کاریابی داخلی - فیزیکی" },
   { id: 3, name: "کاریابی داخلی - الکترونیکی" },
   { id: 4, name: "کاریابی داخلی - دریایی" },
-  { id: 5, name: "کاریابی خارجی" },
+  { id: 2, name: "کاریابی خارجی" },
 ];
 
-// نوع مجوز
+// نوع مجوز (فعلاً در متد C# نداریم، اگر بعداً اضافه شد، اینجا را هم هماهنگ کن)
 const licenseTypeOptions = [
-  { id: 1, name: "همه انواع مجوز" },
+  { id: 0, name: "همه انواع مجوز" },
   { id: 2, name: "صدور" },
   { id: 3, name: "تمدید" },
 ];
-
-// دیتای تستی (یک سناریوی ساده شبیه موکاپ)
-const mockRows = (provinceName) => {
-  if (!provinceName) return [];
-
-  return [
-    {
-      id: 1,
-      city: "تهران",
-      fullName: "علی رسوا‌زاده آشتی",
-      nationalId: "00201422345",
-      agencyName: "توسعه هوشمند ورنا ایرانیان",
-      jobType: "داخلی - الکترونیکی",
-      licenseType: "صدور مجوز کاریابی",
-      regDateApplicant: "1404/05/02",
-      regDateLastStatus: "1404/05/12",
-      status: "صدور",
-      docsDeadline: "1404/05/20",
-      judgeDeadline: "1404/05/30",
-      oldAgency: true,
-    },
-    {
-      id: 2,
-      city: "تهران",
-      fullName: "علی رسوا‌زاده آشتی",
-      nationalId: "00201422345",
-      agencyName: "توسعه هوشمند ورنا ایرانیان",
-      jobType: "داخلی - الکترونیکی",
-      licenseType: "صدور مجوز کاریابی",
-      regDateApplicant: "1404/05/02",
-      regDateLastStatus: "1404/05/11",
-      status: "صدور",
-      docsDeadline: "1404/05/20",
-      judgeDeadline: "1404/05/30",
-      oldAgency: false,
-    },
-  ];
-};
 
 const DetailBox3 = ({ provinceKey, provinceName }) => {
   const [selectedJobType, setSelectedJobType] = useState(null);
   const [selectedLicenseType, setSelectedLicenseType] = useState(null);
   const [searchText, setSearchText] = useState("");
-  const [fromDate, setFromDate] = useState(null);
-  const [toDate, setToDate] = useState(null);
+  const [fromDate, setFromDate] = useState(null); // تاریخ شروع (جلالی string)
+  const [toDate, setToDate] = useState(null);     // تاریخ پایان (جلالی string)
 
   const [page, setPage] = useState(1);
   const [row, setRow] = useState(10);
 
-  const baseRows = useMemo(
-    () => mockRows(provinceName),
-    [provinceName]
-  );
+  const [rows, setRows] = useState([]);
+  const [count, setCount] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState("real");
 
-  // فیلتر ساده بر اساس سرچ و نوع کاریابی / نوع مجوز
-  const filteredRows = useMemo(() => {
-    return baseRows.filter((r) => {
-      if (searchText) {
-        const q = searchText.trim();
-        const haystack = `${r.fullName} ${r.nationalId} ${r.agencyName}`;
-        if (!haystack.includes(q)) return false;
-      }
+  
 
-      if (
-        selectedJobType &&
-        selectedJobType.name !== "همه انواع کاریابی" &&
-        !r.jobType.includes(selectedJobType.name.replace("کاریابی ", ""))
-      ) {
-        return false;
-      }
+  // 🟦 فراخوانی API
+  const getList = async () => {
+    if (!provinceKey) {
+      setRows([]);
+      setCount(0);
+      return;
+    }
 
-      if (
-        selectedLicenseType &&
-        selectedLicenseType.name !== "همه انواع مجوز" &&
-        !r.licenseType.includes(selectedLicenseType.name)
-      ) {
-        return false;
-      }
+    setLoading(true);
+    try {
+      // اگر API تو POST است:
+    const url =
+        "setad/AllMoteghazis" +
+        "?ostanCode=" + (provinceKey || "") +
+        "&search=" + (searchText || "") +
+        "&karyabiTypeId=" + (selectedJobType?.id || 0) +
+        "&requestTypeId=" + (selectedLicenseType?.id || 0) +
+        "&noeShakhsCo=" + (activeTab=="legal"?1 :activeTab=="real"?2:0) +
+        "&startDate=" + (fromDate || "") +
+        "&endDate=" + (toDate || "") +
+        "&pageNumber=" + page +
+        "&pageSize=" + row;
 
-      // فیلتر تاریخ رو بعدا روی فیلد تاریخ‌ات می‌تونی دقیق پیاده کنی
-      return true;
-    });
-  }, [baseRows, searchText, selectedJobType, selectedLicenseType]);
+      const res = await axiosReq(url, "get");
+    
 
-  // ستون‌ها طبق تصویر
+      const data = res?.data?.data?.data || res?.data?.data || [];
+      const total = res?.data?.data?.count ?? res?.data?.count ?? 0;
+
+      const mapped = data.map((item, index) => ({
+        row: (
+          <div className="w-full flex justify-start">
+            <p>{(page - 1) * row + index + 1}</p>
+          </div>
+        ),
+        city: (
+          <div className="w-full flex justify-start">
+            <p>{item.city}</p>
+          </div>
+        ),
+        fullName: (
+          <div className="w-full flex justify-start">
+            <p>{item.fullName}</p>
+          </div>
+        ),
+        nationalId: (
+          <div className="w-full flex justify-start">
+            <p>{item.nationalCode}</p>
+          </div>
+        ),
+        agencyName: (
+          <div className="w-full flex justify-start">
+            <p>{item.karyabiName}</p>
+          </div>
+        ),
+        jobType: (
+          <div className="w-full flex justify-center">
+            <p>{item.karyabiType}</p>
+          </div>
+        ),
+        licenseType: (
+          <div className="w-full flex justify-center">
+            <p>{item.requestType}</p>
+          </div>
+        ),
+        regDateApplicant: (
+          <div className="w-full flex justify-center">
+            <p>{item.applicantDate}</p>
+          </div>
+        ),
+        regDateLastStatus: (
+          <div className="w-full flex justify-center">
+            <p>{item.lastStatusDate}</p>
+          </div>
+        ),
+        status: (
+          <div className="w-full flex justify-center">
+            <p>{item.status}</p>
+          </div>
+        ),
+        docsDeadline: (
+          <div className="w-full flex justify-center">
+            <p>{item.docsDeadline}</p>
+          </div>
+        ),
+        judgeDeadline: (
+          <div className="w-full flex justify-center">
+            <p>{item.judgeDeadline}</p>
+          </div>
+        ),
+        oldAgency: (
+          <div className="w-full flex justify-center">
+            {item.oldAgency ? (
+              <div className="bg-lightGreen w-[40px] h-[40px] rounded-full flex items-center justify-center">
+                <Ok />
+              </div>
+            ) : (
+              <div className="bg-lightRed w-[40px] h-[40px] rounded-full flex items-center justify-center">
+                <Cross stroke="#c00000" />
+              </div>
+            )}
+          </div>
+        ),
+        view: (
+          <div className="w-full flex justify-center">
+            <button className="w-[40px] h-[40px] rounded-full bg-lightYellow flex items-center justify-center">
+              <Eye color={"#F6AE2D"} />
+            </button>
+          </div>
+        ),
+      }));
+
+      setRows(mapped);
+      setCount(total);
+    } catch (err) {
+      console.error("❌ Error fetching AllMoteghazis:", err);
+      setRows([]);
+      setCount(0);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // 🟦 useEffect برای گرفتن دیتا
+  useEffect(() => {
+    getList();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [provinceKey,activeTab, searchText, selectedJobType, selectedLicenseType, fromDate, toDate, page, row]);
+
+  // ستون‌ها
   const columns = [
     {
       name: "row",
@@ -220,89 +284,6 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
     },
   ];
 
-  const tableData = filteredRows.map((item, index) => ({
-    row: (
-      <div className="w-full flex justify-start">
-        <p>{index + 1}</p>
-      </div>
-    ),
-    city: (
-      <div className="w-full flex justify-start">
-        <p>{item.city}</p>
-      </div>
-    ),
-    fullName: (
-      <div className="w-full flex justify-start">
-        <p>{item.fullName}</p>
-      </div>
-    ),
-    nationalId: (
-      <div className="w-full flex justify-start">
-        <p>{item.nationalId}</p>
-      </div>
-    ),
-    agencyName: (
-      <div className="w-full flex justify-start">
-        <p>{item.agencyName}</p>
-      </div>
-    ),
-    jobType: (
-      <div className="w-full flex justify-center">
-        <p>{item.jobType}</p>
-      </div>
-    ),
-    licenseType: (
-      <div className="w-full flex justify-center">
-        <p>{item.licenseType}</p>
-      </div>
-    ),
-    regDateApplicant: (
-      <div className="w-full flex justify-center">
-        <p>{item.regDateApplicant}</p>
-      </div>
-    ),
-    regDateLastStatus: (
-      <div className="w-full flex justify-center">
-        <p>{item.regDateLastStatus}</p>
-      </div>
-    ),
-    status: (
-      <div className="w-full flex justify-center">
-        <p>{item.status}</p>
-      </div>
-    ),
-    docsDeadline: (
-      <div className="w-full flex justify-center">
-        <p>{item.docsDeadline}</p>
-      </div>
-    ),
-    judgeDeadline: (
-      <div className="w-full flex justify-center">
-        <p>{item.judgeDeadline}</p>
-      </div>
-    ),
-    oldAgency: (
-      <div className="w-full flex justify-center">
-        {item.oldAgency ? 
-        <div className="bg-lightGreen w-[40px] h-[40px] rounded-full flex items-center justify-center">
-        <Ok/>
-        </div>
-        : 
-        <div className="bg-lightRed w-[40px] h-[40px] rounded-full flex items-center justify-center">
-        <Cross stroke="#c00000" />
-        </div>
-        }
-      </div>
-    ),
-    view: (
-      <div className="w-full flex justify-center">
-        <button className="w-[40px] h-[40px] rounded-full bg-lightYellow flex items-center justify-center">
-          <Eye color={"#F6AE2D"}/>
-        </button>
-      </div>
-    ),
-  }));
-
   const handleDownloadExcel = () => {
     console.log("Download Excel with filters:", {
       jobType: selectedJobType,
@@ -312,74 +293,110 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
       provinceKey,
       provinceName,
     });
+    // بعداً می‌توانی یک endpoint برای خروجی اکسل بسازی و همین payload را به آن بدهی
   };
 
   return (
     <div className="w-full pt-[32px] pb-[40px] border-t mt-10 border-dGray">
       <div className="w-full bg-white rounded-[15px] pt-[24px] pb-[32px] px-[24px]">
-        {/* دکمه اکسل بالا سمت چپ */}
-        <div className="w-full flex justify-end mb-4">
-       
+          {/* تب‌ها */}
+        <div className="w-full flex justify-center mb-8 gap-2">
+          <button
+            type="button"
+            onClick={() => setActiveTab("real")}
+            className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra text-[15px] transition-colors ${
+              activeTab === "real"
+                ? "bg-mainBlue text-white"
+                : "bg-[#E5E5E5] text-black"
+            }`}
+          >
+            شخص حقیقی
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("legal")}
+            className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra text-[15px] transition-colors ${
+              activeTab === "legal"
+                ? "bg-mainBlue text-white"
+                : "bg-[#E5E5E5] text-black"
+            }`}
+          >
+            شخص حقوقی
+          </button>
         </div>
-
-        {/* سرچ وسط بالای فیلترها */}
+        {/* سرچ */}
         <div className="w-full flex justify-start mb-6">
           <div className="w-full max-w-[560px]">
             <MainInput2
-            label={'جستجو'}
+              label={"جستجو"}
               holder="جستجو بر اساس نام و نام خانوادگی متقاضی، کدملی و نام کاریابی و ..."
               value={searchText}
-              onChange={(e) => setSearchText(e.target.value)}
+              onChange={(e) => {
+                setSearchText(e.target.value);
+                setPage(1);
+              }}
             />
           </div>
         </div>
 
-        {/* فیلترها: نوع کاریابی، نوع مجوز، از/تا تاریخ */}
+        {/* فیلترها */}
         <div className="w-full flex flex-wrap items-end justify-between gap-4 mb-6">
-         <div className="flex gap-2">
-         <div className="w-[180px]">
-            <MainInput2
-              label="نوع کاریابی"
-              listBox
-              listItems={jobTypeOptions}
-              listBoxHolder="نوع کاریابی"
-              onChange={setSelectedJobType}
-            />
+          <div className="flex gap-2">
+            <div className="w-[180px]">
+              <MainInput2
+                label="نوع کاریابی"
+                listBox
+                listItems={jobTypeOptions}
+                listBoxHolder="نوع کاریابی"
+                onChange={(v) => {
+                  setSelectedJobType(v);
+                  setPage(1);
+                }}
+              />
+            </div>
+
+            <div className="w-[180px]">
+              <MainInput2
+                label="نوع مجوز"
+                listBox
+                listItems={licenseTypeOptions}
+                listBoxHolder="نوع مجوز"
+                onChange={(v) => {
+                  setSelectedLicenseType(v);
+                  setPage(1);
+                }}
+              />
+            </div>
+
+            <div className="w-[180px]">
+              <MainInput2
+                label="از تاریخ"
+                date
+                value={fromDate}
+                onChange={(v) => {
+                  setFromDate(v);
+                  setPage(1);
+                }}
+              />
+            </div>
+
+            <div className="w-[180px]">
+              <MainInput2
+                label="تا تاریخ"
+                date
+                value={toDate}
+                onChange={(v) => {
+                  setToDate(v);
+                  setPage(1);
+                }}
+              />
+            </div>
           </div>
 
-          <div className="w-[180px]">
-            <MainInput2
-              label="نوع مجوز"
-              listBox
-              listItems={licenseTypeOptions}
-              listBoxHolder="نوع مجوز"
-              onChange={setSelectedLicenseType}
-            />
-          </div>
-
-          <div className="w-[180px]">
-            <MainInput2
-              label="از تاریخ"
-              date
-              value={fromDate}
-              onChange={setFromDate}
-            />
-          </div>
-
-          <div className="w-[180px]">
-            <MainInput2
-              label="تا تاریخ"
-              date
-              value={toDate}
-              onChange={setToDate}
-            />
-          </div>
-         </div>
           <div className="w-[220px]">
             <MainButton
               label="دانلود خروجی اکسل"
               icon={<Analysis />}
-              
               onClick={handleDownloadExcel}
             />
           </div>
@@ -387,13 +404,14 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
 
         {/* جدول */}
         <MainTable2
-          data={tableData}
+          data={rows}
           columns={columns}
-          count={tableData.length}
+          count={count}
           page={page}
           setPage={setPage}
           row={row}
           setRow={setRow}
+          loading={loading}
         />
       </div>
     </div>

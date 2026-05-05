@@ -76,7 +76,39 @@ const initialProvincesTotal = {
   hamadan: 0,
   yazd: 0,
 };
-
+const ostanList = {
+  ardabil: 0,
+  isfahan: 0,
+  alborz: 0,
+  ilam: 0,
+  eastAzerbaijan: 0,
+  westAzerbaijan: 0,
+  bushehr: 0,
+  tehran: 0,
+  chaharmahalandBakhtiari: 0,
+  southKhorasan: 0,
+  razaviKhorasan: 0,
+  northKhorasan: 0,
+  khuzestan: 0,
+  zanjan: 0,
+  semnan: 0,
+  sistanAndBaluchestan: 0,
+  fars: 0,
+  qazvin: 0,
+  qom: 0,
+  kurdistan: "1200000000",
+  kerman: 0,
+  kohgiluyehAndBoyerAhmad: 0,
+  kermanshah: 0,
+  golestan: 0,
+  gilan: 0,
+  lorestan: 0,
+  mazandaran: 0,
+  markazi: "0000000000",
+  hormozgan: 0,
+  hamadan: 0,
+  yazd: 0,
+};
 /* =========================
    دیتای تستی برای مجوزها
 ========================= */
@@ -289,6 +321,7 @@ const MapBoxDetail = () => {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [ostanCode, setOstanCode] = useState("");
   const faName =
     selectedProvince && provinceFaNames[selectedProvince]
       ? provinceFaNames[selectedProvince]
@@ -301,7 +334,7 @@ const MapBoxDetail = () => {
       case "issuedBySpecialty":
         return (
           <DetailBox1
-            provinceKey={selectedProvince}
+            provinceKey={ostanCode}
             provinceName={faName}
           />
         );
@@ -310,7 +343,7 @@ const MapBoxDetail = () => {
       case "issuedByReferral":
         return (
           <DetailBox2
-            provinceKey={selectedProvince}
+            provinceKey={ostanCode}
             provinceName={faName}
           />
         );
@@ -319,7 +352,7 @@ const MapBoxDetail = () => {
       case "allApplicants":
         return (
           <DetailBox3
-            provinceKey={selectedProvince}
+            provinceKey={ostanCode}
             provinceName={faName}
           />
         );
@@ -328,7 +361,7 @@ const MapBoxDetail = () => {
       case "licenseReceiversAll":
         return (
           <DetailBox4
-            provinceKey={selectedProvince}
+            provinceKey={ostanCode}
             provinceName={faName}
           />
         );
@@ -337,7 +370,7 @@ const MapBoxDetail = () => {
       case "securityComments":
         return (
           <DetailBox5
-            provinceKey={selectedProvince}
+            provinceKey={ostanCode}
             provinceName={faName}
           />
         );
@@ -346,7 +379,7 @@ const MapBoxDetail = () => {
       case "protestedAgencies":
         return (
           <DetailBox6
-            provinceKey={selectedProvince}
+            provinceKey={ostanCode}
             provinceName={faName}
           />
         );
@@ -355,7 +388,7 @@ const MapBoxDetail = () => {
       case "surveyReport":
         return (
           <Box7
-            provinceKey={selectedProvince}
+            provinceKey={ostanCode}
             provinceName={faName}
           />
         );
@@ -412,7 +445,10 @@ const MapBoxDetail = () => {
 
   // کلیک روی استان در نقشه
   const handleSelectProvince = (province) => {
+    console.log(province)
     if (province?.name) {
+      console.log(ostanList[province?.name])
+      setOstanCode(ostanList[province?.name])
       setSelectedProvince(province.name);
       setActiveSection(null); // با انتخاب استان جدید، دکمه قبلی ریست شود
       setViewMode("map");

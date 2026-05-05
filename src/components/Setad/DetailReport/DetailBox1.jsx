@@ -1,21 +1,29 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState ,useEffect} from "react";
 import { MainButton, MainInput2, MainTable2 } from "../..";
 import Analysis from "../../../assets/icons/UserIcon/Analysis";
+import { axiosReq } from "../../../commons/axiosReq";
 
 // نوع کاریابی
 const jobTypeOptions = [
-  { id: 1, name: "همه انواع کاریابی" },
-  { id: 2, name: "کاریابی داخلی - فیزیکی" },
+  { id: 0, name: "همه انواع کاریابی" },
+  { id: 1, name: "کاریابی داخلی - فیزیکی" },
   { id: 3, name: "کاریابی داخلی - الکترونیکی" },
   { id: 4, name: "کاریابی داخلی - دریایی" },
-  { id: 5, name: "کاریابی خارجی" },
+  { id: 2, name: "کاریابی خارجی" },
 ];
 
 // نوع مجوز
 const licenseTypeOptions = [
-  { id: 1, name: "همه انواع مجوز" },
-  { id: 2, name: "صدور" },
-  { id: 3, name: "تمدید" },
+  { id: 0, name: "همه انواع مجوز" },
+  { id: 1, name: "صدور" },
+  { id: 2, name: "تمدید" },
+    { id: 3, name: "اصلاح" },
+  { id: 4, name: "توسعه" }, 
+   { id: 5, name: "بهسازی" },
+  { id: 6, name: "انتقال" },
+  { id: 8, name: "تعلیق" },
+  { id: 9, name: "ابطال" },
+  { id: 10, name: "لغو" },
 ];
 
 // دیتای تستی برای شخص حقیقی
@@ -74,9 +82,15 @@ const DetailBox1 = ({ provinceKey, provinceName }) => {
   const [searchText, setSearchText] = useState("");
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
+  // const [provinceName, setProvinceName] = useState("");
 
   const [page, setPage] = useState(1);
   const [row, setRow] = useState(10);
+
+  // ----- state دیتا -----
+  const [rows, setRows] = useState([]);
+  const [count, setCount] = useState(0);
+  const [loading, setLoading] = useState(false);
 
   // داده‌ی پایه بر اساس تب
   const baseRows = useMemo(
@@ -255,6 +269,54 @@ const DetailBox1 = ({ provinceKey, provinceName }) => {
       provinceName,
     });
   };
+// ----- تابع گرفتن دیتا از API -----
+  const getList = async () => {
+    setLoading(true);
+    try {
+      const url =
+        "setad/GetIssuedLicenseByTakhasos" +
+        "?ostanCode=" + (provinceKey || "") +
+        // "?ostanCode=" + ( "") +
+        "&search=" + (searchText || "") +
+        "&karyabiTypeId=" + (selectedJobType?.id || 0) +
+        "&requestTypeId=" + (selectedLicenseType?.id || 0) +
+        "&noeShakhsCo=" + (activeTab=="legal"?1 :activeTab=="real"?2:0) +
+        "&startDate=" + (fromDate || "") +
+        "&endDate=" + (toDate || "") +
+        "&pageNumber=" + page +
+        "&pageSize=" + row;
+
+      const res = await axiosReq(url, "get");
+      const apiData = res?.data?.data?.data || [];
+
+      const mapped = apiData.map((x, idx) => ({
+        row:idx+1,
+        id: x.row ?? idx,
+        city: x.ostan,
+        fullName: x.fullName,
+        nationalId: x.nationalCode,
+        agencyName: x.karyabiName,
+        jobType: x.karyabiType,
+        licenseType: x.requestType,
+        mobile: x.mobile,
+        specialty: x.takhasos,
+      }));
+
+      setRows(mapped);
+      setCount(res?.data?.data?.count || 0);
+    } catch (err) {
+      console.error("❌ خطا در واکشی داده‌ها:", err);
+      setRows([]);
+      setCount(0);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ----- اجرا هنگام تغییر فیلترها -----
+  useEffect(() => {
+    getList();
+  }, [provinceKey, searchText, selectedJobType, selectedLicenseType, fromDate, toDate, page, row,activeTab]);
 
   return (
     <div className="w-full pt-[32px] pb-[40px] border-t mt-10 border-dGray">
@@ -352,9 +414,9 @@ const DetailBox1 = ({ provinceKey, provinceName }) => {
 
         {/* جدول */}
         <MainTable2
-          data={tableData}
+          data={rows}
           columns={columns}
-          count={tableData.length}
+          count={count}
           page={page}
           setPage={setPage}
           row={row}
