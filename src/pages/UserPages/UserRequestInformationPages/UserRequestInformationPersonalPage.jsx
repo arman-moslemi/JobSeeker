@@ -72,7 +72,7 @@ const tableColumns2 = [
 
 ];
 
-const tableData2 = [
+const tableData5 = [
     {
         title: <p className="text-[15px] font-IRANYekanMedium">بررسی اولیه مدارک</p>,
         date: <p className="text-[15px] font-IRANYekanMedium">1404/05/02</p>,
@@ -229,11 +229,11 @@ const UserRequestInformationPersonalPage = () => {
         getTechProvincesList();
     }, []);
 
-    useEffect(() => {
-        if (openDegree) {
-            getData2();
-        }
-    }, [openDegree]);
+    // useEffect(() => {
+    //     if (openDegree) {
+    //         getData2();
+    //     }
+    // }, [openDegree]);
 
     const getData = async () => {
         try {
@@ -360,7 +360,7 @@ const UserRequestInformationPersonalPage = () => {
                 setResData(res.data.data);
                 const mappedUserDegrees = res.data.data?.madarek.map(item => ({
                     idm: item.idm ?? 0,
-                    reshtehTahsiliId: item.reshtehTahsili?.id,
+                    reshtehTahsiliId: item.reshtehTahsili?.id.toString(),
                     reshtehTitle: item.reshtehTahsili?.title,
                     maghtaTahsiliId: item.maghtaTahsili?.id,
                     maghtaTitle: item.maghtaTahsili?.title,
@@ -369,9 +369,9 @@ const UserRequestInformationPersonalPage = () => {
                     isMain: item.isMain,
                 }));
                 setDegrees(mappedUserDegrees);
-                const mappedModirDegrees = res.data.data?.madarekModir.map(item => ({
+                const mappedModirDegrees = res.data.data?.madarekModir?.map(item => ({
                     idm: item.idm ?? 0,
-                    reshtehTahsiliId: item.reshtehTahsili?.id,
+                    reshtehTahsiliId: item.reshtehTahsili?.id.toString(),
                     reshtehTitle: item.reshtehTahsili?.title,
                     maghtaTahsiliId: item.maghtaTahsili?.id,
                     maghtaTitle: item.maghtaTahsili?.title,
@@ -387,6 +387,8 @@ const UserRequestInformationPersonalPage = () => {
         } catch (err) {
             // هر ارور → یعنی token مشکل دارد
             window.location.href = SSO_REDIRECT_URL;
+            // console.log(555)
+            // console.log(err)
         }
     };
 
@@ -626,39 +628,72 @@ const UserRequestInformationPersonalPage = () => {
 
         if (Object.keys(errors).length > 0) return;
 
-        const newItem = {
-            fieldOfStudy: (
-                <p className="text-[14px] font-IRANYekanMedium">
-                    {degreeTechnicalFormik.values.field.name}
-                </p>
-            ),
-            degree: (
-                <p className="text-[14px] font-IRANYekanMedium">
-                    {degreeTechnicalFormik.values.degree.name}
-                </p>
-            ),
-            university: (
-                <p className="text-[14px] font-IRANYekanMedium">
-                    {degreeTechnicalFormik.values.university}
-                </p>
-            ),
-            date: (
-                <p className="text-[14px] font-IRANYekanMedium">
-                    {degreeTechnicalFormik.values.date}
-                </p>
-            ),
-            Operation: (
-                <p className="text-[14px] font-IRANYekanMedium pl-[67px] flex justify-end">
-                    <button className="w-[40px] h-[40px] rounded-full bg-lightRed flex justify-center items-center">
-                        <Trash />
-                    </button>
-                </p>
-            ),
+        const newDegree = {
+            idm: 0,
+            reshtehTahsiliId: degreeTechnicalFormik.values.field.id,
+            reshtehTitle: degreeTechnicalFormik.values.field.name,   // فقط برای نمایش
+            maghtaTahsiliId: degreeTechnicalFormik.values.degree.id,
+            maghtaTitle: degreeTechnicalFormik.values.degree.name,   // فقط برای نمایش
+            universityName: degreeTechnicalFormik.values.university,
+            date: degreeTechnicalFormik.values.date,
         };
 
-        setResDataTech(prev => [...prev, newItem]);
-        degreeTechnicalFormik.resetForm({ values: degreeTechnicalFormik.initialValues });
+        // const newItem = {
+        //     fieldOfStudy: (
+        //         <p className="text-[14px] font-IRANYekanMedium">
+        //             {degreeTechnicalFormik.values.field.name}
+        //         </p>
+        //     ),
+        //     degree: (
+        //         <p className="text-[14px] font-IRANYekanMedium">
+        //             {degreeTechnicalFormik.values.degree.name}
+        //         </p>
+        //     ),
+        //     university: (
+        //         <p className="text-[14px] font-IRANYekanMedium">
+        //             {degreeTechnicalFormik.values.university}
+        //         </p>
+        //     ),
+        //     date: (
+        //         <p className="text-[14px] font-IRANYekanMedium">
+        //             {degreeTechnicalFormik.values.date}
+        //         </p>
+        //     ),
+        //     Operation: (
+        //         <p className="text-[14px] font-IRANYekanMedium pl-[67px] flex justify-end">
+        //             <button className="w-[40px] h-[40px] rounded-full bg-lightRed flex justify-center items-center">
+        //                 <Trash />
+        //             </button>
+        //         </p>
+        //     ),
+        // };
+
+        setTechDegrees(prev => [...prev, newDegree]);
+        degreeTechnicalFormik.resetForm();
+        // degreeTechnicalFormik.resetForm({ values: degreeTechnicalFormik.initialValues });
     };
+    const tableData2 = techDegrees?.map(item => ({
+        fieldOfStudy: (
+            <p className="text-[14px] font-IRANYekanMedium">
+                {item.reshtehTitle}
+            </p>
+        ),
+        degree: (
+            <p className="text-[14px] font-IRANYekanMedium">
+                {item.maghtaTitle}
+            </p>
+        ),
+        university: (
+            <p className="text-[14px] font-IRANYekanMedium">
+                {item.universityName}
+            </p>
+        ),
+        date: (
+            <p className="text-[14px] font-IRANYekanMedium">
+                {item.date}
+            </p>
+        ),
+    }));
 
     const submitAll = async () => {
         const userFormik = userFormikRef.current;
@@ -702,9 +737,9 @@ const UserRequestInformationPersonalPage = () => {
 
         const payload = {
             id: editId ? Number(editId) : 0,
-            requestNumber: 0,
-            requestType: 0,
-            userType: 0,
+            requestNumber: resData.rahgirico,
+            requestType: resData.requestType,
+            // userType: resData.userType,
 
             licenseCode: "",
             name: userValues.name,
@@ -715,9 +750,9 @@ const UserRequestInformationPersonalPage = () => {
             birthDate: userValues.birthDay,
             gender: userValues.gender,
             shenasnameh: userValues.shenasname,
-            noeShakhsCo: 0,
-            karyabiTypeCo: 0,
-            rahgiriCo: 0,
+            noeShakhsCo: resData.noeShakhsCo,
+            karyabiTypeCo: resData.karyabiType,
+            rahgiriCo: resData.rahgirico,
             numOfTamdid: 0,
             maghtaTahsiliCo: 0,
             reshtehTahsili: "",
@@ -744,26 +779,39 @@ const UserRequestInformationPersonalPage = () => {
             modirSodorPlace: technicalRepresentativeDefinition ? techValues.city : "",
             modirBirthDate: technicalRepresentativeDefinition ? techValues.birthDay : "",
 
+            // ---------- مدارک بدون تغییر ----------
+
+            name: resData.name,
+            family: resData.family,
+            mobile: resData.mobile,
+            codeMelli: resData.codeMelli,
+            fatherName: resData.fatherName,
+            birthDate: resData.birthDate,
+            modirName: "",
+            modirFamily: "",
+            modeirFatherName: "",
+
+
             // ---------- مدارک شخص ----------
-            madarek: degrees.map(item => ({
+            madarek: degrees?.map(item => ({
                 idm: item.idm || 0,
                 reshtehTahsiliId: item.reshtehTahsiliId,
                 maghtaTahsiliId: item.maghtaTahsiliId,
-                date: item.date,
+                date: item.date ? moment(item.date, "M/D/YYYY").locale("fa").format("YYYY/MM/DD") : "",
                 universityName: item.universityName,
-                isMain: true
+                isMain: false
             })),
 
             // ---------- مدارک مدیر ----------
             madarekModir: technicalRepresentativeDefinition
-                ? resDataTech.map(item => ({
+                ? techDegrees ? techDegrees?.map(item => ({
                     idm: item.idm || 0,
                     reshtehTahsiliId: item.reshtehTahsiliId,
                     maghtaTahsiliId: item.maghtaTahsiliId,
-                    date: item.date,
+                    date: item.date ? moment(item.date, "M/D/YYYY").locale("fa").format("YYYY/MM/DD") : "",
                     universityName: item.universityName,
                     isMain: false
-                }))
+                })) : []
                 : []
         };
 
@@ -775,7 +823,7 @@ const UserRequestInformationPersonalPage = () => {
             );
 
             if (res?.status === 200 || res?.status === 201) {
-                navigate("/user/request/next-step");
+                navigate("/user/requestInformation/additional");
             } else {
                 alert("خطا در ثبت اطلاعات");
             }
@@ -1135,7 +1183,7 @@ const UserRequestInformationPersonalPage = () => {
                                                 </button>
                                             </div>
                                         </div>
-                                        <div className="w-full"><DashboardTable1 data={resDataTech} columns={tableColumns1} /></div>
+                                        <div className="w-full"><DashboardTable1 data={tableData2} columns={tableColumns1} /></div>
 
                                     </div>}
 
@@ -1315,7 +1363,7 @@ const UserRequestInformationPersonalPage = () => {
                                     <p className="text-[18px] font-IRANYekanExtra mb-[11px]">لیست مدارک تحصیلی</p>
 
                                 </div>
-                                <div className="w-full"><DashboardTable1 data={resDataTech} columns={tableColumns1} /></div>
+                                <div className="w-full"><DashboardTable1 data={tableData2} columns={tableColumns1} /></div>
 
                             </div>
                         </div>
