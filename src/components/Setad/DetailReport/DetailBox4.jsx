@@ -1,59 +1,35 @@
 // src/components/Boxes/DetailBox4.jsx
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { MainButton, MainInput2, MainTable2 } from "../..";
 import Analysis from "../../../assets/icons/UserIcon/Analysis";
 import Eye from "../../../assets/icons/UserIcon/Eye";
 import Ok from "../../../assets/icons/UserIcon/Ok";
 import Cross from "../../../assets/icons/UserIcon/Cross";
 import Download from "../../../assets/icons/UserIcon/Download";
+import { axiosReq } from "../../../commons/axiosReq";
 
 // نوع کاریابی
 const jobTypeOptions = [
-  { id: 1, name: "همه انواع کاریابی" },
-  { id: 2, name: "کاریابی داخلی - فیزیکی" },
+  { id: 0, name: "همه انواع کاریابی" },
+  { id: 1, name: "کاریابی داخلی - فیزیکی" },
   { id: 3, name: "کاریابی داخلی - الکترونیکی" },
   { id: 4, name: "کاریابی داخلی - دریایی" },
-  { id: 5, name: "کاریابی خارجی" },
+  { id: 2, name: "کاریابی خارجی" },
 ];
 
 // نوع مجوز
 const licenseTypeOptions = [
-  { id: 1, name: "همه انواع مجوز" },
-  { id: 2, name: "صدور" },
-  { id: 3, name: "تمدید" },
+  { id: 0, name: "همه انواع مجوز" },
+  { id: 1, name: "صدور" },
+  { id: 2, name: "تمدید" },
+  { id: 3, name: "اصلاح" },
+  { id: 4, name: "توسعه" },
+  { id: 5, name: "بهسازی" },
+  { id: 6, name: "انتقال" },
+  { id: 8, name: "تعلیق" },
+  { id: 9, name: "ابطال" },
+  { id: 10, name: "لغو" },
 ];
-
-// دیتای تستی شبیه موکاپ
-const mockRows = (provinceName) => {
-  if (!provinceName) return [];
-
-  return [
-    {
-      id: 1,
-      city: "تهران",
-      fullName: "علی رسوا‌زاده آشتی",
-      nationalId: "00201422345",
-      agencyName: "توسعه هوشمند ورنا ایرانیان",
-      jobType: "داخلی - الکترونیکی",
-      licenseType: "صدور مجوز کاریابی",
-      mobile: "09120865399",
-      referredBy: "اداره کل بهزیستی",
-      oldAgency: true,
-    },
-    {
-      id: 2,
-      city: "تهران",
-      fullName: "علی رسوا‌زاده آشتی",
-      nationalId: "00201422345",
-      agencyName: "توسعه هوشمند ورنا ایرانیان",
-      jobType: "داخلی - الکترونیکی",
-      licenseType: "صدور مجوز کاریابی",
-      mobile: "09120865399",
-      referredBy: "اداره کل بهزیستی",
-      oldAgency: false,
-    },
-  ];
-};
 
 const DetailBox4 = ({ provinceKey, provinceName }) => {
   const [selectedJobType, setSelectedJobType] = useState(null);
@@ -65,42 +41,133 @@ const DetailBox4 = ({ provinceKey, provinceName }) => {
   const [page, setPage] = useState(1);
   const [row, setRow] = useState(10);
 
-  const baseRows = useMemo(
-    () => mockRows(provinceName),
-    [provinceName]
-  );
+  const [rows, setRows] = useState([]);
+  const [count, setCount] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState("real");
 
-  // فیلتر ساده مثل باکس ۳
-  const filteredRows = useMemo(() => {
-    return baseRows.filter((r) => {
-      if (searchText) {
-        const q = searchText.trim();
-        const haystack = `${r.fullName} ${r.nationalId} ${r.agencyName}`;
-        if (!haystack.includes(q)) return false;
-      }
+  const getList = async () => {
+    if (!provinceKey) {
+      setRows([]);
+      setCount(0);
+      return;
+    }
 
-      if (
-        selectedJobType &&
-        selectedJobType.name !== "همه انواع کاریابی" &&
-        !r.jobType.includes(selectedJobType.name.replace("کاریابی ", ""))
-      ) {
-        return false;
-      }
+    setLoading(true);
+    try {
+      const url =
+        "setad/GetIssuedLicenseByTakhasos" +
+        "?ostanCode=" + (provinceKey || "") +
+        "&search=" + (searchText || "") +
+        "&karyabiTypeId=" + (selectedJobType?.id || 0) +
+        "&requestTypeId=" + (selectedLicenseType?.id || 0) +
+        "&noeShakhsCo=" + (activeTab=="legal"?1 :activeTab=="real"?2:0) +
+        "&startDate=" + (fromDate || "") +
+        "&endDate=" + (toDate || "") +
+        "&pageNumber=" + page +
+        "&pageSize=" + row;
 
-      if (
-        selectedLicenseType &&
-        selectedLicenseType.name !== "همه انواع مجوز" &&
-        !r.licenseType.includes(selectedLicenseType.name)
-      ) {
-        return false;
-      }
+      const res = await axiosReq(url, "get");
 
-      // فیلتر تاریخ رو بعدا روی فیلد تاریخ واقعی می‌تونی اضافه کنی
-      return true;
-    });
-  }, [baseRows, searchText, selectedJobType, selectedLicenseType]);
+      const apiData = res?.data?.data?.data || [];
+      const totalCount = res?.data?.data?.count || 0;
 
-  // ستون‌ها طبق تصویر جدید
+      const mapped = apiData.map((item, index) => ({
+        row: (
+          <div className="w-full flex justify-start">
+            <p>{item.row ?? (page - 1) * row + index + 1}</p>
+          </div>
+        ),
+        city: (
+          <div className="w-full flex justify-start">
+            <p>{item.ostan || "-"}</p>
+          </div>
+        ),
+        fullName: (
+          <div className="w-full flex justify-start">
+            <p>{item.fullName || "-"}</p>
+          </div>
+        ),
+        nationalId: (
+          <div className="w-full flex justify-start">
+            <p>{item.nationalCode || "-"}</p>
+          </div>
+        ),
+        agencyName: (
+          <div className="w-full flex justify-start">
+            <p>{item.karyabiName || "-"}</p>
+          </div>
+        ),
+        jobType: (
+          <div className="w-full flex justify-center">
+            <p>{item.karyabiType || "-"}</p>
+          </div>
+        ),
+        licenseType: (
+          <div className="w-full flex justify-center">
+            <p>{item.requestType || "-"}</p>
+          </div>
+        ),
+        mobile: (
+          <div className="w-full flex justify-center">
+            <p>{item.mobile || "-"}</p>
+          </div>
+        ),
+        referredBy: (
+          <div className="w-full flex justify-center">
+            <p>{item.moarefiTitle || "-"}</p>
+          </div>
+        ),
+        oldAgency: (
+          <div className="w-full flex justify-center">
+            {item.oldKaryabi && item.oldKaryabi !== "" ? (
+              <div className="bg-lightGreen w-[40px] h-[40px] rounded-full flex items-center justify-center">
+                <Ok />
+              </div>
+            ) : (
+              <div className="bg-lightRed w-[40px] h-[40px] rounded-full flex items-center justify-center">
+                <Cross stroke="#c00000" />
+              </div>
+            )}
+          </div>
+        ),
+        operation: (
+          <div className="w-full flex justify-center gap-2">
+            <button className="w-[40px] h-[40px] rounded-full bg-lightBlue flex items-center justify-center">
+              <Download />
+            </button>
+            <button className="w-[40px] h-[40px] rounded-full bg-lightYellow flex items-center justify-center">
+              <Eye color={"#F6AE2D"} />
+            </button>
+          </div>
+        ),
+      }));
+
+      setRows(mapped);
+      setCount(totalCount);
+    } catch (error) {
+      console.error("❌ GetIssuedLicenseByTakhasos API Error:", error);
+      setRows([]);
+      setCount(0);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    getList();
+  }, [
+    provinceKey,
+    searchText,
+    selectedJobType,
+    selectedLicenseType,
+    fromDate,
+    toDate,
+    page,
+    row,
+    activeTab
+  ]);
+
   const columns = [
     {
       name: "row",
@@ -192,81 +259,10 @@ const DetailBox4 = ({ provinceKey, provinceName }) => {
     },
   ];
 
-  const tableData = filteredRows.map((item, index) => ({
-    row: (
-      <div className="w-full flex justify-start">
-        <p>{index + 1}</p>
-      </div>
-    ),
-    city: (
-      <div className="w-full flex justify-start">
-        <p>{item.city}</p>
-      </div>
-    ),
-    fullName: (
-      <div className="w-full flex justify-start">
-        <p>{item.fullName}</p>
-      </div>
-    ),
-    nationalId: (
-      <div className="w-full flex justify-start">
-        <p>{item.nationalId}</p>
-      </div>
-    ),
-    agencyName: (
-      <div className="w-full flex justify-start">
-        <p>{item.agencyName}</p>
-      </div>
-    ),
-    jobType: (
-      <div className="w-full flex justify-center">
-        <p>{item.jobType}</p>
-      </div>
-    ),
-    licenseType: (
-      <div className="w-full flex justify-center">
-        <p>{item.licenseType}</p>
-      </div>
-    ),
-    mobile: (
-      <div className="w-full flex justify-center">
-        <p>{item.mobile}</p>
-      </div>
-    ),
-    referredBy: (
-      <div className="w-full flex justify-center">
-        <p>{item.referredBy}</p>
-      </div>
-    ),
-    oldAgency: (
-      <div className="w-full flex justify-center">
-        {item.oldAgency ? (
-          <div className="bg-lightGreen w-[40px] h-[40px] rounded-full flex items-center justify-center">
-            <Ok />
-          </div>
-        ) : (
-          <div className="bg-lightRed w-[40px] h-[40px] rounded-full flex items-center justify-center">
-            <Cross stroke="#c00000" />
-          </div>
-        )}
-      </div>
-    ),
-    operation: (
-      <div className="w-full flex justify-center gap-2">
-        <button className="w-[40px] h-[40px] rounded-full bg-lightBlue flex items-center justify-center">
-          <Download />
-        </button>
-        <button className="w-[40px] h-[40px] rounded-full bg-lightYellow flex items-center justify-center">
-          <Eye color={"#F6AE2D"} />
-        </button>
-      </div>
-    ),
-  }));
-
   const handleDownloadExcel = () => {
     console.log("Download Excel with filters:", {
-      jobType: selectedJobType,
-      licenseType: selectedLicenseType,
+      selectedJobType,
+      selectedLicenseType,
       fromDate,
       toDate,
       provinceKey,
@@ -277,9 +273,31 @@ const DetailBox4 = ({ provinceKey, provinceName }) => {
   return (
     <div className="w-full pt-[32px] pb-[40px] border-t mt-10 border-dGray">
       <div className="w-full bg-white rounded-[15px] pt-[24px] pb-[32px] px-[24px]">
-        {/* دکمه اکسل بالا (استایل هماهنگ با باکس ۳) */}
-      
-
+          {/* تب‌ها */}
+        <div className="w-full flex justify-center mb-8 gap-2">
+          <button
+            type="button"
+            onClick={() => setActiveTab("real")}
+            className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra text-[15px] transition-colors ${
+              activeTab === "real"
+                ? "bg-mainBlue text-white"
+                : "bg-[#E5E5E5] text-black"
+            }`}
+          >
+            شخص حقیقی
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("legal")}
+            className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra text-[15px] transition-colors ${
+              activeTab === "legal"
+                ? "bg-mainBlue text-white"
+                : "bg-[#E5E5E5] text-black"
+            }`}
+          >
+            شخص حقوقی
+          </button>
+        </div>
         {/* سرچ */}
         <div className="w-full flex justify-start mb-6">
           <div className="w-full max-w-[560px]">
@@ -287,12 +305,15 @@ const DetailBox4 = ({ provinceKey, provinceName }) => {
               label={"جستجو"}
               holder="جستجو بر اساس نام و نام خانوادگی متقاضی، کدملی و نام کاریابی و ..."
               value={searchText}
-              onChange={(e) => setSearchText(e.target.value)}
+              onChange={(e) => {
+                setSearchText(e.target.value);
+                setPage(1);
+              }}
             />
           </div>
         </div>
 
-        {/* فیلترها + تاریخ‌ها */}
+        {/* فیلترها */}
         <div className="w-full flex flex-wrap items-end justify-between gap-4 mb-6">
           <div className="flex gap-2 flex-wrap">
             <div className="w-[180px]">
@@ -301,7 +322,10 @@ const DetailBox4 = ({ provinceKey, provinceName }) => {
                 listBox
                 listItems={jobTypeOptions}
                 listBoxHolder="نوع کاریابی"
-                onChange={setSelectedJobType}
+                onChange={(v) => {
+                  setSelectedJobType(v);
+                  setPage(1);
+                }}
               />
             </div>
 
@@ -311,7 +335,10 @@ const DetailBox4 = ({ provinceKey, provinceName }) => {
                 listBox
                 listItems={licenseTypeOptions}
                 listBoxHolder="نوع مجوز"
-                onChange={setSelectedLicenseType}
+                onChange={(v) => {
+                  setSelectedLicenseType(v);
+                  setPage(1);
+                }}
               />
             </div>
 
@@ -320,7 +347,10 @@ const DetailBox4 = ({ provinceKey, provinceName }) => {
                 label="از تاریخ"
                 date
                 value={fromDate}
-                onChange={setFromDate}
+                onChange={(v) => {
+                  setFromDate(v);
+                  setPage(1);
+                }}
               />
             </div>
 
@@ -329,11 +359,14 @@ const DetailBox4 = ({ provinceKey, provinceName }) => {
                 label="تا تاریخ"
                 date
                 value={toDate}
-                onChange={setToDate}
+                onChange={(v) => {
+                  setToDate(v);
+                  setPage(1);
+                }}
               />
             </div>
           </div>
-        
+
           <div className="w-[220px]">
             <MainButton
               label="دانلود خروجی اکسل"
@@ -341,18 +374,18 @@ const DetailBox4 = ({ provinceKey, provinceName }) => {
               onClick={handleDownloadExcel}
             />
           </div>
-        
         </div>
 
         {/* جدول */}
         <MainTable2
-          data={tableData}
+          data={rows}
           columns={columns}
-          count={tableData.length}
+          count={count}
           page={page}
           setPage={setPage}
           row={row}
           setRow={setRow}
+          loading={loading}
         />
       </div>
     </div>

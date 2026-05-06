@@ -2,7 +2,39 @@ import React, { useEffect, useState } from "react";
 import { IranMap } from "react-iran-map";
 import { MainButton, MainTable2, Box1, Box2, Box3, Box4, Box5, Box6, Box7, Box8, Box9, Box10 } from "../../../components";
 import Analysis from "../../../assets/icons/UserIcon/Analysis";
-
+const ostanList = {
+  ardabil: 0,
+  isfahan: 0,
+  alborz: 0,
+  ilam: 0,
+  eastAzerbaijan: 0,
+  westAzerbaijan: 0,
+  bushehr: 0,
+  tehran: 0,
+  chaharmahalandBakhtiari: 0,
+  southKhorasan: 0,
+  razaviKhorasan: 0,
+  northKhorasan: 0,
+  khuzestan: 0,
+  zanjan: 0,
+  semnan: 0,
+  sistanAndBaluchestan: 0,
+  fars: 0,
+  qazvin: 0,
+  qom: 0,
+  kurdistan: "1200000000",
+  kerman: 0,
+  kohgiluyehAndBoyerAhmad: 0,
+  kermanshah: 0,
+  golestan: 0,
+  gilan: 0,
+  lorestan: 0,
+  mazandaran: 0,
+  markazi: "0000000000",
+  hormozgan: 0,
+  hamadan: 0,
+  yazd: 0,
+};
 /* =========================
    لیست نام فارسی استان‌ها
 ========================= */
@@ -288,6 +320,7 @@ const MapBox = () => {
   const [selectedProvince, setSelectedProvince] = useState(null); // دیفالت نداره
   const [activeSection, setActiveSection] = useState(null); // کدوم دکمه فعاله
   const [viewMode, setViewMode] = useState("map"); // "map" | "all"
+  const [ostanCode, setOstanCode] = useState("");
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -303,43 +336,46 @@ const MapBox = () => {
       case "licenseReceiversAgency":
         return (
           <Box1
-            provinceKey={selectedProvince}  // مثلاً "tehran"
-            provinceName={faName}          // مثلاً "تهران"
+       provinceKey={ostanCode}
+            provinceName={faName}        // مثلاً "تهران"
           />
         );
       case "licenseReceiversProvincial":
         return (
           <Box2
-            provinceKey={selectedProvince}
+            provinceKey={ostanCode}
             provinceName={faName}
           />
         );
       case "issuedByAgencyType":
         return (
           <Box3
-            provinceKey={selectedProvince}
+     provinceKey={ostanCode}
             provinceName={faName}
           />
         );
       case "issuedByPersonType":
         return (
           <Box4
-            provinceKey={selectedProvince}
+                provinceKey={ostanCode}
             provinceName={faName}
           />
         );
       case "specialAgenciesByField":
-        return <Box5 provinceKey={selectedProvince} provinceName={faName} />;
+        return <Box5      provinceKey={ostanCode}
+            provinceName={faName} />;
 
       case "agenciesByReferral":
-        return <Box6 provinceKey={selectedProvince} provinceName={faName} />;
+        return <Box6      provinceKey={ostanCode}
+            provinceName={faName} />;
 
       case "internalRequest": // یا هر کی‌ای که برای باکس ۷ می‌خوای
-        return <Box7 provinceKey={selectedProvince} provinceName={faName} />;
+        return <Box7 p     provinceKey={ostanCode}
+            provinceName={faName}/>;
       case "agenciesByGender":
         return (
           <Box8
-            provinceKey={selectedProvince}
+               provinceKey={ostanCode}
             provinceName={faName}
           />
         );
@@ -414,6 +450,8 @@ const MapBox = () => {
   const handleSelectProvince = (province) => {
     if (province?.name) {
       setSelectedProvince(province.name);
+            setOstanCode(ostanList[province?.name])
+
       setActiveSection(null); // با انتخاب استان جدید، دکمه قبلی ریست شود
       setViewMode("map");
     }
