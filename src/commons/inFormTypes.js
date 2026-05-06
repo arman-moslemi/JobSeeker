@@ -2,7 +2,7 @@
 // export const apiUrl ="https://localhost:7010/api/";
 // export const apiAsset ="https://localhost:7010/uploads/";
 
-export const apiUrl = "https://karyabi.infinityapply.com/api/";
+export const apiUrl = "http://karyabi.infinityapply.com/api/";
 // swagger/index.html
 export const apiAsset = "https://apiinsu.cokatex.ir/uploads/";
 // export const apiAsset ="https://api.amirhosseinmofid.ir/uploads/";
