@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { IranMap } from "react-iran-map";
 import { MainButton, MainTable2, DetailBox1, DetailBox2, DetailBox3, DetailBox4, DetailBox5, DetailBox6, Box7, Box8, Box9, Box10 } from "../../../components";
 import Analysis from "../../../assets/icons/UserIcon/Analysis";
+import DetailBox7 from "./DetailBox7";
+import { axiosReq } from "../../../commons/axiosReq";
 
 /* =========================
    لیست نام فارسی استان‌ها
@@ -39,7 +41,9 @@ const provinceFaNames = {
   hamadan: "همدان",
   yazd: "یزد",
 };
-
+const provinceFaToKey = Object.fromEntries(
+  Object.entries(provinceFaNames).map(([key, value]) => [value, key])
+);
 /* =========================
    مقدار اولیه مجموع مجوزها
 ========================= */
@@ -387,7 +391,7 @@ const MapBoxDetail = () => {
       // ۷) گزارش نظرسنجی کاربران و ادارات کل
       case "surveyReport":
         return (
-          <Box7
+          <DetailBox7
             provinceKey={ostanCode}
             provinceName={faName}
           />
@@ -406,44 +410,82 @@ const MapBoxDetail = () => {
     }
   };
 
-  // شبیه اتصال به بک‌اند (فعلاً دیتای تستی)
-  useEffect(() => {
-    setLoading(true);
-    setError("");
+  // useEffect(() => {
+  //   setLoading(true);
+  //   setError("");
 
-    const detailsObj = {};
-    const totalsObj = { ...initialProvincesTotal };
+  //   const detailsObj = {};
+  //   const totalsObj = { ...initialProvincesTotal };
 
-    mockStatsRows.forEach((item) => {
-      const key = item.provinceKey;
-      if (!key || !totalsObj.hasOwnProperty(key)) return;
+  //   mockStatsRows.forEach((item) => {
+  //     const key = item.provinceKey;
+  //     if (!key || !totalsObj.hasOwnProperty(key)) return;
 
-      const stats = {
-        foreign: item.foreignCount || 0,
-        internalPhysical: item.internalPhysicalCount || 0,
-        internalElectronic: item.internalElectronicCount || 0,
-        internalSea: item.internalSeaCount || 0,
-        oldAgencies: item.oldAgenciesCount || 0,
-      };
+  //     const stats = {
+  //       foreign: item.foreignCount || 0,
+  //       internalPhysical: item.internalPhysicalCount || 0,
+  //       internalElectronic: item.internalElectronicCount || 0,
+  //       internalSea: item.internalSeaCount || 0,
+  //       oldAgencies: item.oldAgenciesCount || 0,
+  //     };
 
-      detailsObj[key] = stats;
+  //     detailsObj[key] = stats;
 
-      const total =
-        stats.foreign +
-        stats.internalPhysical +
-        stats.internalElectronic +
-        stats.internalSea +
-        stats.oldAgencies;
+  //     const total =
+  //       stats.foreign +
+  //       stats.internalPhysical +
+  //       stats.internalElectronic +
+  //       stats.internalSea +
+  //       stats.oldAgencies;
 
-      totalsObj[key] = total;
-    });
+  //     totalsObj[key] = total;
+  //   });
 
-    setDetailsByProvince(detailsObj);
-    setMapData(totalsObj);
-    setLoading(false);
-  }, []);
+  //   setDetailsByProvince(detailsObj);
+  //   setMapData(totalsObj);
+  //   setLoading(false);
+  // }, []);
 
   // کلیک روی استان در نقشه
+  
+  const getOstans = async() => {
+     setLoading(true);
+    setError("");
+
+    const res = await axiosReq("setad/GetKaryabiMapRequestReport", "get");
+
+try {
+  
+
+      const rows = res?.data?.data || res?.data || [];
+console.log(res)
+      const totalsObj = { ...initialProvincesTotal };
+
+      rows.forEach((item) => {
+        const faName = item.provinceName?.trim();
+        const total = item.total || 0;
+
+        const key = provinceFaToKey[faName];
+        if (!key || !totalsObj.hasOwnProperty(key)) return;
+
+        totalsObj[key] = total;
+      });
+
+      setMapData(totalsObj);
+      setLoading(false);
+}
+    catch{
+      setError("خطا در دریافت اطلاعات");
+      setLoading(false);
+    };
+  
+  }
+
+  useEffect(() => {
+   getOstans()
+}, []);
+
+  
   const handleSelectProvince = (province) => {
     console.log(province)
     if (province?.name) {
