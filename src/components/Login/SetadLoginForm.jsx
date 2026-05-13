@@ -81,6 +81,7 @@ const SetadLoginForm = ({ onForgotPassword }) => {
         const body = res?.data?.data;
         const token = body?.token;
         const role = body?.role;
+        const ostanCode = body?.ostanCode;
 
         if (!token) {
           setFieldError("password", "نام کاربری یا رمز عبور اشتباه است");
@@ -101,6 +102,14 @@ const SetadLoginForm = ({ onForgotPassword }) => {
             sameSite: "Strict",
           });
         }
+         if (ostanCode) {
+          cookies.set("ostanCode", ostanCode, {
+            path: "/",
+            secure: window.location.protocol === "https:",
+            sameSite: "Strict",
+          });
+          console.log("SET ostanCode:", cookies.get("ostanCode"));
+        }
         if (role == "Setad") {
           navigate("/setad/dashboard", { replace: true });
 
@@ -117,6 +126,10 @@ const SetadLoginForm = ({ onForgotPassword }) => {
 
           navigate("/provincial/dashboard", { replace: true });
         }
+
+       
+
+        navigate("/provincial/dashboard", { replace: true });
         return;
       }
 
@@ -207,8 +220,8 @@ const SetadLoginForm = ({ onForgotPassword }) => {
 
                   <div
                     className={`flex p365:w-full items-center gap-2 captcha ${touched.captchaInput && !!errors.captchaInput
-                        ? "pt-[22px]"
-                        : ""
+                      ? "pt-[22px]"
+                      : ""
                       }`}
                   >
                     {captchaData?.imageData ? (

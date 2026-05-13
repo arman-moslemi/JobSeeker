@@ -70,8 +70,6 @@ const UserRequestInformationAdditionalPage = () => {
         if (parts.length === 2) return parts.pop().split(';').shift();
     };
     const savedView = getCookie("requestView");
-    console.log("hhh");
-    console.log(savedView);
 
     const mainListSchema = Yup.object({
         sacrifice: Yup.array(),
@@ -79,7 +77,7 @@ const UserRequestInformationAdditionalPage = () => {
         city: Yup.number().required("این فیلد الزامی است"),
         phone: Yup.string().required("این فیلد الزامی است"),
         postCode: Yup.string().required("این فیلد الزامی است"),
-        adress: Yup.string().when("postalCode", {
+        adress: Yup.string().when("postCode", {
             is: (val) => !!val,
             then: (schema) =>
                 schema.required("آدرس الزامی است"),
@@ -99,13 +97,17 @@ const UserRequestInformationAdditionalPage = () => {
     useEffect(() => {
         const fetchInitialData = async () => {
             try {
-
+                await getProvincesList();
                 const url = `request/additional/${savedView}`;
                 const res = await axiosReq(url, "get");
 
                 if (res?.status === 200 || res?.status === 204) {
                     const d = res.data.data;
-                    getCityList(d.city.substring(0, 2) + "00000000")
+
+                    if (d.codePosti) {
+                        setPostalCodeInquiry(true);
+                    }
+                    getCityList(d?.sodoorPlace?.substring(0, 2) + "00000000")
 
                     const sacrificeArray = d.vazIsargariCo
                         ? d.vazIsargariCo.split(",").map((x) => Number(x))
@@ -117,13 +119,13 @@ const UserRequestInformationAdditionalPage = () => {
                         adress: d.addres || "",
                         phone: d.tel || "",
                         province:
-                            res.data.data?.sodoorPlace
+                            d?.sodoorPlace
                                 ?
-                                res.data.data.sodoorPlace.substring(0, 2) + "00000000"
+                                d.sodoorPlace.substring(0, 2) + "00000000"
                                 : null,
                         city:
-                            res.data.data?.sodoorPlace ?
-                                res.data.data?.sodoorPlace
+                            d?.sodoorPlace ?
+                                d?.sodoorPlace
                                 : null,
                     });
                 }
@@ -131,9 +133,8 @@ const UserRequestInformationAdditionalPage = () => {
                 console.log("error in get:", error);
             }
         };
-
         fetchInitialData();
-    }, []);
+    }, [savedView]);
 
     const getProvincesList = async () => {
         if (provincesResData) return;
@@ -155,8 +156,6 @@ const UserRequestInformationAdditionalPage = () => {
         }
     };
     const getCityList = async (provinceId) => {
-        // if (!provinceId) return;
-        // if (userCityResData?.length) return;
         try {
             const res = await axiosReq(`baseInfo/GetCitiesByOstan/${provinceId}`, "get");
             if (res?.status === 200 || res?.status === 204) {
@@ -188,6 +187,29 @@ const UserRequestInformationAdditionalPage = () => {
             }
         } catch (err) {
             console.error("❌ Error fetching alerts:", err);
+        }
+    };
+
+    const handlePostalCodeInquiry = async () => {
+        try {
+            const postalCode = mainListFormikRef.current?.values?.postCode;
+
+            if (!postalCode) return;
+
+            const res = await axiosReq(
+                `auth/GetAddress?postalCode=${postalCode}`,
+                "get"
+            );
+
+            if (res?.status === 200 || res?.status === 204) {
+                const address = res?.data?.data || "";
+
+                mainListFormikRef.current.setFieldValue("adress", address);
+
+                setPostalCodeInquiry(true);
+            }
+        } catch (err) {
+            console.error("❌ postal code inquiry error:", err);
         }
     };
 
@@ -245,25 +267,7 @@ const UserRequestInformationAdditionalPage = () => {
                     validateForm,
                     setTouched,
                 } = formik;
-
-                // const handleDegreeCheck = async () => {
-                //     alert("ggg");
-
-                //     const userErrors = await validateForm();
-
-                //     setTouched(
-                //         Object.keys(values).reduce((a, c) => {
-                //             a[c] = true;
-                //             return a;
-                //         }, {})
-                //     );
-
-                //     if (Object.keys(userErrors).length === 0) {
-                //         setOpenDegree(true);
-                //     }
-                // };
                 const handleNextStep = async () => {
-                    alert("ggg");
                     const formErrors = await validateForm();
 
                     setTouched({
@@ -369,7 +373,7 @@ const UserRequestInformationAdditionalPage = () => {
                             />
                         </div>
                         {!postalCodeInquiry && <div className="col-span-1 mt-[25px] flex items-end">
-                            <button onClick={() => setPostalCodeInquiry(prev => !prev)} className='h-[40px] px-[25px] rounded-[5px] bg-mainOrange shadow-mainBlueButtonShadow flex justify-center items-center'>
+                            <button type="button" onClick={handlePostalCodeInquiry} className='h-[40px] px-[25px] rounded-[5px] bg-mainOrange shadow-mainBlueButtonShadow flex justify-center items-center'>
                                 <p className='text-[18px] text-white font-IRANYekanExtra'>استعلام کدپستی</p>
                             </button>
                         </div>}
@@ -377,7 +381,7 @@ const UserRequestInformationAdditionalPage = () => {
                             <div className='w-full'>
                                 <p className='text-[15px] font-IRANYekanBold mb-1'>آدرس استعلام گرفته شده (در صورت نیاز می‌توانید این آدرس را ویرایش کنید)</p>
                                 <div className='w-full flex'>
-                                    {!normalAdressInput && <div className='w-full'><MainInput2 longText={true} disable={true} value={'تهران،تهران،منطقه 5،اشرفی اصفهانی،خیابان نوری،کوچه زارع،پلاک 5 واحد 3'} /></div>}
+                                    {!normalAdressInput && <div className='w-full'><MainInput2 longText={true} disable={true} value={values.adress} /></div>}
                                     {normalAdressInput && <div className='w-full'>
                                         <MainInput2
                                             longText={true}

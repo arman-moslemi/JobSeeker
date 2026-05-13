@@ -194,7 +194,7 @@ const MainInput2 = ({ label, leftIcon, necessary, disable, value, holder, listBo
                         </div>
                         :
                         longText ?
-                            <textarea onChange={onChange} className="border-[1px] p-2 w-full mt-2 border-inputBorderGreen rounded-[6px] focus-visible:outline-none font-IRANYekanMedium text-[15px]" placeholder={holder} rows={5} name="" id=""></textarea>
+                            <textarea value={value || ""} onChange={onChange} className="border-[1px] p-2 w-full mt-2 border-inputBorderGreen rounded-[6px] focus-visible:outline-none font-IRANYekanMedium text-[15px]" placeholder={holder} rows={5} name="" id=""></textarea>
                             :
                             search ?
                                 <div className="border-[1px] h-[40px] w-full mt-2 border-borderGray rounded-[50px] shadow-searchShadow flex justify-start items-center px-4">
@@ -204,6 +204,8 @@ const MainInput2 = ({ label, leftIcon, necessary, disable, value, holder, listBo
                                 :
                                 date ?
                                     <div
+                                        ref={dateInputRef}
+                                        onClick={handleContainerClick}
                                         className={`relative border h-[40px] w-full mt-2 ${error ? "border-redError" : "border-inputBorderGreen"
                                             } rounded-[6px] flex items-center px-2 cursor-pointer`}
                                     >
@@ -228,7 +230,9 @@ const MainInput2 = ({ label, leftIcon, necessary, disable, value, holder, listBo
                                             popperClassName="z-[9999]"
                                             className="z-[9999]"
                                             id="test"
-                                            defaultValue={selectedNumberOfContents ? moment(selectedNumberOfContents, "jYYYY/jMM/jDD").toDate() : new Date()}
+                                            // defaultValue={selectedNumberOfContents ? moment(selectedNumberOfContents, "jYYYY/jMM/jDD").toDate() : new Date()}
+                                            // defaultValue={defaultVal ? moment(defaultVal, "jYYYY/jMM/jDD").toDate() : new Date()}
+                                            defaultValue={defaultVal ? moment(defaultVal, "jYYYY/jMM/jDD").toDate() : new Date()}
                                             onChange={(e) => onChange(formatDateTime(e.value))}
                                             value={value}
                                             inputClass="
@@ -241,7 +245,8 @@ const MainInput2 = ({ label, leftIcon, necessary, disable, value, holder, listBo
           text-[15px]
         "
                                         />
-                                    </div> :
+                                    </div>
+                                    :
 
                                     time ? (
                                         <div

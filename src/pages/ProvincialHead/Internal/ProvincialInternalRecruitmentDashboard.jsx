@@ -122,7 +122,7 @@ const ProvincialInternalRecruitmentDashboard = ({ isDakheli }) => {
     setTableLoading(true);
     try {
       var noe = filters.noeShakhsCo ? filters.noeShakhsCo : "";
-      const response = await axiosReq("expert/GetRequestsChart?shahr=" + filters.city + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate + "&isDakheli=" + true, "get");
+      const response = await axiosReq("expert/GetRequestsChart?shahr=" + filters.city + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate + "&isDakheli=" + isDakheli, "get");
       console.log("Response from getTableData API:");
       console.log(response?.data?.data)
 

@@ -1,4 +1,4 @@
-import React, { useMemo ,useState ,useEffect} from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import { Bar } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -38,11 +38,11 @@ const wrapLabel = (label, maxCharsPerLine = 15) => {
 
   if (currentLine) lines.push(currentLine);
 
-  return lines; 
+  return lines;
 };
 
 const MainDynamicBarChart = ({
- 
+
   labels = [],
   datasets = [],
   title,
@@ -53,7 +53,7 @@ const MainDynamicBarChart = ({
   stepSize,
   height = 400,
   rtl = true,
-  showLegend = true, 
+  showLegend = true,
   ...props
 }) => {
   const [isNarrow, setIsNarrow] = useState(false);
@@ -74,7 +74,7 @@ const MainDynamicBarChart = ({
           ds.backgroundColor || DEFAULT_COLORS[index % DEFAULT_COLORS.length],
         borderRadius: 5,
         maxBarThickness: 20,
-        barPercentage: 0.9,    
+        barPercentage: 0.9,
         categoryPercentage: 0.7,
       })),
     }),
@@ -113,29 +113,31 @@ const MainDynamicBarChart = ({
       scales: {
         x: {
           stacked,
-          offset:true,
+          offset: true,
           grid: {
             display: showGrid,
             offset: true,
           },
-          ticks:{  callback: function (value, index) {
-            const label = labels[index];
+          ticks: {
+            callback: function (value, index) {
+              const label = labels[index];
 
-            // روی عرض بزرگ → خط‌ها بلندتر
-            // روی عرض کوچک → خط‌ها کوتاه‌تر (بیشتر می‌پیچه)
-            const maxCharsPerLine = isNarrow ? 10 : 18;
+              // روی عرض بزرگ → خط‌ها بلندتر
+              // روی عرض کوچک → خط‌ها کوتاه‌تر (بیشتر می‌پیچه)
+              const maxCharsPerLine = isNarrow ? 10 : 18;
 
-            return wrapLabel(label, maxCharsPerLine);
+              return wrapLabel(label, maxCharsPerLine);
+            },
+            maxRotation: 0,
+            minRotation: 0,
+            autoSkip: false,
+            font: {
+              size: isNarrow ? 10 : 14,
+              family: "IRANYekanBold, sans-serif",
+
+            },
           },
-          maxRotation: 0,             
-          minRotation: 0,
-          autoSkip: false,          
-          font: {
-            size: isNarrow ? 10 : 14,
-            family: "IRANYekanBold, sans-serif",
-            
-          },
-        },},
+        },
         y: {
           stacked,
           grid: {
@@ -147,8 +149,8 @@ const MainDynamicBarChart = ({
           max,
           ticks: {
             stepSize,
-            font:{
-              family:"IRANYekan, sans-serif"
+            font: {
+              family: "IRANYekan, sans-serif"
             }
           },
         },
