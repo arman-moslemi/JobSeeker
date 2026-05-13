@@ -36,7 +36,7 @@ export const axiosReq = async (url,kind, params, type) => {
                 console.log(response)
 
                 alert("نشست شما به اتمام رسیده است. لطفا دوباره وارد شوید.")
-                window.location.href="/login";
+                window.location.href="/";
             }
             else {
 
@@ -51,7 +51,7 @@ export const axiosReq = async (url,kind, params, type) => {
                      cookies.remove("token")
                     alert("نشست شما به اتمام رسیده است. لطفا دوباره وارد شوید.")
                     console.log(222)
-                    window.location.href="/login";
+                    window.location.href="/";
                     console.log(err)
                 }
                 else {
@@ -92,7 +92,7 @@ export const axiosReq = async (url,kind, params, type) => {
                    cookies.remove("role")
                 cookies.remove("token")
                 alert("نشست شما به اتمام رسیده است. لطفا دوباره وارد شوید.")
-                window.location.href="/login";
+                window.location.href="/";
             }
             else {
 
@@ -105,7 +105,7 @@ export const axiosReq = async (url,kind, params, type) => {
                  cookies.remove("token")
                 alert("نشست شما به اتمام رسیده است. لطفا دوباره وارد شوید.")
                 console.log(222)
-                window.location.href="/login";
+                window.location.href="/";
                 console.log(err)
             }
             else {
@@ -139,7 +139,7 @@ export const axiosReq = async (url,kind, params, type) => {
                 cookies.remove("role")
              cookies.remove("token")
              alert("نشست شما به اتمام رسیده است. لطفا دوباره وارد شوید.")
-             window.location.href="/login";
+             window.location.href="/";
          }
             else {
 
@@ -176,7 +176,7 @@ export const axiosReq = async (url,kind, params, type) => {
              console.log(response)
 
              alert("نشست شما به اتمام رسیده است. لطفا دوباره وارد شوید.")
-             window.location.href="/login";
+             window.location.href="/";
          }
             else {
                 return response

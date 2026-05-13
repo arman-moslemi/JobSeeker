@@ -54,7 +54,7 @@ export const router = createBrowserRouter([
             {
                 // path: '/ticketLogin',
                 // element: <TicketLogin />,
-                path: '/',
+                path: '/ticketLogin',
                 element: <TicketLogin />,
             },
 
@@ -255,7 +255,7 @@ export const router = createBrowserRouter([
     },
     {
 
-        path: "/karyabiLogin",
+        path: "/",
         element: <MainLogin />,
         errorElement: <h3 className="text-center">Nothing !</h3>,
     },
