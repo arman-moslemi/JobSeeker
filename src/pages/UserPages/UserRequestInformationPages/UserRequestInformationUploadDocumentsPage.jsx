@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from "react-router-dom";
 import { MainInput2, MainRadioInput, DashboardTable1, UploadFile, MainModal } from "../../../components";
 import NoData from '../../../assets/icons/UserIcon/NoData';
@@ -7,8 +7,10 @@ import Eye from '../../../assets/icons/UserIcon/Eye';
 import MainSearch from '../../../assets/icons/UserIcon/MainSearch';
 import Ok from '../../../assets/icons/UserIcon/Ok';
 import Warning from '../../../assets/icons/UserIcon/Warning';
+import * as Yup from "yup";
 import NotOk from '../../../assets/icons/UserIcon/NotOk';
 import { axiosReq } from "../../../commons/axiosReq";
+import { Formik, useFormik, validateYupSchema } from "formik";
 
 
 const list1 = [
@@ -109,19 +111,73 @@ const UserRequestInformationUploadDocumentsPage = () => {
     const [showRejectReasonModal, setShowRejectReasonModal] = useState(false);
     const [protest, setProtest] = useState(false);
     const [fileResData, setFileResData] = useState(null);
+    const [fileData, setFileData] = useState(null);
+    const [karyabiType, setKaryabiType] = useState(null);
+    const [loading, setLoading] = useState(false);
+
+    const mainListFormikRef = React.useRef(null);
+
+    const getCookie = (name) => {
+        const value = `; ${document.cookie}`;
+        const parts = value.split(`; ${name}=`);
+        if (parts.length === 2) return parts.pop().split(';').shift();
+    };
+    const savedView = getCookie("requestView");
+
+
+    const mainListSchema = Yup.object({
+        uploadType: Yup.number().required("این فیلد الزامی است"),
+        file: Yup.string().required("این فیلد الزامی است"),
+    });
+    const [mainListForm, setMainListForm] = useState({
+        uploadType: "",
+        file: "",
+    });
+
+    useEffect(() => {
+        getFileList();
+    }, []);
+
+    useEffect(() => {
+        const fetchInitialData = async () => {
+            try {
+                const url = `request/file/${savedView}`;
+                const res = await axiosReq(url, "get");
+
+                if (res?.status === 200 || res?.status === 204) {
+                    const data = res.data.data;
+
+                    setFileData(data);
+
+                    if (data?.existingUploaded && data.existingUploaded.length > 0) {
+                        setIsFile(true);
+                    } else {
+                        setIsFile(false);
+                    }
+
+                }
+            } catch (error) {
+                console.log("error in get:", error);
+            }
+        };
+        fetchInitialData();
+    }, [savedView]);
+
 
     const getFileList = async () => {
         if (fileResData) return;
         try {
-            const res = await axiosReq("baseInfo/GetUploadTypes", "get");
+            const res = await axiosReq(`request/file/${savedView}`, "get");
             if ((res?.status === 200 || res?.status === 204)) {
                 var prov = [];
-                res.data.data.forEach(item => {
+                console.log(res.data.data.karyabiType);
+                res.data?.data?.uploadTypes.forEach(item => {
 
-                    prov.push({ id: item.code, name: item.title })
+                    prov.push({ id: item.id, name: item.title })
                 });
                 setFileResData(prov);
-                console.log(res.data.data);
+                setKaryabiType(res.data?.data?.karyabiType);
+
             } else {
                 console.warn("Unexpected API structure:", res);
             }
@@ -130,131 +186,247 @@ const UserRequestInformationUploadDocumentsPage = () => {
         }
     };
 
-    const tableData1 = [
-        {
-            name: <>{protest ? <p className="text-[14px] text-mainOrange font-IRANYekanMedium">Pic.png</p>
-                : <p className="text-[14px] font-IRANYekanMedium">Pic.png</p>
-            }</>,
-            type: <> {protest ? <p className="text-[14px] text-mainOrange font-IRANYekanMedium">عکس پرسنلی 4*3</p>
-                : <p className="text-[14px] font-IRANYekanMedium">عکس پرسنلی 4*3</p>
-            } </>,
-            Operation: <> {protest ? <div className='flex justify-end items-center'><button onClick={() => setShowRejectReasonModal(true)} className='px-[7px] h-[26px] bg-mainOrange rounded-[5px] flex justify-center items-center'><p className='text-[14px] text-white font-IRANYekanMedium'>مشاهده علت و بارگزاری مجدد</p></button></div>
-                : <div className='flex justify-end items-center pl-[46px]'><button className='w-[30px] h-[30px] rounded-full bg-lightBlue flex justify-center items-center ml-[6px]'><Download /></button><button className='w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center'><Eye color={'#F6AE2D'} /></button></div>
-            }</>,
-        },
-        {
-            name: <p className="text-[14px] font-IRANYekanMedium">اساسنامه.pdf</p>,
-            type: <p className="text-[14px] font-IRANYekanMedium">اساسنامه شرکت</p>,
-            Operation: <div className='flex justify-end items-center pl-[46px]'>
-                <button className='w-[30px] h-[30px] rounded-full bg-lightBlue flex justify-center items-center ml-[6px]'><Download /></button>
-            </div>,
+    const handleFinalSubmit = async () => {
+        try {
+            setLoading(true);
+
+            const res = await axiosReq(`request/file/${savedView}`, "put");
+
+            if (res?.status === 200 || res?.status === 204) {
+                setShowSuccessModal(true);
+            }
+        } catch (error) {
+            console.log(error);
+        } finally {
+            setLoading(false);
         }
-    ];
+    };
+
+    // const tableData1 = [
+    //     {
+    //         name: <>{protest ? <p className="text-[14px] text-mainOrange font-IRANYekanMedium">Pic.png</p>
+    //             : <p className="text-[14px] font-IRANYekanMedium">Pic.png</p>
+    //         }</>,
+    //         type: <> {protest ? <p className="text-[14px] text-mainOrange font-IRANYekanMedium">عکس پرسنلی 4*3</p>
+    //             : <p className="text-[14px] font-IRANYekanMedium">عکس پرسنلی 4*3</p>
+    //         } </>,
+    //         Operation: <> {protest ? <div className='flex justify-end items-center'><button onClick={() => setShowRejectReasonModal(true)} className='px-[7px] h-[26px] bg-mainOrange rounded-[5px] flex justify-center items-center'><p className='text-[14px] text-white font-IRANYekanMedium'>مشاهده علت و بارگزاری مجدد</p></button></div>
+    //             : <div className='flex justify-end items-center pl-[46px]'><button className='w-[30px] h-[30px] rounded-full bg-lightBlue flex justify-center items-center ml-[6px]'><Download /></button><button className='w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center'><Eye color={'#F6AE2D'} /></button></div>
+    //         }</>,
+    //     },
+    //     {
+    //         name: <p className="text-[14px] font-IRANYekanMedium">اساسنامه.pdf</p>,
+    //         type: <p className="text-[14px] font-IRANYekanMedium">اساسنامه شرکت</p>,
+    //         Operation: <div className='flex justify-end items-center pl-[46px]'>
+    //             <button className='w-[30px] h-[30px] rounded-full bg-lightBlue flex justify-center items-center ml-[6px]'><Download /></button>
+    //         </div>,
+    //     }
+    // ];
+    const tableData1 =
+        fileData?.existingUploaded?.map((item) => ({
+            name: (
+                <p className="text-[14px] font-IRANYekanMedium">
+                    {item.fileName}
+                </p>
+            ),
+
+            type: (
+                <p className="text-[14px] font-IRANYekanMedium">
+                    {item.fileShowName}
+                </p>
+            ),
+
+            Operation: (
+                <div className="flex justify-end items-center pl-[46px]">
+                    <button className="w-[30px] h-[30px] rounded-full bg-lightBlue flex justify-center items-center ml-[6px]">
+                        <Download />
+                    </button>
+
+                    <button className="w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center">
+                        <Eye color={'#F6AE2D'} />
+                    </button>
+                </div>
+            ),
+        })) || [];
 
     return (
         <>
-            <div className="w-full pb-[40px] pt-[40px] px-[100px] z940:px-[25px]">
-                {!protest && <p className="w-full text-[18px] font-IRANYekanExtra mb-[35px]">با توجه به نوع درخواست شما بارگزاری تمامی مدارک داخل لیست زیر اجباری است. ابتدا نوع فایل را  انتخاب کرده سپس فایل خود را آپلود کنید و بعد از هر آپلود دکمه ثبت را بزنید.</p>}
-                {protest && <div className='w-full bg-darkRed rounded-[10px] shadow-mainBlueButtonShadow p-[14px]'><p className="text-[15px] font-IRANYekanBold text-white">عکس پرسنلی بارگزاری شده وضوح و کیفیت کافی را ندارد لطفا آن را مجددا بارگزاری نمایید .</p></div>}
-                <div className="w-[80%] mx-auto px-[50px] d1690:px-0 d1690:w-[100%]">
-                    {!protest && <div className="w-[80%] md:w-full mb-[25px]">
-                        <MainInput2
-                            label={'نوع فایل'}
-                            listBox={true}
-                            onClick={getFileList}
-                            // value={mainListFormik.values.province}
-                            // onChange={val => mainListFormik.setFieldValue("province", val)}
-                            // onBlur={() => mainListFormik.setFieldTouched("province", true)}
-                            // error={mainListFormik.touched.province && mainListFormik.errors.province}
-                            listItems={fileResData}
-                            listBoxHolder={'انتخاب کنید'}
-                        />
-                    </div>
-                    }
-                    {!protest && <div className='w-full flex xs:flex-col md:justify-between items-center mb-[45px]'>
-                        <div className='md:w-full'><UploadFile /></div>
-                        <button className='h-[40px] w-[180px] xs:mt-4 flex justify-center items-center rounded-[5px] shadow-mainBlueButtonShadow bg-mainOrange xs:mr-0 mr-4'>
-                            <p className='text-[18px] text-white font-IRANYekanExtra'>ثبت و ارسال</p>
-                        </button>
+            <Formik
+                initialValues={mainListForm}
+                validationSchema={mainListSchema}
+                onSubmit={async (values) => {
+                    try {
+                        const payload = {
+                            idMoteghazi: savedView,
+                            fileName: values.file,
+                            uploadTypeCo: values.uploadType,
+                            karyabiType: karyabiType,
+                        };
 
-                    </div>
-                    }
-                    {isFile &&
-                        <div className="col-span-3 mt-[50px] ">
-                            <p className="text-[18px] font-IRANYekanExtra mb-[11px] px-[28px]">مدارک و مستندات بارگزاری شده</p>
-                            <div className="w-full px-[28px]"><DashboardTable1 data={tableData1} columns={tableColumns1} /></div>
-                            {!protest && <div className='w-full mt-10 flex justify-end items-center'>
-                                <button onClick={() => navigate("/user/requestInformation/employment")} className='h-[48px] px-[26px] rounded-[5px] bg-lightBlue shadow-mainBlueButtonShadow ml-2'>
-                                    <p className='text-[18px] text-white font-IRANYekanExtra'>گام قبلی</p>
-                                </button>
-                                <button onClick={() => setShowSuccessModal(true)} className='h-[48px] px-[26px] rounded-[5px] bg-mainBlue shadow-mainBlueButtonShadow'>
-                                    <p className='text-[18px] text-white font-IRANYekanExtra'>ثبت نهایی</p>
-                                </button>
+                        console.log("SEND =>", payload);
 
-                            </div>
-                            }
-                        </div>
-                    }
-                    {!isFile && !protest &&
-                        <div className='w-full flex flex-col items-center'>
-                            <div><NoData /></div>
-                            <p className='text-[20px] text-mainOrange font-IRANYekanExtra mt-4'>تاکنون هیچ فایلی بارگزاری نشده است !</p>
-                        </div>
-                    }
+                        const res = await axiosReq(
+                            "file/UploadFileRequset", // به‌جای 1125 از کوکی
+                            "post",
+                            payload                           // بدنه دقیقاً مثل curl
+                        );
 
-                </div>
-
-                {showSuccessModal && (
-
-                    <MainModal
-                        big={false}
-                        setShowModal={setShowSuccessModal}
-                        text={
-
-                            <div className='flex flex-col items-center'>
-                                <div><MainSearch /></div>
-                                <p className='text-[18px] font-IRANYekanMedium mt-4'>درخواست شما با موفقیت ثبت شد !</p>
-                                <p className='text-[18px] font-IRANYekanMedium mt-1'>نتیجه‌ی بررسی این درخواست به شما اطلاع داده خواهد شد.</p>
-                            </div>
+                        if (res?.status === 200 || res?.status === 204) {
+                            window.location.reload();
+                        } else {
+                            console.warn("Unexpected API structure:", res);
                         }
-                        modalButton={
-                            <div className='w-full flex justify-center'>
-                                <button onClick={() => { setShowSuccessModal(false); navigate("/user/dashboard"); }} className='px-[23px] h-[48px] bg-mainBlue rounded-[5px] shadow-mainBlueButtonShadow flex justify-center items-center'>
-                                    <p className='text-[18px] text-white font-IRANYekanExtra'>بازگشت به داشبورد</p>
-                                </button>
-                            </div>
+                    } catch (err) {
+                        console.error("❌ Error submitting form:", err);
+                    }
+                }}
+                enableReinitialize
+                innerRef={mainListFormikRef}
+            >
+                {formik => {
+
+                    const {
+                        values,
+                        setFieldValue,
+                        errors,
+                        touched,
+                        setFieldTouched,
+                        handleSubmit,
+                        validateForm,
+                        setTouched,
+                    } = formik;
+                    const handleNextStep = async () => {
+                        const formErrors = await validateForm();
+
+                        setTouched({
+                            file: true,
+                            uploadType: true,
+                        });
+
+                        if (Object.keys(formErrors).length === 0) {
+
+                            handleSubmit();
                         }
+                    };
 
-                    />
-                )
-                }
-
-                {showRejectReasonModal && (
-
-                    <MainModal
-                        title={'مشاهده علت رد درخواست'}
-                        big={false}
-                        setShowModal={setShowRejectReasonModal}
-                        text={
-
-                            <div className='flex flex-col w-full'>
-                                <p className='text-[15px] font-IRANYekanMedium'>عکس پرسنلی وضوح و کیفیت لازم را ندارد.مجددا بارگزاری کنید.</p>
-                                <p className='text-[15px] font-IRANYekanBold mt-[20px] mb-2'>بارگزاری فایل</p>
-                                <div className='w-full'><UploadFile /></div>
-                                <div className='w-full flex justify-center'>
-                                    <button onClick={() => setShowRejectReasonModal(false)} className='w-[145px] h-[48px] mt-12 bg-mainBlue rounded-[5px] shadow-mainBlueButtonShadow flex justify-center items-center'>
-                                        <p className='text-[18px] text-white font-IRANYekanExtra'>ارسال</p>
-                                    </button>
+                    return (
+                        <div className="w-full pb-[40px] pt-[40px] px-[100px] z940:px-[25px]">
+                            {!protest && <p className="w-full text-[18px] font-IRANYekanExtra mb-[35px]">با توجه به نوع درخواست شما بارگزاری تمامی مدارک داخل لیست زیر اجباری است. ابتدا نوع فایل را  انتخاب کرده سپس فایل خود را آپلود کنید و بعد از هر آپلود دکمه ثبت را بزنید.</p>}
+                            {protest && <div className='w-full bg-darkRed rounded-[10px] shadow-mainBlueButtonShadow p-[14px]'><p className="text-[15px] font-IRANYekanBold text-white">عکس پرسنلی بارگزاری شده وضوح و کیفیت کافی را ندارد لطفا آن را مجددا بارگزاری نمایید .</p></div>}
+                            <div className="w-[80%] mx-auto px-[50px] d1690:px-0 d1690:w-[100%]">
+                                {!protest && <div className="w-[80%] md:w-full mb-[25px]">
+                                    <MainInput2
+                                        value={fileResData?.find(c => c?.id == values?.uploadType) || null}
+                                        onChange={val => setFieldValue("uploadType", val.id)}
+                                        defaultVal={values?.uploadType}
+                                        label={'نوع فایل'}
+                                        listBox={true}
+                                        onClick={getFileList}
+                                        listItems={fileResData}
+                                        listBoxHolder={'انتخاب کنید'}
+                                        error={touched.uploadType && errors.uploadType}
+                                    />
                                 </div>
+                                }
+                                {!protest && <div className='w-full flex xs:flex-col md:justify-between items-center mb-[45px]'>
+                                    <div className='md:w-full'>
+                                        <UploadFile
+                                            setFile={(f) => {
+                                                setFieldValue("file", f || "");
+                                            }}
+                                        />
+                                    </div>
+                                    <button onClick={handleNextStep} className='h-[40px] w-[180px] xs:mt-4 flex justify-center items-center rounded-[5px] shadow-mainBlueButtonShadow bg-mainOrange xs:mr-0 mr-4'>
+                                        <p className='text-[18px] text-white font-IRANYekanExtra'>ثبت و ارسال</p>
+                                    </button>
+
+                                </div>
+                                }
+                                {isFile &&
+                                    <div className="col-span-3 mt-[50px] ">
+                                        <p className="text-[18px] font-IRANYekanExtra mb-[11px] px-[28px]">مدارک و مستندات بارگزاری شده</p>
+                                        <div className="w-full px-[28px]"><DashboardTable1 data={tableData1} columns={tableColumns1} /></div>
+                                        {!protest && <div className='w-full mt-10 flex justify-end items-center'>
+                                            <button onClick={() => navigate("/user/requestInformation/employment")} className='h-[48px] px-[26px] rounded-[5px] bg-lightBlue shadow-mainBlueButtonShadow ml-2'>
+                                                <p className='text-[18px] text-white font-IRANYekanExtra'>گام قبلی</p>
+                                            </button>
+                                            <button
+                                                onClick={handleFinalSubmit}
+                                                disabled={loading}
+                                                className={`h-[48px] px-[26px] rounded-[5px] bg-mainBlue shadow-mainBlueButtonShadow`}
+                                            >
+                                                <p className='text-[18px] text-white font-IRANYekanExtra'>
+                                                    {loading ? "در حال ثبت..." : "ثبت نهایی"}
+                                                </p>
+                                            </button>
+
+                                        </div>
+                                        }
+                                    </div>
+                                }
+                                {!isFile && !protest &&
+                                    <div className='w-full flex flex-col items-center'>
+                                        <div><NoData /></div>
+                                        <p className='text-[20px] text-mainOrange font-IRANYekanExtra mt-4'>تاکنون هیچ فایلی بارگزاری نشده است !</p>
+                                    </div>
+                                }
+
                             </div>
-                        }
+
+                            {showSuccessModal && (
+
+                                <MainModal
+                                    big={false}
+                                    setShowModal={setShowSuccessModal}
+                                    text={
+
+                                        <div className='flex flex-col items-center'>
+                                            <div><MainSearch /></div>
+                                            <p className='text-[18px] font-IRANYekanMedium mt-4'>درخواست شما با موفقیت ثبت شد !</p>
+                                            <p className='text-[18px] font-IRANYekanMedium mt-1'>نتیجه‌ی بررسی این درخواست به شما اطلاع داده خواهد شد.</p>
+                                        </div>
+                                    }
+                                    modalButton={
+                                        <div className='w-full flex justify-center'>
+                                            <button onClick={() => { setShowSuccessModal(false); navigate("/user/dashboard"); }} className='px-[23px] h-[48px] bg-mainBlue rounded-[5px] shadow-mainBlueButtonShadow flex justify-center items-center'>
+                                                <p className='text-[18px] text-white font-IRANYekanExtra'>بازگشت به داشبورد</p>
+                                            </button>
+                                        </div>
+                                    }
+
+                                />
+                            )
+                            }
+
+                            {showRejectReasonModal && (
+
+                                <MainModal
+                                    title={'مشاهده علت رد درخواست'}
+                                    big={false}
+                                    setShowModal={setShowRejectReasonModal}
+                                    text={
+
+                                        <div className='flex flex-col w-full'>
+                                            <p className='text-[15px] font-IRANYekanMedium'>عکس پرسنلی وضوح و کیفیت لازم را ندارد.مجددا بارگزاری کنید.</p>
+                                            <p className='text-[15px] font-IRANYekanBold mt-[20px] mb-2'>بارگزاری فایل</p>
+                                            <div className='w-full'><UploadFile /></div>
+                                            <div className='w-full flex justify-center'>
+                                                <button onClick={() => setShowRejectReasonModal(false)} className='w-[145px] h-[48px] mt-12 bg-mainBlue rounded-[5px] shadow-mainBlueButtonShadow flex justify-center items-center'>
+                                                    <p className='text-[18px] text-white font-IRANYekanExtra'>ارسال</p>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    }
 
 
-                    />
-                )
-                }
+                                />
+                            )
+                            }
 
-            </div>
+                        </div>
+                    );
+                }}
+            </Formik>
             {protest &&
                 <div className='w-full border-t-[1px] mt-4 border-borderColor pt-6 px-[100px] pb-[40px]'>
                     <div className='w-full flex items-end justify-between'>

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { MainInput2 } from "../../../components";
 import { axiosReq } from "../../../commons/axiosReq";
 import * as Yup from "yup";
@@ -7,6 +7,13 @@ import { useNavigate } from "react-router-dom";
 
 const UserRequestInformationForm = () => {
   const navigate = useNavigate();
+
+  const getCookie = (name) => {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+  };
+  const savedView = getCookie("requestView");
 
   const mainListSchema = Yup.object({
     q01: Yup.string().required("این فیلد الزامی است"),
@@ -21,22 +28,23 @@ const UserRequestInformationForm = () => {
     q10: Yup.string().required("This field is required"),
     q11: Yup.string().required("This field is required"),
   });
-  const mainListForm = {
-    q01: "",
-    q02: "",
-    q03: "",
-    q04: "",
-    q05: "",
-    q06: "",
-    q07: "",
-    q08: "",
-    q09: "",
-    q10: "",
-    q11: "",
-  };
+
   const mainListFormik = useFormik({
-    initialValues: mainListForm,
+    initialValues: {
+      q01: "",
+      q02: "",
+      q03: "",
+      q04: "",
+      q05: "",
+      q06: "",
+      q07: "",
+      q08: "",
+      q09: "",
+      q10: "",
+      q11: "",
+    },
     validationSchema: mainListSchema,
+    enableReinitialize: true,
     onSubmit: async (values) => {
       try {
         const payload = {
@@ -55,9 +63,9 @@ const UserRequestInformationForm = () => {
 
         console.log("SEND =>", payload);
         const res = await axiosReq(
-          "request/des/1125",
+          `request/des/${savedView}`,
           "put",
-          { user: payload }
+          payload
         );
 
         if ((res?.status === 200 || res?.status === 204)) {
@@ -70,6 +78,36 @@ const UserRequestInformationForm = () => {
       }
     },
   });
+
+  useEffect(() => {
+    const fetchInitialData = async () => {
+      try {
+        const url = `request/des/${savedView}`;
+        const res = await axiosReq(url, "get");
+
+        if (res?.status === 200 || res?.status === 204) {
+          const d = res.data.data;
+
+          // مقادیر را از پاسخ API استخراج کن
+          mainListFormik.setFieldValue("q01", d?.k01 || "");
+          mainListFormik.setFieldValue("q02", d?.k02 || "");
+          mainListFormik.setFieldValue("q03", d?.k03 || "");
+          mainListFormik.setFieldValue("q04", d?.k04 || "");
+          mainListFormik.setFieldValue("q05", d?.k05 || "");
+          mainListFormik.setFieldValue("q06", d?.k06 || "");
+          mainListFormik.setFieldValue("q07", d?.k07 || "");
+          mainListFormik.setFieldValue("q08", d?.k08 || "");
+          mainListFormik.setFieldValue("q09", d?.k09 || "");
+          mainListFormik.setFieldValue("q10", d?.k10 || "");
+          mainListFormik.setFieldValue("q11", d?.k11 || "");
+        }
+      } catch (error) {
+        console.error("❌ error fetching job data:", error);
+      }
+    };
+
+    fetchInitialData();
+  }, [savedView]);
 
 
   return (

@@ -40,20 +40,20 @@ const SetadLoginForm = ({ onForgotPassword }) => {
     captchaInput: "",
   };
 
-  
+
   const getCaptcha = async () => {
-        try {
-            const res = await axiosReq("Captcha/generate", "get");
-            if ((res?.status === 200 || res?.status === 204)) {
-              setCaptchaData(res.data.data);
-                console.log(res.data.data);
-            } else {
-                console.warn("Unexpected API structure:", res);
-            }
-        } catch (err) {
-            console.error("❌ Error fetching alerts:", err);
-        }
-    };
+    try {
+      const res = await axiosReq("Captcha/generate", "get");
+      if ((res?.status === 200 || res?.status === 204)) {
+        setCaptchaData(res.data.data);
+        console.log(res.data.data);
+      } else {
+        console.warn("Unexpected API structure:", res);
+      }
+    } catch (err) {
+      console.error("❌ Error fetching alerts:", err);
+    }
+  };
   useEffect(() => {
     getCaptcha();
   }, [reCap]);
@@ -65,35 +65,36 @@ const SetadLoginForm = ({ onForgotPassword }) => {
         setFieldError("captchaInput", "کپچا هنوز دریافت نشده. دوباره تلاش کنید.");
         return;
       }
-  
+
       const payload = {
         Username: values.username,
         Password: values.password,
         Captcha: values.captchaInput,
         CaptchaId: capId,
       };
-  
+
       const res = await axiosReq("auth/ExpertLogin", "post", payload);
-  
+
       if (res?.status === 200) {
         const cookies = new Cookies();
-  
+
         const body = res?.data?.data;
         const token = body?.token;
         const role = body?.role;
-  
+        const ostanCode = body?.ostanCode;
+
         if (!token) {
           setFieldError("password", "نام کاربری یا رمز عبور اشتباه است");
           setRecap((x) => !x);
           return;
         }
-  
+
         cookies.set("token", token, {
           path: "/",
           secure: window.location.protocol === "https:",
           sameSite: "Strict",
         });
-  
+
         if (role) {
           cookies.set("Role", role, {
             path: "/",
@@ -101,26 +102,35 @@ const SetadLoginForm = ({ onForgotPassword }) => {
             sameSite: "Strict",
           });
         }
-  
+
+        if (ostanCode) {
+          cookies.set("ostanCode", ostanCode, {
+            path: "/",
+            secure: window.location.protocol === "https:",
+            sameSite: "Strict",
+          });
+          console.log("SET ostanCode:", cookies.get("ostanCode"));
+        }
+
         navigate("/provincial/dashboard", { replace: true });
         return;
       }
-  
+
       setFieldError("captchaInput", "ورود ناموفق بود");
       setRecap((x) => !x);
-  
+
     } catch (err) {
       const serverMsg =
         err?.message ||
         "خطا در ورود. لطفاً دوباره تلاش کنید.";
-  
+
       setFieldError("password", serverMsg);
       setRecap((x) => !x);
     } finally {
       setSubmitting(false);
     }
   };
-  
+
 
   return (
     <Formik
@@ -192,11 +202,10 @@ const SetadLoginForm = ({ onForgotPassword }) => {
                   </div>
 
                   <div
-                    className={`flex p365:w-full items-center gap-2 captcha ${
-                      touched.captchaInput && !!errors.captchaInput
-                        ? "pt-[22px]"
-                        : ""
-                    }`}
+                    className={`flex p365:w-full items-center gap-2 captcha ${touched.captchaInput && !!errors.captchaInput
+                      ? "pt-[22px]"
+                      : ""
+                      }`}
                   >
                     {captchaData?.imageData ? (
                       <img

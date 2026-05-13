@@ -1,10 +1,10 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { MainInput2 } from "../../../components";
 import Pen from "../../../assets/icons/UserIcon/Pen";
 import { axiosReq } from "../../../commons/axiosReq";
 import * as Yup from "yup";
-import { useFormik } from "formik";
+import { Formik, useFormik, validateYupSchema } from "formik";
 
 const provinceOptions = [
   { id: 1, name: "تهران" },
@@ -62,75 +62,139 @@ const UserRequestInformationEmploymentPage = () => {
   const [similarNames, setSimilarNames] = useState([]);
   const [isDuplicate, setIsDuplicate] = useState(false);
   const [provincesResData, setProvincesResData] = useState(null);
+  const [cityResData, setCityResData] = useState(null);
   const [employmentTypeResData, setEmploymentTypeResData] = useState(null);
+  const [proEmploymentTypeResData, setProEmploymentTypeResData] = useState(null);
 
   const [selectedJobType, setSelectedJobType] = useState(null);
   const [customJobTypeTitle, setCustomJobTypeTitle] = useState("");
 
+  const mainListFormikRef = React.useRef(null);
+
+  const getCookie = (name) => {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+  };
+  const savedView = getCookie("requestView");
+
   const mainListSchema = Yup.object({
-    province: Yup.object().required("این فیلد الزامی است"),
-    city: Yup.object().required("این فیلد الزامی است"),
+    province: Yup.number().required("این فیلد الزامی است"),
+    city: Yup.number().required("این فیلد الزامی است"),
     employmentName: Yup.string().required("این فیلد الزامی است"),
-    employmentEnglishName: Yup.string().required("این فیلد الزامی است"),
-    activityType: Yup.string().required("این فیلد الزامی است"),
-    specializedEmploymentType: Yup.object().required("این فیلد الزامی است"),
+    // employmentEnglishName: Yup.string().required("این فیلد الزامی است"),
+    activityType: Yup.number().required("این فیلد الزامی است"),
+    specializedEmploymentType: Yup.number().required("این فیلد الزامی است"),
     // specializedEmploymentTypeOther: Yup.string().required("این فیلد الزامی است"),
+    karyabiActionTypeNameDesc: Yup.string().when("activityType", {
+      is: (val) => {
+        const item = employmentTypeResData?.find(i => i.id === val);
+        return item?.name === "سایر";
+      },
+      then: (schema) => schema.required("این فیلد الزامی است"),
+      otherwise: (schema) => schema.notRequired(),
+    }),
     siteAddress: Yup.string().required("این فیلد الزامی است"),
     phone: Yup.string().required("این فیلد الزامی است"),
     postCode: Yup.string().required("این فیلد الزامی است"),
     adress: Yup.string().required("این فیلد الزامی است"),
   });
-  const mainListForm = {
+  const [mainListForm, setMainListForm] = useState({
     province: "",
     city: "",
     employmentName: "",
-    employmentEnglishName: "",
+    // employmentEnglishName: "",
     activityType: "",
     specializedEmploymentType: "",
-    specializedEmploymentTypeOther: "",
+    karyabiActionTypeNameDesc: "",
     siteAddress: "",
     phone: "",
     postCode: "",
     adress: "",
-  };
-  const mainListFormik = useFormik({
-    initialValues: mainListForm,
-    validationSchema: mainListSchema,
-    onSubmit: async (values) => {
-      try {
-        const payload = {
-          addres: values.adress,
-          karyabiname: values.employmentName,
-          tel: values.phone,
-          website: values.siteAddress,
-          karyabiLocCo: values.city.id,
-          karyabiActionTypeName: values.specializedEmploymentType.id,
-          karyabiTypeCo: values.activityType,
-          codePosti: values.postCode
-        };
-
-        console.log("SEND =>", payload);
-        const res = await axiosReq(
-          "request/karyabi/1125",
-          "put",
-          { user: payload }
-        );
-
-        if ((res?.status === 200 || res?.status === 204)) {
-          navigate("/user/requestInformation/form");
-        } else {
-          console.warn("Unexpected API structure:", res);
-        }
-      } catch (err) {
-        console.error("❌ Error fetching alerts:", err);
-      }
-    },
   });
+
+  useEffect(() => {
+    getEmploymentTypeList();
+    getProEmploymentTypeList();
+  }, []);
+
+  useEffect(() => {
+    const fetchInitialData = async () => {
+      try {
+        await getProvincesList();
+        const url = `request/karyabiReq/${savedView}`;
+        const res = await axiosReq(url, "get");
+
+        if (res?.status === 200 || res?.status === 204) {
+          const d = res.data.data;
+
+          if (d.codePosti) {
+            setPostalCodeInquiry(true);
+          }
+          getCityList(d?.karyabiLocCo?.substring(0, 2) + "00000000")
+
+          setMainListForm({
+            employmentName: d.karyabiname || "",
+            activityType:
+              d?.karyabiActionTypeName ?
+                d?.karyabiActionTypeName
+                : null,
+            specializedEmploymentType:
+              d?.karyabiTypeCo ?
+                d?.karyabiTypeCo
+                : null,
+            siteAddress: d.website || "",
+            phone: d.tel || "",
+            postCode: d.codePosti || "",
+            adress: d.addres || "",
+            province:
+              d?.karyabiLocCo
+                ?
+                d.karyabiLocCo.substring(0, 2) + "00000000"
+                : null,
+            city:
+              d?.karyabiLocCo ?
+                d?.karyabiLocCo
+                : null,
+            karyabiActionTypeNameDesc: d.karyabiActionTypeNameDesc || "",
+
+
+          });
+        }
+      } catch (error) {
+        console.log("error in get:", error);
+      }
+    };
+    fetchInitialData();
+  }, [savedView]);
+
+  const handlePostalCodeInquiry = async () => {
+    try {
+      const postalCode = mainListFormikRef.current?.values?.postCode;
+
+      if (!postalCode) return;
+
+      const res = await axiosReq(
+        `auth/GetAddress?postalCode=${postalCode}`,
+        "get"
+      );
+
+      if (res?.status === 200 || res?.status === 204) {
+        const address = res?.data?.data || "";
+
+        mainListFormikRef.current.setFieldValue("adress", address);
+
+        setPostalCodeInquiry(true);
+      }
+    } catch (err) {
+      console.error("❌ postal code inquiry error:", err);
+    }
+  };
 
   const getProvincesList = async () => {
     if (provincesResData) return;
     try {
-      const res = await axiosReq("baseInfo/GetProvinces", "get");
+      const res = await axiosReq("baseInfo/GetAllOstans", "get");
       if ((res?.status === 200 || res?.status === 204)) {
         var prov = [];
         res.data.data.forEach(item => {
@@ -146,6 +210,20 @@ const UserRequestInformationEmploymentPage = () => {
       console.error("❌ Error fetching alerts:", err);
     }
   };
+  const getCityList = async (provinceId) => {
+    try {
+      const res = await axiosReq(`baseInfo/GetCitiesByOstan/${provinceId}`, "get");
+      if (res?.status === 200 || res?.status === 204) {
+        const result = res.data.data.map(item => ({
+          id: item.code,
+          name: item.name,
+        }));
+        setCityResData(result);
+      }
+    } catch (err) {
+      console.error("❌ Error fetching user cities:", err);
+    }
+  };
 
   const getEmploymentTypeList = async () => {
     if (employmentTypeResData) return;
@@ -158,6 +236,26 @@ const UserRequestInformationEmploymentPage = () => {
           prov.push({ id: item.id, name: item.takhasosName })
         });
         setEmploymentTypeResData(prov);
+        console.log(res.data.data);
+      } else {
+        console.warn("Unexpected API structure:", res);
+      }
+    } catch (err) {
+      console.error("❌ Error fetching alerts:", err);
+    }
+  };
+
+  const getProEmploymentTypeList = async () => {
+    if (proEmploymentTypeResData) return;
+    try {
+      const res = await axiosReq("baseInfo/GetKaryabiTypes", "get");
+      if ((res?.status === 200 || res?.status === 204)) {
+        var prov = [];
+        res.data.data.forEach(item => {
+
+          prov.push({ id: item.id, name: item.karyabiType })
+        });
+        setProEmploymentTypeResData(prov);
         console.log(res.data.data);
       } else {
         console.warn("Unexpected API structure:", res);
@@ -216,259 +314,367 @@ const UserRequestInformationEmploymentPage = () => {
       : [];
 
   return (
-    <div className="w-full pb-[96px] pt-[40px] px-[100px] z940:px-[25px] minxl:grid-cols-2 sm:grid-cols-1 grid grid-cols-3 gap-3">
-      {/* ردیف اول: استان و شهرستان */}
-      <div className="col-span-1 mt-[25px]">
-        <MainInput2
-          label={"استان محل فعالیت"}
-          onClick={getProvincesList}
-          listBox={true}
-          value={mainListFormik.values.province}
-          onChange={val => mainListFormik.setFieldValue("province", val)}
-          onBlur={() => mainListFormik.setFieldTouched("province", true)}
-          error={mainListFormik.touched.province && mainListFormik.errors.province}
-          listItems={provincesResData}
-          listBoxHolder={"انتخاب کنید"}
-        />
-      </div>
+    <Formik
+      initialValues={mainListForm}
+      validationSchema={mainListSchema}
+      onSubmit={async (values) => {
+        try {
+          const payload = {
+            addres: values.adress,
+            karyabiname: values.employmentName,
+            tel: values.phone,
+            website: values.siteAddress,
+            karyabiLocCo: values.city,
+            karyabiActionTypeName: values.activityType,
+            karyabiActionTypeNameDesc: values.karyabiActionTypeNameDesc, // ✅
+            karyabiTypeCo: values.specializedEmploymentType,
+            codePosti: values.postCode,
+          };
 
-      <div className="col-span-1 mt-[25px]">
-        <MainInput2
-          label={"شهرستان محل فعالیت"}
-          onClick={getProvincesList}
-          listBox={true}
-          value={mainListFormik.values.city}
-          onChange={val => mainListFormik.setFieldValue("city", val)}
-          onBlur={() => mainListFormik.setFieldTouched("city", true)}
-          error={mainListFormik.touched.city && mainListFormik.errors.city}
-          listItems={provincesResData}
-          // listItems={currentCountyOptions}
-          listBoxHolder={"انتخاب کنید"}
-        // listBoxHolder={
-        //   selectedProvince ? "انتخاب کنید" : "ابتدا استان را انتخاب کنید"
-        // }
-        // disable={!selectedProvince}
-        // onChange={handleCountyChange}
-        />
-      </div>
+          console.log("SEND =>", payload);
 
-      <div className="col-span-1 mt-[25px] minxl:hidden" />
+          const res = await axiosReq(
+            `request/karyabi/${savedView}`, // به‌جای 1125 از کوکی
+            "put",
+            payload                           // بدنه دقیقاً مثل curl
+          );
 
-      {/* ردیف دوم: نام کاریابی، نام انگلیسی، نوع فعالیت */}
-      <div className="col-span-1 mt-[25px]">
-        <MainInput2
-          label={"نام کاریابی"}
-          holder={"مثلا کاریابی نوین "}
-          info={true}
-          infoText={
-            "به کاربردن اسامی مهاجرتی، بین الملل، توریستی، گردشگری و نظایر آن در این سامانه مجاز نیست!"
+          if (res?.status === 200 || res?.status === 204) {
+            navigate("/user/requestInformation/form");
+          } else {
+            console.warn("Unexpected API structure:", res);
           }
-          value={mainListFormik.values.employmentName}
-          onChange={e => mainListFormik.setFieldValue("employmentName", e.target.value)}
-          onBlur={() => mainListFormik.setFieldTouched("employmentName", true)}
-          error={mainListFormik.touched.employmentName && mainListFormik.errors.employmentName}
-        // value={agencyName}
-        // onChange={handleAgencyNameChange}
-        // error={!!agencyName && isDuplicate && selectedProvince?.name === "تهران"}
-        // errorText={
-        //   selectedProvince?.name === "تهران"
-        //     ? "این نام قبلاً در استان تهران ثبت شده است. لطفاً نام دیگری انتخاب کنید."
-        //     : "برای اعمال محدودیت، استان تهران را انتخاب کنید."
-        // }
-        />
-      </div>
+        } catch (err) {
+          console.error("❌ Error submitting form:", err);
+        }
+      }}
+      enableReinitialize
+      innerRef={mainListFormikRef}
+    >
+      {formik => {
 
-      <div className="col-span-1 mt-[25px]">
-        <MainInput2
-          label={"نام کاریابی به انگلیسی"}
-          holder={"مثلا English Recruitment Agency"}
-          info={true}
-          infoText={
-            "به کاربردن اسامی مهاجرتی، بین الملل، توریستی، گردشگری و نظایر آن در این سامانه مجاز نیست!"
+        const {
+          values,
+          setFieldValue,
+          errors,
+          touched,
+          setFieldTouched,
+          handleSubmit,
+          validateForm,
+          setTouched,
+        } = formik;
+        const handleNextStep = async () => {
+          const formErrors = await validateForm();
+
+          setTouched({
+            sacrifice: true,
+            province: true,
+            city: true,
+            phone: true,
+            postCode: true,
+            adress: true,
+          });
+
+          if (Object.keys(formErrors).length === 0) {
+
+            handleSubmit();
           }
-          value={mainListFormik.values.employmentEnglishName}
-          onChange={e => mainListFormik.setFieldValue("employmentEnglishName", e.target.value)}
-          onBlur={() => mainListFormik.setFieldTouched("employmentEnglishName", true)}
-          error={mainListFormik.touched.employmentEnglishName && mainListFormik.errors.employmentEnglishName}
-        />
-      </div>
+        };
+        const selectedActivity = employmentTypeResData?.find(
+          i => i.id === values.activityType
+        );
 
-      <div className="col-span-1 mt-[25px]">
-        <MainInput2
-          label={"نوع فعالیت"}
-          holder={"مثلا دبیر"}
-          value={mainListFormik.values.activityType}
-          onChange={e => mainListFormik.setFieldValue("activityType", e.target.value)}
-          onBlur={() => mainListFormik.setFieldTouched("activityType", true)}
-          error={mainListFormik.touched.activityType && mainListFormik.errors.activityType} />
-      </div>
+        const isOtherActivity = selectedActivity?.name === "سایر";
+        const handleSacrifice = (value) => {
+          const list = values.sacrifice;
 
-      {selectedProvince?.name === "تهران" && similarNames.length > 0 && (
-        <div className="col-span-3 mt-1">
-          <div className="w-full max-w-[350px] bg-[#F9FAFB] border border-borderColor rounded-[8px] px-3 py-2">
-            <p className="text-[12px] font-IRANYekanBold mb-1">
-              نام‌های مشابه در استان تهران:
-            </p>
-            <ul className="list-disc pr-4">
-              {similarNames.map((name, idx) => (
-                <li
-                  key={idx}
-                  className="text-[12px] font-IRANYekanMedium text-[#555]"
-                >
-                  {name}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      )}
+          if (list.includes(value)) {
+            setFieldValue(
+              "sacrifice",
+              list.filter((i) => i !== value)
+            );
+          } else {
+            setFieldValue("sacrifice", [...list, value]);
+          }
+        };
 
-      <div className="col-span-1 mt-[25px]">
-        <MainInput2
-          label={"نوع کاریابی تخصصی"}
-          // listBox={true}
-          onClick={getEmploymentTypeList}
-          listBox={true}
-          value={mainListFormik.values.specializedEmploymentType}
-          onChange={val => mainListFormik.setFieldValue("specializedEmploymentType", val)}
-          onBlur={() => mainListFormik.setFieldTouched("specializedEmploymentType", true)}
-          error={mainListFormik.touched.specializedEmploymentType && mainListFormik.errors.specializedEmploymentType}
-          listItems={employmentTypeResData}
-          // listItems={jobTypeOptions}
-          listBoxHolder={"انتخاب کنید"}
-        // onChange={handleJobTypeChange}
-        />
+        return (
+          <div className="w-full pb-[96px] pt-[40px] px-[100px] z940:px-[25px] minxl:grid-cols-2 sm:grid-cols-1 grid grid-cols-3 gap-3">
+            {/* ردیف اول: استان و شهرستان */}
+            <div className="col-span-1 mt-[25px]">
+              <MainInput2
 
-        {selectedJobType?.name === "سایر" && (
-          <div className="mt-[25px]">
-            <MainInput2
-              label={"عنوان نوع کاریابی (سایر)"}
-              holder={"عنوان مورد نظر خود را وارد کنید"}
-              value={customJobTypeTitle}
-              onChange={(e) => setCustomJobTypeTitle(e.target.value)}
-            />
-          </div>
-        )}
-      </div>
-
-      <div className="col-span-1 mt-[25px]">
-        <MainInput2
-          label={"آدرس سایت"}
-          value={mainListFormik.values.siteAddress}
-          onChange={e => mainListFormik.setFieldValue("siteAddress", e.target.value)}
-          onBlur={() => mainListFormik.setFieldTouched("siteAddress", true)}
-          error={mainListFormik.touched.siteAddress && mainListFormik.errors.siteAddress}
-          holder={"مثلا www.abcd.ir"}
-        />
-      </div>
-      <div className="col-span-1 mt-[25px]">
-        <MainInput2
-          label={"شماره تلفن ثابت"}
-          necessary={"true"}
-          value={mainListFormik.values.phone}
-          onChange={e => mainListFormik.setFieldValue("phone", e.target.value)}
-          onBlur={() => mainListFormik.setFieldTouched("phone", true)}
-          error={mainListFormik.touched.phone && mainListFormik.errors.phone}
-          holder={"مثلا 22*****"} />
-      </div>
-
-      {/* آدرس و کد پستی */}
-      <div className="col-span-1 mt-[25px]">
-        <MainInput2
-          label={"کد پستی محل کاریابی "}
-          value={mainListFormik.values.postCode}
-          onChange={e => mainListFormik.setFieldValue("postCode", e.target.value)}
-          onBlur={() => mainListFormik.setFieldTouched("postCode", true)}
-          error={mainListFormik.touched.postCode && mainListFormik.errors.postCode}
-          holder={"مثلا 1456987853"}
-        />
-      </div>
-
-      {!postalCodeInquiry && (
-        <div className="col-span-1 mt-[25px] flex items-end">
-          <button
-            onClick={() => setPostalCodeInquiry((prev) => !prev)}
-            className="h-[40px] px-[25px] rounded-[5px] bg-mainOrange shadow-mainBlueButtonShadow flex justify-center items-center"
-          >
-            <p className="text-[18px] text-white font-IRANYekanExtra">
-              استعلام کدپستی
-            </p>
-          </button>
-        </div>
-      )}
-
-      {postalCodeInquiry && (
-        <div className="col-span-3 minxl:col-span-2 sm:col-span-1 mt-[25px]">
-          <div className="w-full">
-            <p className="text-[15px] font-IRANYekanBold mb-1">
-              آدرس استعلام گرفته شده (در صورت نیاز می‌توانید این آدرس را
-              ویرایش کنید)
-            </p>
-            <div className="w-full flex">
-              {!normalAdressInput && (
-                <div className="w-full">
-                  <MainInput2
-                    disable={true}
-                    value={
-                      "تهران،تهران،منطقه 5،اشرفی اصفهانی،خیابان نوری،کوچه زارع،پلاک 5 واحد 3"
-                    }
-                  />
-                </div>
-              )}
-              {normalAdressInput && (
-                <div className="w-full">
-                  <MainInput2
-                    value={mainListFormik.values.adress}
-                    onChange={e => mainListFormik.setFieldValue("adress", e.target.value)}
-                    onBlur={() => mainListFormik.setFieldTouched("adress", true)}
-                    error={mainListFormik.touched.adress && mainListFormik.errors.adress}
-                    holder={
-                      "تهران،تهران،منطقه 5،اشرفی اصفهانی،خیابان نوری،کوچه زارع،پلاک 5 واحد 3"
-                    }
-                  />
-                </div>
-              )}
-              <button
-                onClick={() => setNormalAdressInput((prev) => !prev)}
-                className="h-[40px] px-[20px] rounded-[5px] bg-mainOrange shadow-mainBlueButtonShadow mr-3 mt-2 flex justify-center items-center"
-              >
-                <Pen />
-                <p className="text-[18px] text-white font-IRANYekanExtra mr-[6px]">
-                  ویرایش
-                </p>
-              </button>
+                label={"استان محل فعالیت"}
+                onClick={getProvincesList}
+                listBox={true}
+                value={provincesResData?.find(c => c?.id == values.province) || null}
+                onChange={(val) => {
+                  setFieldValue("province", val.id)
+                  getCityList(val.id)
+                  console.log(val)
+                  setFieldValue("city", null);
+                }}
+                // onBlur={() => mainListFormik.setFieldTouched("province", true)}
+                error={touched.province && errors.province}
+                defaultVal={values?.province}
+                listItems={provincesResData}
+                listBoxHolder={"انتخاب کنید"}
+              />
             </div>
-          </div>
 
-          <div className="w-full mt-10 flex xs:flex-col-reverse xs:items-end  justify-end items-center">
-            <button
-              onClick={() => navigate("/user/requestInformation/job")}
-              className="h-[48px] px-[26px] rounded-[5px] bg-lightBlue xs:ml-0 xs:mt-2 shadow-mainBlueButtonShadow ml-2"
-            >
-              <p className="text-[18px] text-white font-IRANYekanExtra">
-                گام قبلی
-              </p>
-            </button>
-            <button
-              // onClick={() =>
-              //   !isDuplicate &&
-              //   navigate("/user/requestInformation/uploadDocuments")
-              // }
-              onClick={mainListFormik.handleSubmit}
-              className={`h-[48px] px-[26px] q339:h-[60px] rounded-[5px] shadow-mainBlueButtonShadow ${isDuplicate
-                ? "bg-[#B0B0B0] cursor-not-allowed"
-                : "bg-mainBlue"
-                }`}
-            >
-              <p className="text-[18px] text-white font-IRANYekanExtra">
-                ثبت و رفتن به گام بعدی
-              </p>
-            </button>
+            <div className="col-span-1 mt-[25px]">
+              <MainInput2
+                disable={!values.province}
+                label={"شهرستان محل فعالیت"}
+                onClick={getProvincesList}
+                listBox={true}
+                value={cityResData?.find(c => c?.id == values?.city) || null}
+                onChange={val => setFieldValue("city", val.id)}
+                // onBlur={() => mainListFormik.setFieldTouched("city", true)}
+                error={touched.city && errors.city}
+                listItems={cityResData}
+                defaultVal={values?.city}
+                listBoxHolder={"انتخاب کنید"}
+
+              />
+            </div>
+
+            <div className="col-span-1 mt-[25px] minxl:hidden" />
+            <div className="col-span-1 mt-[25px]">
+              <MainInput2
+                label={"نام کاریابی"}
+                holder={"مثلا کاریابی نوین "}
+                info={true}
+                infoText={
+                  "به کاربردن اسامی مهاجرتی، بین الملل، توریستی، گردشگری و نظایر آن در این سامانه مجاز نیست!"
+                }
+                value={values.employmentName}
+                onChange={e => setFieldValue("employmentName", e.target.value)}
+                onBlur={() => setFieldTouched("employmentName", true)}
+                error={touched.employmentName && errors.employmentName}
+              />
+            </div>
+
+
+
+            <div className="col-span-1 mt-[25px]">
+              <MainInput2
+                onClick={getEmploymentTypeList}
+                listBox={true}
+                value={employmentTypeResData?.find(c => c?.id == values?.activityType) || null}
+                onChange={val => setFieldValue("activityType", val.id)}
+                defaultVal={values?.activityType}
+                // onBlur={() => mainListFormik.setFieldTouched("specializedEmploymentType", true)}
+                listItems={employmentTypeResData}
+                listBoxHolder={"انتخاب کنید"}
+                label={"نوع فعالیت"}
+                error={touched.activityType && errors.activityType} />
+            </div>
+
+            {/* {selectedJobType?.name === "سایر" && (
+              <div className="mt-[25px] col-span-1">
+                <MainInput2
+                  label={"عنوان نوع کاریابی (سایر)"}
+                  holder={"عنوان مورد نظر خود را وارد کنید"}
+                  value={customJobTypeTitle}
+                  onChange={(e) => setCustomJobTypeTitle(e.target.value)}
+                />
+              </div>
+            )} */}
+
+            {isOtherActivity && (
+              <div className="mt-[25px] col-span-1">
+                <MainInput2
+                  label={"عنوان نوع کاریابی (سایر)"}
+                  holder={"عنوان مورد نظر خود را وارد کنید"}
+                  value={values.karyabiActionTypeNameDesc}
+                  onChange={(e) =>
+                    setFieldValue("karyabiActionTypeNameDesc", e.target.value)
+                  }
+                  onBlur={() =>
+                    setFieldTouched("karyabiActionTypeNameDesc", true)
+                  }
+                  error={
+                    touched.karyabiActionTypeNameDesc &&
+                    errors.karyabiActionTypeNameDesc
+                  }
+                />
+              </div>
+            )}
+            {!isOtherActivity && (
+              <div className="col-span-1 mt-[25px]">
+                {/* <MainInput2
+                label={"نام کاریابی به انگلیسی"}
+                holder={"مثلا English Recruitment Agency"}
+                info={true}
+                infoText={
+                  "به کاربردن اسامی مهاجرتی، بین الملل، توریستی، گردشگری و نظایر آن در این سامانه مجاز نیست!"
+                }
+                value={values.employmentEnglishName}
+                onChange={e => setFieldValue("employmentEnglishName", e.target.value)}
+                onBlur={() => setFieldTouched("employmentEnglishName", true)}
+                error={touched.employmentEnglishName && errors.employmentEnglishName}
+              /> */}
+              </div>
+            )}
+
+            {selectedProvince?.name === "تهران" && similarNames.length > 0 && (
+              <div className="col-span-3 mt-1">
+                <div className="w-full max-w-[350px] bg-[#F9FAFB] border border-borderColor rounded-[8px] px-3 py-2">
+                  <p className="text-[12px] font-IRANYekanBold mb-1">
+                    نام‌های مشابه در استان تهران:
+                  </p>
+                  <ul className="list-disc pr-4">
+                    {similarNames.map((name, idx) => (
+                      <li
+                        key={idx}
+                        className="text-[12px] font-IRANYekanMedium text-[#555]"
+                      >
+                        {name}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            )}
+
+            <div className="col-span-1 mt-[25px]">
+              <MainInput2
+                label={"نوع کاریابی تخصصی"}
+                onClick={getProEmploymentTypeList}
+                listBox={true}
+                value={proEmploymentTypeResData?.find(c => c?.id == values?.specializedEmploymentType) || null}
+                onChange={val => setFieldValue("specializedEmploymentType", val.id)}
+                defaultVal={values?.specializedEmploymentType}
+                // onBlur={() => mainListFormik.setFieldTouched("specializedEmploymentType", true)}
+                error={touched.specializedEmploymentType && errors.specializedEmploymentType}
+                listItems={proEmploymentTypeResData}
+                listBoxHolder={"انتخاب کنید"}
+              />
+
+
+            </div>
+
+            <div className="col-span-1 mt-[25px]">
+              <MainInput2
+                label={"آدرس سایت"}
+                value={values.siteAddress}
+                onChange={e => setFieldValue("siteAddress", e.target.value)}
+                onBlur={() => setFieldTouched("siteAddress", true)}
+                error={touched.siteAddress && errors.siteAddress}
+                holder={"مثلا www.abcd.ir"}
+              />
+            </div>
+            <div className="col-span-1 mt-[25px]">
+              <MainInput2
+                label={"شماره تلفن ثابت"}
+                necessary={"true"}
+                value={values.phone}
+                onChange={e => setFieldValue("phone", e.target.value)}
+                onBlur={() => setFieldTouched("phone", true)}
+                error={touched.phone && errors.phone}
+                holder={"مثلا 22*****"} />
+            </div>
+
+            {/* آدرس و کد پستی */}
+            <div className="col-span-1 mt-[25px]">
+              <MainInput2
+                label={"کد پستی محل کاریابی "}
+                value={values.postCode}
+                onChange={e => setFieldValue("postCode", e.target.value)}
+                onBlur={() => setFieldTouched("postCode", true)}
+                error={touched.postCode && errors.postCode}
+                holder={"مثلا 1456987853"}
+              />
+            </div>
+
+            {!postalCodeInquiry && (
+              <div className="col-span-1 mt-[25px] flex items-end">
+                <button
+                  type="button"
+                  onClick={handlePostalCodeInquiry}
+                  className="h-[40px] px-[25px] rounded-[5px] bg-mainOrange shadow-mainBlueButtonShadow flex justify-center items-center"
+                >
+                  <p className="text-[18px] text-white font-IRANYekanExtra">
+                    استعلام کدپستی
+                  </p>
+                </button>
+              </div>
+            )}
+
+            {postalCodeInquiry && (
+              <div className="col-span-3 minxl:col-span-2 sm:col-span-1 mt-[25px]">
+                <div className="w-full">
+                  <p className="text-[15px] font-IRANYekanBold mb-1">
+                    آدرس استعلام گرفته شده (در صورت نیاز می‌توانید این آدرس را
+                    ویرایش کنید)
+                  </p>
+                  <div className="w-full flex">
+                    {!normalAdressInput && (
+                      <div className="w-full">
+                        <MainInput2
+                          disable={true}
+                          value={values.adress}
+                        />
+                      </div>
+                    )}
+                    {normalAdressInput && (
+                      <div className="w-full">
+                        <MainInput2
+                          value={values.adress}
+                          onChange={e => setFieldValue("adress", e.target.value)}
+                          onBlur={() => setFieldTouched("adress", true)}
+                          error={touched.adress && errors.adress}
+                          holder={
+                            "تهران،تهران،منطقه 5،اشرفی اصفهانی،خیابان نوری،کوچه زارع،پلاک 5 واحد 3"
+                          }
+                        />
+                      </div>
+                    )}
+                    <button
+                      onClick={() => setNormalAdressInput((prev) => !prev)}
+                      className="h-[40px] px-[20px] rounded-[5px] bg-mainOrange shadow-mainBlueButtonShadow mr-3 mt-2 flex justify-center items-center"
+                    >
+                      <Pen />
+                      <p className="text-[18px] text-white font-IRANYekanExtra mr-[6px]">
+                        ویرایش
+                      </p>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="w-full mt-10 flex xs:flex-col-reverse xs:items-end  justify-end items-center">
+                  <button
+                    onClick={() => navigate("/user/requestInformation/job")}
+                    className="h-[48px] px-[26px] rounded-[5px] bg-lightBlue xs:ml-0 xs:mt-2 shadow-mainBlueButtonShadow ml-2"
+                  >
+                    <p className="text-[18px] text-white font-IRANYekanExtra">
+                      گام قبلی
+                    </p>
+                  </button>
+                  <button
+                    // onClick={() =>
+                    //   !isDuplicate &&
+                    //   navigate("/user/requestInformation/uploadDocuments")
+                    // }
+                    onClick={handleNextStep}
+                    className={`h-[48px] px-[26px] q339:h-[60px] rounded-[5px] shadow-mainBlueButtonShadow ${isDuplicate
+                      ? "bg-[#B0B0B0] cursor-not-allowed"
+                      : "bg-mainBlue"
+                      }`}
+                  >
+                    <p className="text-[18px] text-white font-IRANYekanExtra">
+                      ثبت و رفتن به گام بعدی
+                    </p>
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
-        </div>
-      )}
-    </div>
-  );
-};
+        );
+      }}
+    </Formik>
+  )
+}
 
 export default UserRequestInformationEmploymentPage;

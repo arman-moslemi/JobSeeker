@@ -69,6 +69,7 @@ const UserProtestsPage = () => {
   const [fileLoading, setFileLoading] = useState(true);
   const [viewInfoModal, setViewInfoModal] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState("");
+  const [sendEterasDescription, setSendEterasDescription] = useState("");
   const [tableData, setTableData] = useState([]);
   const [filesData, setFilesData] = useState([]);
   const [selectedFile, setSelectedFile] = useState(null);
@@ -79,6 +80,7 @@ const UserProtestsPage = () => {
     description: Yup.string()
       .required("وارد کردن توضیحات الزامی است")
       .min(10, "حداقل 10 کاراکتر وارد کنید"),
+    file: Yup.string().required("این فیلد الزامی است"),
 
     // file: Yup.mixed()
     //   .required("بارگذاری فایل الزامی است"),
@@ -88,7 +90,7 @@ const UserProtestsPage = () => {
     initialValues: {
       requestId: "",
       description: "",
-      // file: null,
+      file: "",
     },
     validationSchema: protestValidationSchema,
     onSubmit: async (values, { resetForm }) => {
@@ -101,10 +103,11 @@ const UserProtestsPage = () => {
 
         const payload = {
           description: values.description,
-          // file: values.file,
+          userEterasFile: values.file,
+          type: values.requestId.split('T')[1]
         };
 
-        const res = await axiosReq(`request/CreateKaryabiEterazByUserId/${values.requestId}`, "post", payload);
+        const res = await axiosReq(`request/CreateKaryabiEterazByUserId/${values.requestId.split('T')[0]}`, "post", payload);
 
         if (res?.status === 200 || res?.status === 201) {
           resetForm();
@@ -201,6 +204,7 @@ const UserProtestsPage = () => {
           date: u.insertDate,
           latestStatus: u.vaziatName,
           view: u.idm,
+          sendEterasDescription: u.sendEterasDescription,
         }));
 
         setTableData(mapped);
@@ -225,7 +229,7 @@ const UserProtestsPage = () => {
         var prov = [];
         response.data.data.data.forEach(item => {
 
-          prov.push({ id: item.id, name: <p>{item.requestNumber} - {item.requestType} - {item.karyabiType}</p> })
+          prov.push({ id: item.idm + "T" + item.type, name: <p>{item.requestNumber} - {item.requestType} - {item.karyabiType}</p> })
         });
         setFilesData(prov);
         console.log("bnbnb");
@@ -255,8 +259,8 @@ const UserProtestsPage = () => {
     requestType: <div className="w-full flex justify-center"><p>{data.requestType}</p></div>,
     employmentType: <div className="w-full flex justify-center"><p>{data.employmentType}</p></div>,
     date: <div className="w-full flex justify-center"><p>{data.date}</p></div>,
-    latestStatus: <div className='w-full flex justify-center'><div onClick={() => { setSelectedStatus(data.latestStatus); setViewInfoModal(true); }} className='cursor-pointer'><Info /></div></div>,
-    view: <div className='w-full flex justify-end pl-12'><button onClick={() => { setSelectedStatus(data.latestStatus); setViewProtestModal(true); }} className='w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center'><Eye color={'#F6AE2D'} /></button></div>,
+    latestStatus: <div className='w-full flex justify-center'><div onClick={() => { setSelectedStatus(data?.latestStatus); setViewInfoModal(true); }} className='cursor-pointer'><Info /></div></div>,
+    view: <div className='w-full flex justify-end pl-12'><button onClick={() => { setSendEterasDescription(data?.sendEterasDescription); setViewProtestModal(true); }} className='w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center'><Eye color={'#F6AE2D'} /></button></div>,
 
   }));
 
@@ -378,7 +382,14 @@ const UserProtestsPage = () => {
                   />
                 </div>
                 <p className='text-[15px] font-IRANYekanBold mt-[17px] mb-2'>بارگزاری فایل</p>
-                <div className='w-full'><UploadFile /></div>
+                <div className='w-full'>
+                  <UploadFile
+                    setFile={(f) => {
+                      protestFormik.setFieldValue("file", f || "");
+                    }}
+                    type={protestFormik.values.requestId.split('T')[1]}
+                  />
+                </div>
                 <div className='w-full flex justify-center'>
                   <button
                     type="submit"
@@ -401,7 +412,7 @@ const UserProtestsPage = () => {
           text={
             <div className='flex flex-col w-full'>
               {/* چیپ وضعیت بالای مودال */}
-              <div className='w-full flex justify-end'>
+              {/* <div className='w-full flex justify-end'>
                 {modalStatus === "rejected" ? (
                   <div className='bg-darkRed w-[90px] h-[30px] rounded-full flex justify-center items-center'>
                     <p className='text-[14px] text-white font-IRANYekanExtra'>رد شده</p>
@@ -415,12 +426,12 @@ const UserProtestsPage = () => {
                     <p className='text-[14px] text-white font-IRANYekanExtra'>تایید شده</p>
                   </div>
                 )}
-              </div>
+              </div> */}
 
               {/* متن اعتراض کاربر */}
               <div className='w-full bg-lightLightBlue rounded-[5px] p-4 my-4'>
                 <p className='w-full text-[15px] font-IRANYekanMedium mb-[10px]'>
-                  من به دلیل فلان و فلان به این نتیجه اعتراض دارم
+                  {sendEterasDescription}
                 </p>
                 <div className='w-full flex justify-start'>
                   <div className='h-[33px] bg-mainBlue rounded-full px-4 flex justify-center items-center'>

@@ -295,7 +295,7 @@ const ProvencialInternalInitialReview = ({ isDakheli }) => {
           nationalCode: u.nationalCode,
           agencyName: u.karyabiName,
           city: u.shahrestanName,
-          lastChangeDate: u.insertDate,
+          lastChangeDate: u.lastModifiedDate,
           remainingTime: u.etebar,
           operation: u.idm,
           operation: u.idm,

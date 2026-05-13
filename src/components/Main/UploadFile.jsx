@@ -74,6 +74,10 @@ const UploadFile = (props) => {
             setFile(acceptedFiles[0]);
             console.log(acceptedFiles[0])
             formData.append("FileDetails", acceptedFiles[0]);
+            if (props.type) {
+                formData.append("Type", props.type);
+
+            }
             // formData.append("FileTypeId", props.FileTypeID);
             // formData.append("OrganizationId", props.OrganizationID);
 
