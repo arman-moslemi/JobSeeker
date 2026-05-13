@@ -81,7 +81,6 @@ const SetadLoginForm = ({ onForgotPassword }) => {
         const body = res?.data?.data;
         const token = body?.token;
         const role = body?.role;
-        const ostanCode = body?.ostanCode;
 
         if (!token) {
           setFieldError("password", "نام کاربری یا رمز عبور اشتباه است");
@@ -102,17 +101,22 @@ const SetadLoginForm = ({ onForgotPassword }) => {
             sameSite: "Strict",
           });
         }
+        if (role == "Setad") {
+          navigate("/setad/dashboard", { replace: true });
 
-        if (ostanCode) {
-          cookies.set("ostanCode", ostanCode, {
-            path: "/",
-            secure: window.location.protocol === "https:",
-            sameSite: "Strict",
-          });
-          console.log("SET ostanCode:", cookies.get("ostanCode"));
         }
+        else if (role == "herasatOstani") {
+          navigate("/security/dashboard", { replace: true });
 
-        navigate("/provincial/dashboard", { replace: true });
+        }
+        else if (role == "herasatSetad") {
+          navigate("/security/dashboard", { replace: true });
+
+        }
+        else {
+
+          navigate("/provincial/dashboard", { replace: true });
+        }
         return;
       }
 

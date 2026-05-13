@@ -2,6 +2,40 @@ import React, { useEffect, useState } from "react";
 import { IranMap } from "react-iran-map";
 import { MainButton, MainTable2, Box1, Box2, Box3, Box4, Box5, Box6, Box7, Box8, Box9, Box10 } from "../../../components";
 import Analysis from "../../../assets/icons/UserIcon/Analysis";
+import { axiosReq } from "../../../commons/axiosReq";
+const ostanList = {
+  ardabil: "2400000000",
+  isfahan: "1000000000",
+  alborz: "9900000000",
+  ilam: "1600000000",
+  eastAzerbaijan: "0300000000",
+  westAzerbaijan: "0400000000",
+  bushehr: "1800000000",
+  tehran: "2300000000",
+  chaharmahalandBakhtiari: "1400000000",
+  southKhorasan: "2900000000",
+  razaviKhorasan: "0900000000",
+  northKhorasan: "2800000000",
+  khuzestan: "0600000000",
+  zanjan: "1900000000",
+  semnan: "2000000000",
+  sistanAndBaluchestan: "1100000000",
+  fars: "0700000000",
+  qazvin: "2600000000",
+  qom: "2500000000",
+  kurdistan: "1200000000",
+  kerman: "0800000000",
+  kohgiluyehAndBoyerAhmad: "1700000000",
+  kermanshah: "0500000000",
+  golestan: "2700000000",
+  gilan: "0100000000",
+  lorestan: "1500000000",
+  mazandaran: "0200000000",
+  markazi: "0000000000",
+  hormozgan: "2200000000",
+  hamadan: "1300000000",
+  yazd: "2100000000",
+};
 
 /* =========================
    لیست نام فارسی استان‌ها
@@ -288,6 +322,7 @@ const MapBox = () => {
   const [selectedProvince, setSelectedProvince] = useState(null); // دیفالت نداره
   const [activeSection, setActiveSection] = useState(null); // کدوم دکمه فعاله
   const [viewMode, setViewMode] = useState("map"); // "map" | "all"
+  const [ostanCode, setOstanCode] = useState("");
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -303,43 +338,46 @@ const MapBox = () => {
       case "licenseReceiversAgency":
         return (
           <Box1
-            provinceKey={selectedProvince}  // مثلاً "tehran"
-            provinceName={faName}          // مثلاً "تهران"
+       provinceKey={ostanCode}
+            provinceName={faName}        // مثلاً "تهران"
           />
         );
       case "licenseReceiversProvincial":
         return (
           <Box2
-            provinceKey={selectedProvince}
+            provinceKey={ostanCode}
             provinceName={faName}
           />
         );
       case "issuedByAgencyType":
         return (
           <Box3
-            provinceKey={selectedProvince}
+     provinceKey={ostanCode}
             provinceName={faName}
           />
         );
       case "issuedByPersonType":
         return (
           <Box4
-            provinceKey={selectedProvince}
+                provinceKey={ostanCode}
             provinceName={faName}
           />
         );
       case "specialAgenciesByField":
-        return <Box5 provinceKey={selectedProvince} provinceName={faName} />;
+        return <Box5      provinceKey={ostanCode}
+            provinceName={faName} />;
 
       case "agenciesByReferral":
-        return <Box6 provinceKey={selectedProvince} provinceName={faName} />;
+        return <Box6      provinceKey={ostanCode}
+            provinceName={faName} />;
 
       case "internalRequest": // یا هر کی‌ای که برای باکس ۷ می‌خوای
-        return <Box7 provinceKey={selectedProvince} provinceName={faName} />;
+        return <Box7 p     provinceKey={ostanCode}
+            provinceName={faName}/>;
       case "agenciesByGender":
         return (
           <Box8
-            provinceKey={selectedProvince}
+               provinceKey={ostanCode}
             provinceName={faName}
           />
         );
@@ -347,7 +385,7 @@ const MapBox = () => {
       case "requestsStatus":
         return (
           <Box9
-            provinceKey={selectedProvince}
+            provinceKey={ostanCode}
             provinceName={faName}
           />
         );
@@ -355,7 +393,7 @@ const MapBox = () => {
       case "uniqueIdApplicants":
         return (
           <Box10
-            provinceKey={selectedProvince}
+            provinceKey={ostanCode}
             provinceName={faName}
           />
         );
@@ -374,46 +412,86 @@ const MapBox = () => {
   };
 
   // شبیه اتصال به بک‌اند (فعلاً دیتای تستی)
-  useEffect(() => {
-    setLoading(true);
+  // useEffect(() => {
+  //   setLoading(true);
+  //   setError("");
+
+  //   const detailsObj = {};
+  //   const totalsObj = { ...initialProvincesTotal };
+
+  //   mockStatsRows.forEach((item) => {
+  //     const key = item.provinceKey;
+  //     if (!key || !totalsObj.hasOwnProperty(key)) return;
+
+  //     const stats = {
+  //       foreign: item.foreignCount || 0,
+  //       internalPhysical: item.internalPhysicalCount || 0,
+  //       internalElectronic: item.internalElectronicCount || 0,
+  //       internalSea: item.internalSeaCount || 0,
+  //       oldAgencies: item.oldAgenciesCount || 0,
+  //     };
+
+  //     detailsObj[key] = stats;
+
+  //     const total =
+  //       stats.foreign +
+  //       stats.internalPhysical +
+  //       stats.internalElectronic +
+  //       stats.internalSea +
+  //       stats.oldAgencies;
+
+  //     totalsObj[key] = total;
+  //   });
+
+  //   setDetailsByProvince(detailsObj);
+  //   setMapData(totalsObj);
+  //   setLoading(false);
+  // }, []);
+  const provinceFaToKey = Object.fromEntries(
+  Object.entries(provinceFaNames).map(([key, value]) => [value, key])
+);
+  const getOstans = async() => {
+     setLoading(true);
     setError("");
 
-    const detailsObj = {};
-    const totalsObj = { ...initialProvincesTotal };
+    const res = await axiosReq("setad/GetKaryabiMapRequestReport", "get");
 
-    mockStatsRows.forEach((item) => {
-      const key = item.provinceKey;
-      if (!key || !totalsObj.hasOwnProperty(key)) return;
+try {
+  
 
-      const stats = {
-        foreign: item.foreignCount || 0,
-        internalPhysical: item.internalPhysicalCount || 0,
-        internalElectronic: item.internalElectronicCount || 0,
-        internalSea: item.internalSeaCount || 0,
-        oldAgencies: item.oldAgenciesCount || 0,
-      };
+      const rows = res?.data?.data || res?.data || [];
+console.log(res)
+      const totalsObj = { ...initialProvincesTotal };
 
-      detailsObj[key] = stats;
+      rows.forEach((item) => {
+        const faName = item.provinceName?.trim();
+        const total = item.total || 0;
 
-      const total =
-        stats.foreign +
-        stats.internalPhysical +
-        stats.internalElectronic +
-        stats.internalSea +
-        stats.oldAgencies;
+        const key = provinceFaToKey[faName];
+        if (!key || !totalsObj.hasOwnProperty(key)) return;
 
-      totalsObj[key] = total;
-    });
+        totalsObj[key] = total;
+      });
 
-    setDetailsByProvince(detailsObj);
-    setMapData(totalsObj);
-    setLoading(false);
-  }, []);
+      setMapData(totalsObj);
+      setLoading(false);
+}
+    catch{
+      setError("خطا در دریافت اطلاعات");
+      setLoading(false);
+    };
+  
+  }
 
+  useEffect(() => {
+   getOstans()
+}, []);
   // کلیک روی استان در نقشه
   const handleSelectProvince = (province) => {
     if (province?.name) {
       setSelectedProvince(province.name);
+            setOstanCode(ostanList[province?.name])
+
       setActiveSection(null); // با انتخاب استان جدید، دکمه قبلی ریست شود
       setViewMode("map");
     }

@@ -1,32 +1,12 @@
-import React, { useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { MainButton, MainInput2, MainTable2 } from "../..";
 import Analysis from "../../../assets/icons/UserIcon/Analysis";
+import { axiosReq } from "../../../commons/axiosReq";
 
 const months = [
-  "فروردین",
-  "اردیبهشت",
-  "خرداد",
-  "تیر",
-  "مرداد",
-  "شهریور",
-  "مهر",
-  "آبان",
-  "آذر",
-  "دی",
-  "بهمن",
-  "اسفند",
+  "فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور",
+  "مهر","آبان","آذر","دی","بهمن","اسفند",
 ];
-
-
-const yearsOptions = [
-  { id: 1, name: "1400" },
-  { id: 2, name: "1401" },
-  { id: 3, name: "1402" },
-  { id: 4, name: "1403" },
-];
-
-
-const monthOptions = months.map((m, idx) => ({ id: idx + 1, name: m }));
 
 const reportTypeOptions = [
   { id: 1, name: "فقط صدور" },
@@ -35,335 +15,180 @@ const reportTypeOptions = [
   { id: 4, name: "همه وضعیت‌ها" },
 ];
 
-/* ---------- ستون های جدول مثل قبل ---------- */
 const tableColumns = [
-  {
-    name: "month",
-    title: (
-      <div className="w-full flex justify-start">
-        <p>ماه</p>
-      </div>
-    ),
-  },
-  // صدور
-  {
-    name: "issuePhysical",
-    title: (
-      <div className="w-full flex flex-col items-center">
-        <p>صدور</p>
-        <p className="text-[11px] mt-1">فیزیکی</p>
-      </div>
-    ),
-  },
-  {
-    name: "issueElectronic",
-    title: (
-      <div className="w-full flex flex-col items-center">
-        <p>صدور</p>
-        <p className="text-[11px] mt-1">الکترونیکی</p>
-      </div>
-    ),
-  },
-  {
-    name: "issueSea",
-    title: (
-      <div className="w-full flex flex-col items-center">
-        <p>صدور</p>
-        <p className="text-[11px] mt-1">دریایی</p>
-      </div>
-    ),
-  },
-  {
-    name: "issueForeign",
-    title: (
-      <div className="w-full flex flex-col items-center">
-        <p>صدور</p>
-        <p className="text-[11px] mt-1">خارجی</p>
-      </div>
-    ),
-  },
+  { name: "month", title: "ماه" },
 
-  {
-    name: "extendPhysical",
-    title: (
-      <div className="w-full flex flex-col items-center">
-        <p>تمدید</p>
-        <p className="text-[11px] mt-1">فیزیکی</p>
-      </div>
-    ),
-  },
-  {
-    name: "extendElectronic",
-    title: (
-      <div className="w-full flex flex-col items-center">
-        <p>تمدید</p>
-        <p className="text-[11px] mt-1">الکترونیکی</p>
-      </div>
-    ),
-  },
-  {
-    name: "extendSea",
-    title: (
-      <div className="w-full flex flex-col items-center">
-        <p>تمدید</p>
-        <p className="text-[11px] mt-1">دریایی</p>
-      </div>
-    ),
-  },
-  {
-    name: "extendForeign",
-    title: (
-      <div className="w-full flex flex-col items-center">
-        <p>تمدید</p>
-        <p className="text-[11px] mt-1">خارجی</p>
-      </div>
-    ),
-  },
+  { name: "issuePhysical", title: "صدور - فیزیکی" },
+  { name: "issueElectronic", title: "صدور - الکترونیکی" },
+  { name: "issueSea", title: "صدور - دریایی" },
+  { name: "issueForeign", title: "صدور - خارجی" },
 
-  {
-    name: "suspendPhysical",
-    title: (
-      <div className="w-full flex flex-col items-center">
-        <p>تعلیق</p>
-        <p className="text-[11px] mt-1">فیزیکی</p>
-      </div>
-    ),
-  },
-  {
-    name: "suspendElectronic",
-    title: (
-      <div className="w-full flex flex-col items-center">
-        <p>تعلیق</p>
-        <p className="text-[11px] mt-1">الکترونیکی</p>
-      </div>
-    ),
-  },
-  {
-    name: "suspendSea",
-    title: (
-      <div className="w-full flex flex-col items-center">
-        <p>تعلیق</p>
-        <p className="text-[11px] mt-1">دریایی</p>
-      </div>
-    ),
-  },
-  {
-    name: "suspendForeign",
-    title: (
-      <div className="w-full flex flex-col items-center">
-        <p>تعلیق</p>
-        <p className="text-[11px] mt-1">خارجی</p>
-      </div>
-    ),
-  },
+  { name: "extendPhysical", title: "تمدید - فیزیکی" },
+  { name: "extendElectronic", title: "تمدید - الکترونیکی" },
+  { name: "extendSea", title: "تمدید - دریایی" },
+  { name: "extendForeign", title: "تمدید - خارجی" },
 
-  {
-    name: "cancelPhysical",
-    title: (
-      <div className="w-full flex flex-col items-center">
-        <p>ابطال</p>
-        <p className="text-[11px] mt-1">فیزیکی</p>
-      </div>
-    ),
-  },
-  {
-    name: "cancelElectronic",
-    title: (
-      <div className="w-full flex flex-col items-center">
-        <p>ابطال</p>
-        <p className="text-[11px] mt-1">الکترونیکی</p>
-      </div>
-    ),
-  },
-  {
-    name: "cancelSea",
-    title: (
-      <div className="w-full flex flex-col items-center">
-        <p>ابطال</p>
-        <p className="text-[11px] mt-1">دریایی</p>
-      </div>
-    ),
-  },
-  {
-    name: "cancelForeign",
-    title: (
-      <div className="w-full flex flex-col items-center">
-        <p>ابطال</p>
-        <p className="text-[11px] mt-1">خارجی</p>
-      </div>
-    ),
-  },
+  { name: "suspendPhysical", title: "تعلیق - فیزیکی" },
+  { name: "suspendElectronic", title: "تعلیق - الکترونیکی" },
+  { name: "suspendSea", title: "تعلیق - دریایی" },
+  { name: "suspendForeign", title: "تعلیق - خارجی" },
+
+  { name: "cancelPhysical", title: "ابطال - فیزیکی" },
+  { name: "cancelElectronic", title: "ابطال - الکترونیکی" },
+  { name: "cancelSea", title: "ابطال - دریایی" },
+  { name: "cancelForeign", title: "ابطال - خارجی" },
 ];
 
-
-const buildMockTableData = () =>
-  months.map((monthName) => ({
-    month: (
-      <div className="w-full flex justify-start">
-        <p>{monthName}</p>
-      </div>
-    ),
-    issuePhysical: (
-      <div className="w-full flex justify-center">
-        <p>1</p>
-      </div>
-    ),
-    issueElectronic: (
-      <div className="w-full flex justify-center">
-        <p>1</p>
-      </div>
-    ),
-    issueSea: (
-      <div className="w-full flex justify-center">
-        <p>1</p>
-      </div>
-    ),
-    issueForeign: (
-      <div className="w-full flex justify-center">
-        <p>1</p>
-      </div>
-    ),
-    extendPhysical: (
-      <div className="w-full flex justify-center">
-        <p>1</p>
-      </div>
-    ),
-    extendElectronic: (
-      <div className="w-full flex justify-center">
-        <p>1</p>
-      </div>
-    ),
-    extendSea: (
-      <div className="w-full flex justify-center">
-        <p>1</p>
-      </div>
-    ),
-    extendForeign: (
-      <div className="w-full flex justify-center">
-        <p>1</p>
-      </div>
-    ),
-    suspendPhysical: (
-      <div className="w-full flex justify-center">
-        <p>1</p>
-      </div>
-    ),
-    suspendElectronic: (
-      <div className="w-full flex justify-center">
-        <p>1</p>
-      </div>
-    ),
-    suspendSea: (
-      <div className="w-full flex justify-center">
-        <p>1</p>
-      </div>
-    ),
-    suspendForeign: (
-      <div className="w-full flex justify-center">
-        <p>1</p>
-      </div>
-    ),
-    cancelPhysical: (
-      <div className="w-full flex justify-center">
-        <p>1</p>
-      </div>
-    ),
-    cancelElectronic: (
-      <div className="w-full flex justify-center">
-        <p>1</p>
-      </div>
-    ),
-    cancelSea: (
-      <div className="w-full flex justify-center">
-        <p>1</p>
-      </div>
-    ),
-    cancelForeign: (
-      <div className="w-full flex justify-center">
-        <p>1</p>
-      </div>
-    ),
-  }));
-
 const Box2 = ({ provinceKey, provinceName }) => {
-  const [selectedYear, setSelectedYear] = useState(null);
-  const [fromMonth, setFromMonth] = useState(null);
-  const [toMonth, setToMonth] = useState(null);
+  const [fromDate, setFromDate] = useState(null);
+  const [toDate, setToDate] = useState(null);
+
   const [reportType, setReportType] = useState(null);
 
-  const tableData = buildMockTableData();
+  const [rows, setRows] = useState([]);
+  const [count, setCount] = useState(0);
 
+  const [page, setPage] = useState(1);
+  const [row, setRow] = useState(12);
+
+  const [loading, setLoading] = useState(false);
+
+  /* --------------------- Load Data ------------------------ */
+  const loadData = useCallback(async () => {
+    if (!provinceKey) return;
+
+    try {
+      setLoading(true);
+
+      const url =
+        "setad/GetKaryabiOstanReport" +
+        "?ostanCode=" + provinceKey +
+        "&startDate=" + (fromDate || "") +
+        "&endDate=" + (toDate || "") +
+        "&reportType=" + (reportType?.id || "") +
+        "&pageNumber=" + page +
+        "&pageSize=" + row;
+
+      const res = await axiosReq(url, "get");
+
+      const apiData = res?.data?.data?.data || [];
+      const total = res?.data?.data?.count || 0;
+
+      const mapped = apiData.map((item) => ({
+        month: months[parseInt(item.month) - 1] || "-",
+
+        issuePhysical: item.newSodor_DH,
+        issueElectronic: item.newSodor_ELE,
+        issueSea: item.newSodor_DR,
+        issueForeign: item.newSodor_KH,
+
+        extendPhysical: item.newTamdid_DH,
+        extendElectronic: item.newTamdid_ELE,
+        extendSea: item.newTamdid_DR,
+        extendForeign: item.newTamdid_KH,
+
+        suspendPhysical: item.newTaliq_DH,
+        suspendElectronic: item.newTaliq_ELE,
+        suspendSea: item.newTaliq_DR,
+        suspendForeign: item.newTaliq_KH,
+
+        cancelPhysical: item.newEbtal_DH,
+        cancelElectronic: item.newEbtal_ELE,
+        cancelSea: item.newEbtal_DR,
+        cancelForeign: item.newEbtal_KH,
+      }));
+
+      setRows(mapped);
+      setCount(total);
+    } catch (err) {
+      console.log("❌ Ostan Report Error:", err);
+      setRows([]);
+      setCount(0);
+    } finally {
+      setLoading(false);
+    }
+  }, [provinceKey, fromDate, toDate, reportType, page, row]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  /* ------------------ Download Excel ------------------- */
   const handleDownloadExcel = () => {
-    console.log("Download Excel (Box2) with filters:", {
-      provinceKey,
-      provinceName,
-      year: selectedYear,
-      fromMonth,
-      toMonth,
-      reportType,
-    });
+    const url =
+      "/api/Reports/ExportKaryabiOstanExcel" +
+      "?ostanCode=" + provinceKey +
+      "&startDate=" + (fromDate || "") +
+      "&endDate=" + (toDate || "") +
+      "&reportType=" + (reportType?.id || "");
+
+    window.open(url, "_blank");
   };
 
   return (
     <div className="w-full pt-[32px] pb-[40px] border-t mt-10 border-dGray">
-      <div className="w-full bg-white rounded-[15px] pt-[32px] pb-[40px]">
-      
-    <p className="font-IRANYekanBold mb-4">
-        اطلاعات آماری استان {provinceName}
-    </p>
-        <div className="w-full flex flex-wrap items-end justify-between gap-4 mb-6">
-          <div className="flex flex-wrap gap-4 justify-start">
-            <div className="w-[160px]">
-              <MainInput2
-                label="انتخاب سال"
-                listBox
-                listItems={yearsOptions}
-                listBoxHolder="انتخاب سال"
-                onChange={setSelectedYear}
-              />
-            </div>
+      <div className="w-full bg-white rounded-[15px] pt-[24px] pb-[32px] px-[24px]">
 
-            <div className="w-[140px]">
-              <MainInput2
-                label="از ماه"
-                listBox
-                listItems={monthOptions}
-                listBoxHolder="از ماه"
-                onChange={setFromMonth}
-              />
-            </div>
+        <p className="font-IRANYekanBold mb-6 text-lg">
+          اطلاعات آماری استان {provinceName}
+        </p>
 
-            <div className="w-[140px]">
-              <MainInput2
-                label="تا ماه"
-                listBox
-                listItems={monthOptions}
-                listBoxHolder="تا ماه"
-                onChange={setToMonth}
-              />
-            </div>
+        {/* FILTERS */}
+        <div className="w-full flex flex-wrap justify-between gap-4 mb-6">
+
+          <div className="flex gap-3 flex-wrap">
 
             <div className="w-[180px]">
               <MainInput2
                 label="نوع گزارش"
                 listBox
                 listItems={reportTypeOptions}
-                listBoxHolder="نوع گزارش"
-                onChange={setReportType}
+                onChange={(v) => { setReportType(v); setPage(1); }}
               />
             </div>
+
+            <div className="w-[160px]">
+              <MainInput2
+                label="از تاریخ"
+                date
+                value={fromDate}
+                onChange={(v) => { setFromDate(v); setPage(1); }}
+              />
+            </div>
+
+            <div className="w-[160px]">
+              <MainInput2
+                label="تا تاریخ"
+                date
+                value={toDate}
+                onChange={(v) => { setToDate(v); setPage(1); }}
+              />
+            </div>
+
           </div>
 
-          <div className="w-[200px]">
+          <div className="w-[220px]">
             <MainButton
-              label="دانلود اکسل"
+              label="دانلود خروجی اکسل"
               icon={<Analysis />}
               onClick={handleDownloadExcel}
             />
           </div>
+
         </div>
 
-        <MainTable2 data={tableData} columns={tableColumns} />
+        {/* TABLE */}
+        <MainTable2
+          data={rows}
+          columns={tableColumns}
+          count={count}
+          page={page}
+          setPage={setPage}
+          row={row}
+          setRow={setRow}
+          loading={loading}
+        />
+
       </div>
     </div>
   );
