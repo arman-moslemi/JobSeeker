@@ -1,14 +1,17 @@
-import React, { useState } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import { MainTable2, MainModal, UploadFile, MainButton } from "../../../components";
 import { provinceFaNames } from "./ProvinceSignatureList";
 
 import GreenOk from "../../../assets/icons/UserIcon/GreenOk";
 import RedCross from "../../../assets/icons/UserIcon/RedCross";
 import YellowPencil from "../../../assets/icons/UserIcon/YellowPencil";
-import Block from "../../../assets/icons/UserIcon/Block";
+import UnBlock from "../../../assets/icons/UserIcon/UnBlock";
 import Download from "../../../assets/icons/UserIcon/Download";
 import Eye from "../../../assets/icons/UserIcon/Eye";
 import Trash from "../../../assets/icons/UserIcon/Trash";
+import { axiosReq } from "../../../commons/axiosReq";
+import { apiUrl } from "../../../commons/inFormTypes";
+import Cookies from "universal-cookie";
 
 // ✅ دیتای تستی جدول هر استان (اکسپورت شده)
 export const provinceRowsMock = {
@@ -45,147 +48,194 @@ export const provinceRowsMock = {
   ],
 };
 
-const ProvinceTable = ({ provinceKey }) => {
-  const rows = provinceRowsMock[provinceKey] || [];
-  const faName = provinceFaNames[provinceKey] || "-";
+const ProvinceTable = ({ provinceKey, provinceName }) => {
+  const [rows, setRows] = useState([]);
+  const [count, setCount] = useState(0);
 
-  // --- state برای مودال امضا ---
+  const [page, setPage] = useState(1);
+  const [row, setRow] = useState(12);
+  const [fileName, setFileName] = useState("");
+
+  const [loading, setLoading] = useState(false);
+
   const [showSignatureModal, setShowSignatureModal] = useState(false);
-  const [modalMode, setModalMode] = useState(null); // "view" | "edit"
+  const [modalMode, setModalMode] = useState(null);
   const [selectedManager, setSelectedManager] = useState(null);
 
-  // --- state برای مودال حذف امضا ---
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [managerToDelete, setManagerToDelete] = useState(null);
+  const [signPreview, setSignPreview] = useState("");
 
-  const openSignatureModal = (mode, manager) => {
-    setModalMode(mode);
+  const openSignatureModal = async (manager, mode) => {
+
     setSelectedManager(manager);
+
+    setModalMode(mode);
+
     setShowSignatureModal(true);
+console.log(manager)
+    if (manager?.raw?.fileName) {
+      await loadSignatureImage(manager.raw.fileName);
+    }
   };
+  const closeModal = () => {
+    setShowSignatureModal(false);
+    setSignPreview("");
+  };
+
+
+  /* ---------------- Load Data ---------------- */
+
+  const loadData = useCallback(async () => {
+    try {
+      setLoading(true);
+
+      const url =
+        "setad/GetSigns" +
+        "?ostanCode=" + (provinceKey ?? "") +
+        "&pageNumber=" + page +
+        "&pageSize=" + row;
+
+      const res = await axiosReq(url, "get");
+
+      const apiData = res?.data?.data?.data || [];
+      const total = res?.data?.data?.count || 0;
+
+      const mapped = apiData.map((item, index) => ({
+        id: item.id,
+
+        row: (page - 1) * row + index + 1,
+
+        province: item.province,
+
+        firstName: item.modirName,
+
+        lastName: item.modirFamily,
+
+        managerTitle: item.semat,
+
+        isValid: item.isValid,
+
+        city: item.city,
+
+        raw: item
+      }));
+
+      setRows(mapped);
+      setCount(total);
+    } catch (err) {
+      console.log("❌ GetSigns API Error:", err);
+      setRows([]);
+      setCount(0);
+    } finally {
+      setLoading(false);
+    }
+  }, [provinceKey, page, row]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  /* ---------------- Table Columns ---------------- */
 
   const columns = [
     {
       name: "row",
-      title: (
-        <div className="w-full flex justify-start">
-          <p>ردیف</p>
-        </div>
-      ),
+      title: <div className="w-full flex justify-start"><p>ردیف</p></div>,
     },
     {
       name: "province",
-      title: (
-        <div className="w-full flex justify-start">
-          <p>استان</p>
-        </div>
-      ),
+      title: <div className="w-full flex justify-start"><p>استان</p></div>,
     },
     {
       name: "firstName",
-      title: (
-        <div className="w-full flex justify-start">
-          <p>نام مدیر</p>
-        </div>
-      ),
+      title: <div className="w-full flex justify-start"><p>نام مدیر</p></div>,
     },
     {
       name: "lastName",
-      title: (
-        <div className="w-full flex justify-start">
-          <p>نام خانوادگی مدیر</p>
-        </div>
-      ),
+      title: <div className="w-full flex justify-start"><p>نام خانوادگی مدیر</p></div>,
     },
     {
       name: "managerTitle",
-      title: (
-        <div className="w-full flex justify-center">
-          <p>سمت مدیر</p>
-        </div>
-      ),
+      title: <div className="w-full flex justify-center"><p>سمت مدیر</p></div>,
     },
     {
       name: "signatureStatus",
-      title: (
-        <div className="w-full flex justify-center">
-          <p>وضعیت</p>
-        </div>
-      ),
+      title: <div className="w-full flex justify-center"><p>وضعیت</p></div>,
     },
     {
       name: "operation",
-      title: (
-        <div className="w-full flex justify-center">
-          <p>عملیات</p>
-        </div>
-      ),
+      title: <div className="w-full flex justify-center"><p>عملیات</p></div>,
     },
   ];
 
-  const data = rows.map((item, index) => {
-    let statusIcon = item.signatureStatus === "فعال" ? <GreenOk /> : <RedCross />;
+  const data = rows.map((item) => {
+    let statusIcon = item.isValid ? <GreenOk /> : <RedCross />;
+
+
 
     return {
       row: (
         <div className="w-full flex justify-start">
-          <p>{index + 1}</p>
+          <p>{item.row}</p>
         </div>
       ),
+
       province: (
         <div className="w-full flex justify-start">
           <p>{item.province}</p>
         </div>
       ),
+
       firstName: (
         <div className="w-full flex justify-start">
           <p>{item.firstName}</p>
         </div>
       ),
+
       lastName: (
         <div className="w-full flex justify-start">
           <p>{item.lastName}</p>
         </div>
       ),
+
       managerTitle: (
         <div className="w-full flex justify-center text-center">
           <p>{item.managerTitle}</p>
         </div>
       ),
+
       signatureStatus: (
         <div className="w-full flex justify-center items-center">
           {statusIcon}
         </div>
       ),
+
       operation: (
         <div className="w-full flex justify-center gap-2">
-          {/* مشاهده امضا */}
+
           <button
             className="w-[40px] h-[40px] rounded-full bg-lightYellow flex justify-center items-center"
-            onClick={() => openSignatureModal("view", item)}
+            onClick={() => openSignatureModal(item,"view" )}
           >
             <Eye color={"#F6AE2D"} />
           </button>
 
-          {/* دانلود فایل امضا */}
-          <button className="w-[40px] h-[40px] rounded-full bg-lightBlue flex justify-center items-center">
+          <button onClick={() => handleDownload(item )}  className="w-[40px] h-[40px] rounded-full bg-lightBlue flex justify-center items-center">
             <Download />
           </button>
 
-          {/* بلاک / غیرفعالسازی  – فعلاً فقط UI */}
-          <button className="w-[40px] h-[40px] rounded-full bg-[#E5E5E5] flex justify-center items-center">
-            <Block />
+          <button   onClick={() => handleValid(item )} className="w-[40px] h-[40px] rounded-full bg-[#E5E5E5] flex justify-center items-center">
+            <UnBlock />
           </button>
 
-          {/* ویرایش / تعریف امضا */}
           <button
             className="w-[40px] h-[40px] rounded-full bg-lightYellow flex justify-center items-center"
-            onClick={() => openSignatureModal("edit", item)}
+            onClick={() => openSignatureModal( item,"edit")}
           >
             <YellowPencil />
           </button>
 
-          {/* حذف */}
           <button
             className="w-[40px] h-[40px] rounded-full bg-lightRed flex justify-center items-center"
             onClick={() => {
@@ -195,37 +245,240 @@ const ProvinceTable = ({ provinceKey }) => {
           >
             <Trash />
           </button>
+
         </div>
       ),
     };
   });
 
-  if (data.length === 0) {
-    return (
-      <div className="w-full mt-6">
-        <p className="font-IRANYekanBold text-[14px] text-center text-[#777]">
-          برای استان {faName} داده‌ای ثبت نشده است.
-        </p>
-      </div>
+  const handleEdit = async () => {
+  try {
+
+    const res = await axiosReq(
+      "setad/EditSign",
+      "put",
+      {
+        code: selectedManager.raw.code,
+        filename: fileName,
+        id:selectedManager.raw.id
+      }
     );
+
+    if (res?.status === 200) {
+
+      setShowSignatureModal(false);
+
+      setFileName("");
+
+      loadData();
+
+    } else {
+
+      console.log(res?.data);
+
+    }
+
+  } catch (err) {
+
+    console.log(
+      err?.response?.data || err.message || "EditSign Error"
+    );
+
   }
+};
+
+  const handleDelete = async () => {
+  try {
+
+    const res = await axiosReq(
+      "setad/DeleteSign",
+      "put",
+      {
+        code: managerToDelete.raw.code,
+                id:managerToDelete.raw.id
+
+      }
+    );
+
+    if (res?.status === 200) {
+
+      setShowDeleteModal(false);
+
+      loadData();
+
+    } else {
+
+      console.log(res?.data);
+
+    }
+
+  } catch (err) {
+
+    console.log(
+      err?.response?.data || err.message || "DeleteSign Error"
+    );
+
+  }
+};
+  const handleValid = async (item) => {
+  try {
+
+    const res = await axiosReq(
+      "setad/ValidateSign",
+      "put",
+      {
+        id:item.id
+      }
+    );
+
+    if (res?.status === 200) {
+alert("با موفقیت به عنوان امضای اصلی انتخاب شد")
+      setShowSignatureModal(false);
+
+      setFileName("");
+
+      loadData();
+
+    } else {
+
+      console.log(res?.data);
+
+    }
+
+  } catch (err) {
+
+    console.log(
+      err?.response?.data || err.message || "EditSign Error"
+    );
+
+  }
+};
+// const handleDownload = async (item) => {
+//   try {
+// console.log(item)
+//     const res = await axiosReq(
+//       "file/Download/"+item.raw.fileName,
+//       "get"
+//     );
+
+//     if (res?.status === 200) {
+
+//       setShowSignatureModal(false);
+
+//       setFileName("");
+
+//       loadData();
+
+//     } else {
+
+//       console.log(res?.data);
+
+//     }
+
+//   } catch (err) {
+
+//     console.log(
+//       err?.response?.data || err.message || "EditSign Error"
+//     );
+
+//   }
+// };
+
+ const handleDownload = async (item) => {
+        try {
+                   const cookies = new Cookies();
+                      
+                      // const token = localStorage.getItem('token'); // or wherever you store your token
+                      const response = await fetch(`${apiUrl}file/download/${item.raw.fileName}`, {
+                          method: 'GET',
+                          headers: {
+                               'Authorization': `Bearer ${cookies.get('token')}`, // if needed
+                              'Accept': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                          }
+                      });
+              
+                      if (!response.ok) {
+                          throw new Error(`HTTP error! status: ${response.status}`);
+                      }
+              
+                      const blob = await response.blob();
+                      
+                      // Get filename from Content-Disposition header
+                      const contentDisposition = response.headers.get('content-disposition');
+                      let filename = item.raw.fileName;
+                      if (contentDisposition) {
+                          const filenameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+                          if (filenameMatch && filenameMatch[1]) {
+                              filename = filenameMatch[1].replace(/['"]/g, '');
+                          }
+                      }
+              
+                      // Ensure filename has correct extension
+                      // if (!filename.endsWith('.xlsx') && !filename.endsWith('.xls')) {
+                      //     filename += '.xlsx';
+                      // }
+              
+                      const url = window.URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = filename;
+                      document.body.appendChild(a);
+                      a.click();
+                      
+                      // Cleanup
+                      setTimeout(() => {
+                          document.body.removeChild(a);
+                          window.URL.revokeObjectURL(url);
+                      }, 100);
+                      
+                  } catch (error) {
+                      console.error("Error downloading file:", error);
+                  }
+    };
+  const loadSignatureImage = async (fileName) => {
+    try {
+
+      const res = await axiosReq(
+        `file/GetBase64?fileName=${fileName}`,
+        "get"
+      );
+
+      setSignPreview(res.data.base64);
+
+    } catch (err) {
+      console.log(err);
+    }
+  };
 
   return (
     <div className="w-full mt-6">
+
       <p className="font-IRANYekanBold text-[16px] mb-3">
-        لیست مدیرکل‌های استان {faName}
+        لیست مدیرکل‌های استان {provinceName}
       </p>
 
-      <MainTable2 data={data} columns={columns} />
-
-      {/* مودال امضا (مشاهده / ویرایش) */}
+      <MainTable2
+        data={data}
+        columns={columns}
+        count={count}
+        page={page}
+        setPage={setPage}
+        row={row}
+        setRow={setRow}
+        loading={loading}
+      />
       {showSignatureModal && (
         <MainModal
           modalButton={
             <div className="w-[180px] mx-auto">
               <MainButton
-                onClick={() => setShowSignatureModal(false)}
-                label={"ثبت"}
+                onClick={() => {
+                  if (modalMode === "edit"|| fileName) {
+                    handleEdit();
+                  } else {
+                    setShowSignatureModal(false);
+                  }
+                }} label={"ثبت"}
                 className="px-[23px] h-[48px] rounded-[5px] border-none flex justify-center items-center"
               />
             </div>
@@ -248,18 +501,22 @@ const ProvinceTable = ({ provinceKey }) => {
 
               {modalMode === "view" && (
                 <div className="w-full mb-4 flex justify-center">
-                  {selectedManager?.signatureUrl ? (
+                  {/* {selectedManager?.signatureUrl ? (
                     <img
                       src={selectedManager.signatureUrl}
+                      alt="نمونه امضا" */}
+                  {signPreview ? (
+                    <img
+                      src={signPreview}
                       alt="نمونه امضا"
                       className="max-h-[200px] max-w-full object-contain border border-borderColor rounded-md p-2 bg-[#fafafa]"
                     />
                   ) : (
-                    <div className="w-[260px] h-[120px] flex items-center justify-center border border-dashed border-borderColor rounded-md bg-[#fafafa]">
-                      <span className="text-[13px] font-IRANYekanMedium text-[#777]">
-                        نمونه امضایی برای این مدیر ثبت نشده است.
-                      </span>
-                    </div>
+                  <div className="w-[260px] h-[120px] flex items-center justify-center border border-dashed border-borderColor rounded-md bg-[#fafafa]">
+                    <span className="text-[13px] font-IRANYekanMedium text-[#777]">
+                      نمونه امضایی برای این مدیر ثبت نشده است.
+                    </span>
+                  </div>
                   )}
                 </div>
               )}
@@ -271,7 +528,7 @@ const ProvinceTable = ({ provinceKey }) => {
                     : "فایل امضای مدیر را بارگذاری کنید:"}
                 </p>
                 <div className="flex justify-center">
-                  <UploadFile small />
+                  <UploadFile small setFile={setFileName} />
                 </div>
               </div>
             </div>
@@ -310,9 +567,11 @@ const ProvinceTable = ({ provinceKey }) => {
                     label="حذف امضا"
                     bgColor="bg-darkRed"
                     textColor="text-white"
-                    onClick={() => {
-                      setShowDeleteModal(false);
-                    }}
+                    // onClick={() => {
+                    //   setShowDeleteModal(false);
+                    // }}
+                    onClick={handleDelete}
+
                   />
                 </div>
               </div>
@@ -320,8 +579,11 @@ const ProvinceTable = ({ provinceKey }) => {
           }
         />
       )}
+
     </div>
   );
 };
 
+
 export default ProvinceTable;
+
