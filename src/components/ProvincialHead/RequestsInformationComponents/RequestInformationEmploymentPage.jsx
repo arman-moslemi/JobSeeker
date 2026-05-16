@@ -8,16 +8,16 @@ const list1 = [
   { id: 4, name: "پاکدشت" },
 ];
 
-const RequestInformationEmploymentView = () => {
+const RequestInformationEmploymentView = ({ data }) => {
   return (
     <div className="w-full pb-[40px] pt-[24px] px-[60px] grid grid-cols-3 gap-3">
       <div className="col-span-1">
         <MainInput2
           label={"نام کاریابی"}
           disable={true}
-          value={" تدریس زبان انگلیسی"}
+          value={data?.karyabiname}
           info={false}
-       
+
         />
       </div>
 
@@ -25,7 +25,7 @@ const RequestInformationEmploymentView = () => {
         <MainInput2
           label={"نوع فعالیت"}
           disable={true}
-          value={" دبیر"}
+          value={data?.karyabiActionTypeNameDesc ? data?.karyabiActionTypeNameDesc : data?.karyabiActionTypeNameText}
         />
       </div>
 
@@ -33,17 +33,14 @@ const RequestInformationEmploymentView = () => {
         <MainInput2
           label={"نوع کاریابی تخصصی"}
           disable={true}
-          value={"نوع یک"}
-          listBox={true}
-          listItems={list1}
-          listBoxHolder={"انتخاب کنید"}
+          value={data?.karyabiTypeName}
         />
       </div>
 
       <div className="col-span-1 mt-[25px]">
         <MainInput2
           label={"آدرس سایت"}
-          value={" www.abcd.ir"}
+          value={data?.website}
           disable={true}
         />
       </div>
@@ -51,29 +48,23 @@ const RequestInformationEmploymentView = () => {
       <div className="col-span-1 mt-[25px]">
         <MainInput2
           label={"استان محل فعالیت"}
-          listBox={true}
-          listItems={list1}
-          listBoxHolder={"انتخاب کنید"}
           disable={true}
-          value={'تهران'}
+          value={data?.provincName}
         />
       </div>
 
       <div className="col-span-1 mt-[25px]">
         <MainInput2
           label={"شهرستان محل فعالیت"}
-          listBox={true}
-          listItems={list1}
-          listBoxHolder={"انتخاب کنید"}
           disable={true}
-          value={'تهران'}
+          value={data?.cityName}
         />
       </div>
 
       <div className="col-span-1 mt-[25px]">
         <MainInput2
           label={"کد پستی محل  کاریابی"}
-          value={" 1456987853"}
+          value={data?.codePosti}
           disable={true}
         />
       </div>
@@ -88,9 +79,7 @@ const RequestInformationEmploymentView = () => {
             <div className="w-full">
               <MainInput2
                 disable={true}
-                value={
-                  "تهران،تهران،منطقه 5،اشرفی اصفهانی،خیابان نوری،کوچه زارع،پلاک 5 واحد 3"
-                }
+                value={data?.addres}
               />
             </div>
           </div>

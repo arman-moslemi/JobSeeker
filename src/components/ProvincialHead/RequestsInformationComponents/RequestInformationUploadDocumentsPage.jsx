@@ -8,6 +8,7 @@ import MainSearch from '../../../assets/icons/UserIcon/MainSearch';
 import Ok from '../../../assets/icons/UserIcon/Ok';
 import Warning from '../../../assets/icons/UserIcon/Warning';
 import NotOk from '../../../assets/icons/UserIcon/NotOk';
+import { axiosReq } from '../../../commons/axiosReq';
 
 
 const list1 = [
@@ -92,7 +93,7 @@ const tableData2 = [
 
 
 
-const RequestInformationUploadDocumentsPage = () => {
+const RequestInformationUploadDocumentsPage = ({ data }) => {
 
     const navigate = useNavigate();
     const [isFile, setIsFile] = useState(true);
@@ -100,37 +101,72 @@ const RequestInformationUploadDocumentsPage = () => {
     const [showRejectReasonModal, setShowRejectReasonModal] = useState(false);
     const [protest, setProtest] = useState(false);
 
-    const tableData1 = [
-        {
-            name: <>{protest ? <p className="text-[14px] text-mainOrange font-IRANYekanMedium">Pic.png</p>
-                : <p className="text-[14px] font-IRANYekanMedium">Pic.png</p>
-            }</>,
-            type: <> {protest ? <p className="text-[14px] text-mainOrange font-IRANYekanMedium">عکس پرسنلی 4*3</p>
-                : <p className="text-[14px] font-IRANYekanMedium">عکس پرسنلی 4*3</p>
-            } </>,
-            Operation: <> {protest ? <div className='flex justify-end items-center'><button onClick={() => setShowRejectReasonModal(true)} className='px-[7px] h-[26px] bg-mainOrange rounded-[5px] flex justify-center items-center'><p className='text-[14px] text-white font-IRANYekanMedium'>مشاهده علت و بارگزاری مجدد</p></button></div>
-                : <div className='flex justify-end items-center pl-[46px]'><button className='w-[30px] h-[30px] rounded-full bg-lightBlue flex justify-center items-center ml-[6px]'><Download /></button><button className='w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center'><Eye color={'#F6AE2D'} /></button></div>
-            }</>,
-        },
-        {
-            name: <p className="text-[14px] font-IRANYekanMedium">اساسنامه.pdf</p>,
-            type: <p className="text-[14px] font-IRANYekanMedium">اساسنامه شرکت</p>,
-            Operation: <div className='flex justify-end items-center pl-[46px]'>
-                <button className='w-[30px] h-[30px] rounded-full bg-lightBlue flex justify-center items-center ml-[6px]'><Download /></button>
-                </div>,
+    // const tableData1 = [
+    //     {
+    //         name: <>{protest ? <p className="text-[14px] text-mainOrange font-IRANYekanMedium">Pic.png</p>
+    //             : <p className="text-[14px] font-IRANYekanMedium">Pic.png</p>
+    //         }</>,
+    //         type: <> {protest ? <p className="text-[14px] text-mainOrange font-IRANYekanMedium">عکس پرسنلی 4*3</p>
+    //             : <p className="text-[14px] font-IRANYekanMedium">عکس پرسنلی 4*3</p>
+    //         } </>,
+    //         Operation: <> {protest ? <div className='flex justify-end items-center'><button onClick={() => setShowRejectReasonModal(true)} className='px-[7px] h-[26px] bg-mainOrange rounded-[5px] flex justify-center items-center'><p className='text-[14px] text-white font-IRANYekanMedium'>مشاهده علت و بارگزاری مجدد</p></button></div>
+    //             : <div className='flex justify-end items-center pl-[46px]'><button className='w-[30px] h-[30px] rounded-full bg-lightBlue flex justify-center items-center ml-[6px]'><Download /></button><button className='w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center'><Eye color={'#F6AE2D'} /></button></div>
+    //         }</>,
+    //     },
+    //     {
+    //         name: <p className="text-[14px] font-IRANYekanMedium">اساسنامه.pdf</p>,
+    //         type: <p className="text-[14px] font-IRANYekanMedium">اساسنامه شرکت</p>,
+    //         Operation: <div className='flex justify-end items-center pl-[46px]'>
+    //             <button className='w-[30px] h-[30px] rounded-full bg-lightBlue flex justify-center items-center ml-[6px]'><Download /></button>
+    //         </div>,
+    //     }
+    // ];
+
+    const download = async (name) => {
+        try {
+            const response = await axiosReq(`file/Download/${name}`, "get", {
+                responseType: "blob", // important!
+            });
+
+            if (response.status === 200) {
+                // Create a blob from the response
+                const blob = new Blob([response.data], { type: response.headers['content-type'] });
+                const url = window.URL.createObjectURL(blob);
+
+                // Create a temporary link element
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = name; // you can also extract filename from headers if needed
+                document.body.appendChild(a);
+                a.click();
+
+                // Cleanup
+                a.remove();
+                window.URL.revokeObjectURL(url);
+            }
+        } catch (error) {
+            console.error("Error downloading file:", error);
         }
-    ];
+    };
+
+    const tableData1 = data?.existingUploaded?.map((item) => ({
+        name: <p className="text-[14px] font-IRANYekanMedium">{item.fileName}</p>,
+        type: <p className="text-[14px] font-IRANYekanMedium">{item.fileShowName}</p>,
+        Operation: <div className='flex justify-end items-center pl-[46px]'>
+            <button onClick={() => download(item.fileName)} className='w-[30px] h-[30px] rounded-full bg-lightBlue flex justify-center items-center ml-[6px]'><Download /></button>
+        </div>,
+    })) || [];
 
     return (
         <>
             <div className="w-full pb-[40px] pt-[40px] px-[100px]">
                 <div className="w-full px-[50px]">
-               
+
                     {isFile &&
                         <div className="col-span-3 mt-[50px] ">
                             <p className="text-[18px] font-IRANYekanExtra mb-[11px] px-[28px]">مدارک و مستندات بارگزاری شده</p>
                             <div className="w-full px-[28px]"><DashboardTable1 data={tableData1} columns={tableColumns1} /></div>
-                         
+
                         </div>
                     }
                     {!isFile && !protest &&
@@ -143,10 +179,10 @@ const RequestInformationUploadDocumentsPage = () => {
                 </div>
 
 
-              
+
 
             </div>
-          
+
         </>
     )
 }

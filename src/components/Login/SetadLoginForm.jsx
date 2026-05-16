@@ -102,7 +102,7 @@ const SetadLoginForm = ({ onForgotPassword }) => {
             sameSite: "Strict",
           });
         }
-         if (ostanCode) {
+        if (ostanCode) {
           cookies.set("ostanCode", ostanCode, {
             path: "/",
             secure: window.location.protocol === "https:",
@@ -114,20 +114,19 @@ const SetadLoginForm = ({ onForgotPassword }) => {
           navigate("/setad/dashboard", { replace: true });
 
         }
-        else if(role=="herasatOstani"){
+        else if (role == "herasatOstani") {
           navigate("/security/dashboard", { replace: true });
 
         }
-         else if(role=="herasatSetad"){
+        else if (role == "herasatSetad") {
           navigate("/security/dashboard", { replace: true });
 
         }
-        else{
+        else {
 
           navigate("/provincial/dashboard", { replace: true });
         }
 
-       
 
         return;
       }

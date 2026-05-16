@@ -3,7 +3,7 @@ import Date from "../../../assets/icons/UserIcon/Date";
 import Eye from "../../../assets/icons/UserIcon/Eye";
 import Analysis from "../../../assets/icons/UserIcon/Analysis";
 import { useRef, useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { axiosReq } from "../../../commons/axiosReq";
 import { OrbitProgress } from 'react-loading-indicators';
 
@@ -178,21 +178,24 @@ const tableColumns1 = [
         <p>تاریخ آخرین تغییر</p>
       </div>
     )
-  }, {
-    name: "remainingTime",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>مهلت باقیمانده</p>
-      </div>
-    )
-  }, {
-    name: "viewRequestsSteps",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>مشاهده وضعیت تقاضا</p>
-      </div>
-    )
-  }, {
+  },
+  //  {
+  //   name: "remainingTime",
+  //   title: (
+  //     <div className="w-full flex justify-center">
+  //       <p>مهلت باقیمانده</p>
+  //     </div>
+  //   )
+  // },
+  //  {
+  //   name: "viewRequestsSteps",
+  //   title: (
+  //     <div className="w-full flex justify-center">
+  //       <p>مشاهده وضعیت تقاضا</p>
+  //     </div>
+  //   )
+  // },
+  {
     name: "operation",
     title: (
       <div className="w-full flex justify-center">
@@ -249,6 +252,8 @@ const baseRows = [
 const ProvencialInternalInitialReview = ({ isDakheli }) => {
   const { requestType } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const statusTitle = location.state?.statusTitle;
   const [requestTypeResData, setRequestTypeResData] = useState(null);
   const [page, setPage] = useState(1);
   const [row, setRow] = useState(10);
@@ -297,7 +302,6 @@ const ProvencialInternalInitialReview = ({ isDakheli }) => {
           city: u.shahrestanName,
           lastChangeDate: u.lastModifiedDate,
           remainingTime: u.etebar,
-          operation: u.idm,
           operation: u.idm,
         }));
 
@@ -430,28 +434,28 @@ const ProvencialInternalInitialReview = ({ isDakheli }) => {
         <p>{row.lastChangeDate}</p>
       </div>
     ),
-    remainingTime: (
-      <div className="w-full flex justify-center">
-        <p>{row.remainingTime} روز</p>
-      </div>
-    ),
-    viewRequestsSteps: (
-      <div className="w-full flex justify-center">
-        <button
-          onClick={() =>
-            navigate(`/provincial/requestsStepsPage`)
-          }
-          className="w-[30px] h-[30px] rounded-full bg-lightLightBlue flex justify-center items-center"
-        >
-          <Eye color={"#86BBD8"} />
-        </button>
-      </div>
-    ),
+    // remainingTime: (
+    //   <div className="w-full flex justify-center">
+    //     <p>{row.remainingTime} روز</p>
+    //   </div>
+    // ),
+    // viewRequestsSteps: (
+    //   <div className="w-full flex justify-center">
+    //     <button
+    //       onClick={() =>
+    //         navigate(`/provincial/requestsStepsPage`)
+    //       }
+    //       className="w-[30px] h-[30px] rounded-full bg-lightLightBlue flex justify-center items-center"
+    //     >
+    //       <Eye color={"#86BBD8"} />
+    //     </button>
+    //   </div>
+    // ),
     operation: (
       <div className="w-full flex justify-center">
         <button
           onClick={() =>
-            navigate(`/provincial/internal/${requestType}/${row.id}`)
+            navigate(`/provincial/request/${requestType}/${row.operation}`)
           }
           className="w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center"
         >
@@ -475,8 +479,11 @@ const ProvencialInternalInitialReview = ({ isDakheli }) => {
               />
             </div>
           </div>
-          <div >
-            < MainButton label="گزارش‌گیری" icon={< Analysis color={"#86BBD8"} />} />
+          <div className="w-full flex justify-between" >
+            <p className="font-IRANYekanExtra text-lg">{statusTitle}</p>
+            <div>
+              < MainButton label="گزارش‌گیری" icon={< Analysis color={"#86BBD8"} />} />
+            </div>
           </div>
         </div>
         <div className="w-full grid grid-cols-5 e1440:grid-cols-3 md:grid-cols-2 xs:grid-cols-1 gap-2 ">

@@ -142,6 +142,26 @@ const UserDashboardPage = () => {
         }
     };
 
+    // const getUserLogin = async () => {
+    //     if (adminLoginData) return;
+    //     try {
+    //         const res = await axiosReq("expert/GetAdminLogin", "get");
+    //         if ((res?.status === 200 || res?.status === 204)) {
+    //             const list = (res.data?.data ?? []).map((item) => ({
+    //                 ip: item.ip || "-",
+    //                 date: item.date,
+    //                 time: item.time,
+    //             }));
+
+    //             setAdminLoginData(list);
+    //         } else {
+    //             console.warn("Unexpected API structure:", res);
+    //         }
+    //     } catch (err) {
+    //         console.error("❌ Error fetching alerts:", err);
+    //     }
+    // };
+
     const data2 = eterazData.map((data, index) => ({
         id: data.number,
         title: data.requestType,

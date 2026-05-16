@@ -161,9 +161,9 @@ export const router = createBrowserRouter([
 
             { path: 'internal/dashboard', element: <ProvincialInternalRecruitmentDashboard isDakheli={true} /> },
             { path: 'external/dashboard', element: <ProvincialInternalRecruitmentDashboard isDakheli={false} /> },
-            { path: 'internal/:requestType', element: <ProvencialInternalInitialReview isDakheli={true} /> },
+            { path: 'request/:requestType', element: <ProvencialInternalInitialReview /> },
             { path: 'external/:requestType', element: <ProvencialInternalInitialReview isDakheli={false} /> },
-            { path: 'internal/:requestType/:requestId', element: <ProvencialInternalInitialReviewDetail isDakheli={true} /> },
+            { path: 'request/:requestType/:requestId', element: <ProvencialInternalInitialReviewDetail /> },
             { path: 'external/:requestType/:requestId', element: <ProvencialInternalInitialReviewDetail isDakheli={false} /> },
             { path: 'requestsStepsPage', element: <ProvincialHeadViewRequestsStepsPage /> },
             { path: 'oldAgenciesList', element: <OldAgenciesListPage /> },
@@ -186,7 +186,7 @@ export const router = createBrowserRouter([
         ),
         children: [
 
-            { path: 'dashboard', element: <SetadDashboardPage /> },
+            { path: 'dashboard', element: <ProvincialHeadDashboard mainRole={"setad"} /> },
             { path: 'staticalReport', element: <SetadStatisticalReportsPage /> },
             { path: 'detailReport', element: <SetadDetailReport /> },
             { path: 'signList', element: <SignListPage /> },
