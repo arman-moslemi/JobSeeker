@@ -71,7 +71,7 @@ const logTableData = [
         time: "12:32",
     },
 ];
-const ProvincialDashboardPage = () => {
+const ProvincialDashboardPage = ({ mainRole }) => {
     const [provincesResData, setProvincesResData] = useState(null);
     const [dashboardCountData, setDashboardCountData] = useState(null);
     const [noticesData, setNoticesData] = useState(null);
@@ -105,15 +105,30 @@ const ProvincialDashboardPage = () => {
         setTableLoading(true);
         try {
             var noe = filters.noeShakhsCo ? filters.noeShakhsCo : "";
-            const response = await axiosReq("expert/GetExpertDashboardChart?shahr=" + filters.city + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate, "get");
-            console.log("Response from getTableData API:");
-            console.log(response?.data?.data)
+            if (mainRole === "setad") {
+                const response = await axiosReq("setad/GetSetadDashboardChart?shahr=" + filters.city + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate, "get");
+                console.log("Response from getTableData API:");
+                console.log(response?.data?.data)
 
-            if (response?.status === 200 || response?.status === 204) {
-                const list = response?.data?.data ?? [];
-                setData(list);
+                if (response?.status === 200 || response?.status === 204) {
+                    const list = response?.data?.data ?? [];
+                    setData(list);
 
+                }
             }
+            else {
+                const response = await axiosReq("expert/GetExpertDashboardChart?shahr=" + filters.city + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate, "get");
+                console.log("Response from getTableData API:");
+                console.log(response?.data?.data)
+
+                if (response?.status === 200 || response?.status === 204) {
+                    const list = response?.data?.data ?? [];
+                    setData(list);
+
+                }
+            }
+
+
 
         } catch (error) {
             console.error("Error fetching data:", error);
@@ -149,12 +164,24 @@ const ProvincialDashboardPage = () => {
     const getDashboardCountList = async () => {
         if (dashboardCountData) return;
         try {
-            const res = await axiosReq("expert/GetExpertDashboardCount", "get");
-            if ((res?.status === 200 || res?.status === 204)) {
+            if (mainRole === "setad") {
+                const res = await axiosReq("setad/GetSetadDashboardCount", "get");
+                if ((res?.status === 200 || res?.status === 204)) {
 
-                setDashboardCountData(res.data?.data);
-            } else {
-                console.warn("Unexpected API structure:", res);
+                    setDashboardCountData(res.data?.data);
+                } else {
+                    console.warn("Unexpected API structure:", res);
+                }
+            }
+            else {
+                const res = await axiosReq("expert/GetExpertDashboardCount", "get");
+                if ((res?.status === 200 || res?.status === 204)) {
+
+                    setDashboardCountData(res.data?.data);
+                } else {
+                    console.warn("Unexpected API structure:", res);
+                }
+
             }
         } catch (err) {
             console.error("❌ Error fetching alerts:", err);
@@ -163,13 +190,26 @@ const ProvincialDashboardPage = () => {
     const getNotices = async () => {
         if (noticesData) return;
         try {
-            const res = await axiosReq("expert/GetNotices", "get");
-            if ((res?.status === 200 || res?.status === 204)) {
-                console.log("res");
-                console.log(res.data?.data);
-                setNoticesData(res.data?.data);
-            } else {
-                console.warn("Unexpected API structure:", res);
+            if (mainRole === "setad") {
+                const res = await axiosReq("setad/GetNotices", "get");
+                if ((res?.status === 200 || res?.status === 204)) {
+                    console.log("res");
+                    console.log(res.data?.data);
+                    setNoticesData(res.data?.data);
+                } else {
+                    console.warn("Unexpected API structure:", res);
+                }
+            }
+            else {
+                const res = await axiosReq("expert/GetNotices", "get");
+                if ((res?.status === 200 || res?.status === 204)) {
+                    console.log("res");
+                    console.log(res.data?.data);
+                    setNoticesData(res.data?.data);
+                } else {
+                    console.warn("Unexpected API structure:", res);
+                }
+
             }
         } catch (err) {
             console.error("❌ Error fetching alerts:", err);
@@ -179,17 +219,34 @@ const ProvincialDashboardPage = () => {
     const getAdminLogin = async () => {
         if (adminLoginData) return;
         try {
-            const res = await axiosReq("expert/GetAdminLogin", "get");
-            if ((res?.status === 200 || res?.status === 204)) {
-                const list = (res.data?.data ?? []).map((item) => ({
-                    ip: item.ip || "-",
-                    date: item.date,
-                    time: item.time,
-                }));
+            if (mainRole === "setad") {
+                const res = await axiosReq("setad/GetAdminLogin", "get");
+                if ((res?.status === 200 || res?.status === 204)) {
+                    const list = (res.data?.data ?? []).map((item) => ({
+                        ip: item.ip || "-",
+                        date: item.date,
+                        time: item.time,
+                    }));
 
-                setAdminLoginData(list);
-            } else {
-                console.warn("Unexpected API structure:", res);
+                    setAdminLoginData(list);
+                } else {
+                    console.warn("Unexpected API structure:", res);
+                }
+            }
+            else {
+                const res = await axiosReq("expert/GetAdminLogin", "get");
+                if ((res?.status === 200 || res?.status === 204)) {
+                    const list = (res.data?.data ?? []).map((item) => ({
+                        ip: item.ip || "-",
+                        date: item.date,
+                        time: item.time,
+                    }));
+
+                    setAdminLoginData(list);
+                } else {
+                    console.warn("Unexpected API structure:", res);
+                }
+
             }
         } catch (err) {
             console.error("❌ Error fetching alerts:", err);
@@ -224,30 +281,31 @@ const ProvincialDashboardPage = () => {
                     } />}
                     mainComponent={< ProvincialDashboardChart updateFilter={updateFilter} provincesResData={provincesResData} filterss={filters} data={data} />} /></div>
             }
+            {mainRole === "setad" ? null :
+                <div className="grid grid-cols-2 h800:grid-cols-1 gap-5 mt-5">
+                    <div className="col-span-1">
+                        {dashboardCountData?.dakheli && dashboardCountData?.khareji ? <MainRequestCard
+                            title="تعداد درخواست کاریابی داخلی"
+                            subtitle={"تعداد پرونده :  " + dashboardCountData?.dakheli + "عدد"}
+                            icon={< SheetOk />}
+                            circleColor="bg-mainOrange"
+                            buttonLabel="مدیریت درخواست‌ها"
+                            buttonHref="/provincial/internal/dashboard" />
+                            : null}
 
-            <div className="grid grid-cols-2 h800:grid-cols-1 gap-5 mt-5">
-                <div className="col-span-1">
-                    {dashboardCountData?.dakheli && dashboardCountData?.khareji ? <MainRequestCard
-                        title="تعداد درخواست کاریابی داخلی"
-                        subtitle={"تعداد پرونده :  " + dashboardCountData?.dakheli + "عدد"}
-                        icon={< SheetOk />}
-                        circleColor="bg-mainOrange"
-                        buttonLabel="مدیریت درخواست‌ها"
-                        buttonHref="/provincial/internal/dashboard" />
-                        : null}
-
+                    </div>
+                    <div className="col-span-1">
+                        {dashboardCountData?.dakheli && dashboardCountData?.khareji ? <MainRequestCard
+                            title="تعداد درخواست کاریابی خارجی"
+                            subtitle={"تعداد پرونده :  " + dashboardCountData?.khareji + "عدد"}
+                            icon={< SheetOk />}
+                            circleColor="bg-mainYellow"
+                            buttonLabel="مدیریت درخواست‌ها"
+                            buttonHref="/provincial/external/dashboard" />
+                            : null}
+                    </div>
                 </div>
-                <div className="col-span-1">
-                    {dashboardCountData?.dakheli && dashboardCountData?.khareji ? <MainRequestCard
-                        title="تعداد درخواست کاریابی خارجی"
-                        subtitle={"تعداد پرونده :  " + dashboardCountData?.khareji + "عدد"}
-                        icon={< SheetOk />}
-                        circleColor="bg-mainYellow"
-                        buttonLabel="مدیریت درخواست‌ها"
-                        buttonHref="/provincial/external/dashboard" />
-                        : null}
-                </div>
-            </div>
+            }
             <div className="w-full grid grid-cols-5 gap-6 mt-6">
                 <div className="col-span-3 z940:col-span-5 h-full"><ProvincialHeadDashboardMainBox
                     icon={< Bell width={

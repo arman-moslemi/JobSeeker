@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { RequesInformationTopBar,RequestInformationAdditionalPage,RequestInformationPersonalPage,
-  RequestInformationJobPage,RequestInformationEmploymentPage, 
-  RequestInformationUploadDocumentsPage} from "../../components";
+import {
+  RequesInformationTopBar, RequestInformationAdditionalPage, RequestInformationPersonalPage,
+  RequestInformationJobPage, RequestInformationEmploymentPage,
+  RequestInformationUploadDocumentsPage, RequestInformationFormPage,
+} from "../../components";
 
-const RequestInformationMain = () => {
+const RequestInformationMain = ({ isDakheli, data1, data2, data3, data4, data5, data6 }) => {
   // 👇 تب پیش‌فرض
   const [activeTab, setActiveTab] = useState("personal");
 
@@ -12,6 +14,7 @@ const RequestInformationMain = () => {
       <div className="w-full bg-white rounded-[15px]">
         {/* تب‌بار، کنترل شده با state */}
         <RequesInformationTopBar
+          isDakheli={isDakheli}
           activeTab={activeTab}
           onTabChange={setActiveTab}
         />
@@ -19,23 +22,27 @@ const RequestInformationMain = () => {
         {/* محتوای تب‌ها، فعلاً تستی */}
         <div className="p-4">
           {activeTab === "personal" && (
-            <RequestInformationPersonalPage/>
+            <RequestInformationPersonalPage data={data1} />
           )}
 
           {activeTab === "additional" && (
-            <RequestInformationAdditionalPage/>
+            <RequestInformationAdditionalPage data={data2} />
           )}
 
           {activeTab === "job" && (
-            <RequestInformationJobPage/>
+            <RequestInformationJobPage data={data3} />
           )}
 
           {activeTab === "employment" && (
-            <RequestInformationEmploymentPage/>
+            <RequestInformationEmploymentPage data={data4} />
+          )}
+
+          {activeTab === "form" && (
+            <RequestInformationFormPage data={data5} />
           )}
 
           {activeTab === "uploadDocuments" && (
-            <RequestInformationUploadDocumentsPage/>
+            <RequestInformationUploadDocumentsPage data={data6} />
           )}
         </div>
       </div>

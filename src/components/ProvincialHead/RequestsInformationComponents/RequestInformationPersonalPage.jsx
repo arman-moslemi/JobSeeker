@@ -46,32 +46,7 @@ const tableColumns1 = [
   },
 ];
 
-const tableData1 = [
-  {
-    fieldOfStudy: (
-      <p className="text-[14px] font-IRANYekanMedium">مهندسی کامیپیوتر</p>
-    ),
-    degree: <p className="text-[14px] font-IRANYekanMedium">کارشناسی</p>,
-    university: (
-      <p className="text-[14px] font-IRANYekanMedium">صنعتی امیرکبیر</p>
-    ),
-    date: (
-      <p className="text-[14px] font-IRANYekanMedium pl-20">1394/06/30</p>
-    ),
-  },
-  {
-    fieldOfStudy: (
-      <p className="text-[14px] font-IRANYekanMedium">مهندسی کامیپیوتر</p>
-    ),
-    degree: <p className="text-[14px] font-IRANYekanMedium">کارشناسی</p>,
-    university: (
-      <p className="text-[14px] font-IRANYekanMedium">صنعتی امیرکبیر</p>
-    ),
-    date: (
-      <p className="text-[14px] font-IRANYekanMedium pl-20">1394/06/30</p>
-    ),
-  },
-];
+
 
 const tableColumns2 = [
   {
@@ -161,76 +136,98 @@ const tableData2 = [
   },
 ];
 
-const RequestInformationPersonalView = () => {
+const RequestInformationPersonalView = ({ data }) => {
+  console.log("RequestInformationPersonalView data:", data);
+
+  const tableData1 =
+    data?.madarek?.map((item) => ({
+      fieldOfStudy: (
+        <p className="text-[14px] font-IRANYekanMedium">{item?.reshtehTahsili?.title}</p>
+      ),
+      degree: <p className="text-[14px] font-IRANYekanMedium">{item?.maghtaTahsili?.title}</p>,
+      university: (
+        <p className="text-[14px] font-IRANYekanMedium">{item?.universityName}</p>
+      ),
+      date: (
+        <p className="text-[14px] font-IRANYekanMedium pl-20">{item?.date}</p>
+      ),
+    })) || [];
+
+  const tableDataModir =
+    data?.madarekModir?.map((item) => ({
+      fieldOfStudy: (
+        <p className="text-[14px] font-IRANYekanMedium">{item?.reshtehTahsili?.title}</p>
+      ),
+      degree: <p className="text-[14px] font-IRANYekanMedium">{item?.maghtaTahsili?.title}</p>,
+      university: (
+        <p className="text-[14px] font-IRANYekanMedium">{item?.universityName}</p>
+      ),
+      date: (
+        <p className="text-[14px] font-IRANYekanMedium pl-20">{item?.date}</p>
+      ),
+    })) || [];
+
+
   return (
     <div className="w-full pb-10">
       {/* اطلاعات هویتی اصلی */}
       <div className="py-[30px] px-[60px] grid grid-cols-3 gap-3">
         <div className="col-span-1">
-          <MainInput2 label={"نوع شخصیت"} value={"حقیقی"} disable={true} />
+          <MainInput2 label={"نوع شخصیت"} value={data?.noeShakhsCo == 1 ? "حقیقی" : data?.noeShakhsCo == 2 ? "حقوقی" : ""} disable={true} />
         </div>
         <div className="col-span-1">
           <MainInput2
             label={"شماره تلفن همراه"}
-            value={"09120869362"}
+            value={data?.mobile}
             disable={true}
           />
         </div>
         <div className="col-span-1">
           <MainInput2
             label={"آدرس پست الکترونیکی"}
-            holder={"مثلا info@yahoo.com"}
+            value={data?.email}
             disable={true}
           />
         </div>
 
         <div className="col-span-1 mt-[25px]">
-          <MainInput2 label={"نام"} value={"علی"} disable={true} />
+          <MainInput2 label={"نام"} value={data?.name} disable={true} />
         </div>
         <div className="col-span-1 mt-[25px]">
-          <MainInput2 label={"نام خانوادگی"} value={"دانایی"} disable={true} />
+          <MainInput2 label={"نام خانوادگی"} value={data?.family} disable={true} />
         </div>
         <div className="col-span-1 mt-[25px]">
-          <MainInput2 label={"شماره ملی"} value={"0020698547"} disable={true} />
+          <MainInput2 label={"شماره ملی"} value={data?.codeMelli} disable={true} />
         </div>
 
         <div className="col-span-1 mt-[25px]">
           <MainInput2
             label={"شماره شناسنامه "}
-            value={" 183"}
+            value={data?.name}
             disable={true}
           />
         </div>
         <div className="col-span-1 mt-[25px]">
-          <MainInput2 label={"نام پدر"} value={"سید مجتبی"} disable={true} />
+          <MainInput2 label={"نام پدر"} value={data?.fatherName} disable={true} />
         </div>
         <div className="col-span-1 mt-[25px]">
-          <MainInput2 label={"تاریخ تولد"} value={"1376/03/28"} disable={true} />
+          <MainInput2 label={"تاریخ تولد"} value={data?.birthDate} disable={true} />
         </div>
 
         <div className="col-span-1 mt-[25px]">
-          <MainInput2 label={"جنسیت"} value={"زن"} disable={true} />
-        </div>
-
-        {/* رادیو وضعیت تأهل - فقط نمایش (غیرقابل کلیک) */}
-        <div className="col-span-1 mt-[25px] pointer-events-none">
-          <MainRadioInput
-            radioName={"maritalStatus"}
-            title={"وضعیت تاهل *"}
-            text1={"مجرد"}
-            text2={"متاهل"}
-            value1={"value1"}
-            value2={"value2"}
-            smallBlack={true}
-          />
+          <MainInput2 label={"جنسیت"} value={data?.gender == 0 ? "زن" : data?.gender == 1 ? "مرد" : ""} disable={true} />
         </div>
 
         <div className="col-span-1 mt-[25px]">
-          <MainInput2 label={"دین *"} value={" اسلام"} disable={true} />
+          <MainInput2 label={"وضعیت تاهل"} value={data?.vazTaaholCo == 1 ? "مجرد" : data?.vazTaaholCo == 2 ? "متاهل" : ""} disable={true} />
+        </div>
+
+        <div className="col-span-1 mt-[25px]">
+          <MainInput2 label={"دین"} value={data?.dinCo == 1 ? "اسلام" : data?.dinCo == 2 ? "مسیحی" : data?.dinCo == 3 ? "کلیمی" : data?.dinCo == 4 ? "زرتشتی" : ""} disable={true} />
         </div>
         <div className="col-span-1 mt-[25px]">
           <MainInput2
-            label={"محل صدور (استان) *"}
+            label={"محل صدور (استان) "}
             listBox={true}
             listItems={list1}
             listBoxHolder={"انتخاب کنید"}
@@ -240,7 +237,7 @@ const RequestInformationPersonalView = () => {
         </div>
         <div className="col-span-1 mt-[25px]">
           <MainInput2
-            label={"محل صدور (شهرستان) *"}
+            label={"محل صدور (شهرستان) "}
             listBox={true}
             listItems={list1}
             listBoxHolder={"انتخاب کنید"}
@@ -268,26 +265,26 @@ const RequestInformationPersonalView = () => {
           </p>
           <div className="px-[80px] grid grid-cols-3 gap-3">
             <div className="col-span-1 mt-[30px]">
-              <MainInput2 label={"نام *"} value={" علی"} disable={true} />
+              <MainInput2 label={"نام "} value={data?.modirCodeMelli} disable={true} />
             </div>
             <div className="col-span-1 mt-[30px]">
               <MainInput2
-                label={"نام خانوادگی *"}
-                value={" دانایی"}
+                label={"نام خانوادگی "}
+                value={data?.modirCodeMelli}
                 disable={true}
               />
             </div>
             <div className="col-span-1 mt-[30px]">
               <MainInput2
-                label={"شماره ملی *"}
-                value={" 0020698547"}
+                label={"شماره ملی "}
+                value={data?.modirCodeMelli}
                 disable={true}
               />
             </div>
             <div className="col-span-1 mt-[25px]">
               <MainInput2
-                label={"شماره تلفن همراه *"}
-                value={" 09120869362"}
+                label={"شماره تلفن همراه "}
+                value={data?.modirMobile}
                 disable={true}
               />
             </div>
@@ -299,13 +296,13 @@ const RequestInformationPersonalView = () => {
               لیست مدارک تحصیلی نماینده فنی
             </p>
             <div className="w-full">
-              <DashboardTable1 data={tableData1} columns={tableColumns1} />
+              <DashboardTable1 data={tableDataModir} columns={tableColumns1} />
             </div>
           </div>
         </div>
       </div>
 
-    
+
     </div>
   );
 };

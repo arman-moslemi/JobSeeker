@@ -15,7 +15,7 @@ import moment from 'jalali-moment';
 
 const MainInput2 = ({ label, leftIcon, necessary, disable, value, holder, listBox, defaultVal, onChange = () => { }, max, min, onClick,
     listBoxM1,
-    listItems, listBoxHolder, longText, search, error, errorText, date, time, password, Custom1, info, infoText, ...rest }) => {
+    listItems, listBoxHolder, longText, longTextDisable, search, error, errorText, date, time, password, Custom1, info, infoText, ...rest }) => {
     const dateInputRef = useRef(null);
     const handleContainerClick = () => {
         if (date) {
@@ -196,26 +196,29 @@ const MainInput2 = ({ label, leftIcon, necessary, disable, value, holder, listBo
                         longText ?
                             <textarea value={value || ""} onChange={onChange} className="border-[1px] p-2 w-full mt-2 border-inputBorderGreen rounded-[6px] focus-visible:outline-none font-IRANYekanMedium text-[15px]" placeholder={holder} rows={5} name="" id=""></textarea>
                             :
-                            search ?
-                                <div className="border-[1px] h-[40px] w-full mt-2 border-borderGray rounded-[50px] shadow-searchShadow flex justify-start items-center px-4">
-                                    <input onChange={onChange} className="h-[34px] w-full focus-visible:outline-none font-IRANYekanMedium text-[13px]" placeholder={holder} type="text" name="" id="" />
-                                    <div className="mr-3">{leftIcon}</div>
-                                </div>
+                            longTextDisable ?
+                                <textarea value={value || ""} onChange={onChange} disabled className="border-[1px] p-2 w-full mt-2 border-inputBorderGreen rounded-[6px] focus-visible:outline-none font-IRANYekanMedium text-[15px]" placeholder={holder} rows={5} name="" id=""></textarea>
                                 :
-                                date ?
-                                    <div
-                                        ref={dateInputRef}
-                                        onClick={handleContainerClick}
-                                        className={`relative border h-[40px] w-full mt-2 ${error ? "border-redError" : "border-inputBorderGreen"
-                                            } rounded-[6px] flex items-center px-2 cursor-pointer`}
-                                    >
-                                        {/* Left Icon */}
-                                        <div className="absolute left-3 pointer-events-none text-gray-500 flex items-center h-full">
-                                            {leftIcon || <DateIcon size={18} />}
-                                        </div>
+                                search ?
+                                    <div className="border-[1px] h-[40px] w-full mt-2 border-borderGray rounded-[50px] shadow-searchShadow flex justify-start items-center px-4">
+                                        <input onChange={onChange} className="h-[34px] w-full focus-visible:outline-none font-IRANYekanMedium text-[13px]" placeholder={holder} type="text" name="" id="" />
+                                        <div className="mr-3">{leftIcon}</div>
+                                    </div>
+                                    :
+                                    date ?
+                                        <div
+                                            ref={dateInputRef}
+                                            onClick={handleContainerClick}
+                                            className={`relative border h-[40px] w-full mt-2 ${error ? "border-redError" : "border-inputBorderGreen"
+                                                } rounded-[6px] flex items-center px-2 cursor-pointer`}
+                                        >
+                                            {/* Left Icon */}
+                                            <div className="absolute left-3 pointer-events-none text-gray-500 flex items-center h-full">
+                                                {leftIcon || <DateIcon size={18} />}
+                                            </div>
 
-                                        {/* Overlay placeholder (Persian) */}
-                                        {/* {!value && (
+                                            {/* Overlay placeholder (Persian) */}
+                                            {/* {!value && (
                                             <span
                                                 className="absolute right-3 top-1/2 -translate-y-1/2 text-[#b3b3b3] font-IRANYekanMedium text-sm pointer-events-none"
                                                 dir="rtl"
@@ -224,18 +227,18 @@ const MainInput2 = ({ label, leftIcon, necessary, disable, value, holder, listBo
                                             </span>
                                         )} */}
 
-                                        {/* Zaman DatePicker */}
-                                        <DatePicker
-                                            portal={true}
-                                            popperClassName="z-[9999]"
-                                            className="z-[9999]"
-                                            id="test"
-                                            // defaultValue={selectedNumberOfContents ? moment(selectedNumberOfContents, "jYYYY/jMM/jDD").toDate() : new Date()}
-                                            // defaultValue={defaultVal ? moment(defaultVal, "jYYYY/jMM/jDD").toDate() : new Date()}
-                                            defaultValue={defaultVal ? moment(defaultVal, "jYYYY/jMM/jDD").toDate() : new Date()}
-                                            onChange={(e) => onChange(formatDateTime(e.value))}
-                                            value={value}
-                                            inputClass="
+                                            {/* Zaman DatePicker */}
+                                            <DatePicker
+                                                portal={true}
+                                                popperClassName="z-[9999]"
+                                                className="z-[9999]"
+                                                id="test"
+                                                // defaultValue={selectedNumberOfContents ? moment(selectedNumberOfContents, "jYYYY/jMM/jDD").toDate() : new Date()}
+                                                // defaultValue={defaultVal ? moment(defaultVal, "jYYYY/jMM/jDD").toDate() : new Date()}
+                                                defaultValue={defaultVal ? moment(defaultVal, "jYYYY/jMM/jDD").toDate() : new Date()}
+                                                onChange={(e) => onChange(formatDateTime(e.value))}
+                                                value={value}
+                                                inputClass="
           h-[38px] w-full
           pl-10                      
           bg-transparent
@@ -244,41 +247,41 @@ const MainInput2 = ({ label, leftIcon, necessary, disable, value, holder, listBo
           font-IRANYekanMedium
           text-[15px]
         "
-                                        />
-                                    </div>
-                                    :
+                                            />
+                                        </div>
+                                        :
 
-                                    time ? (
-                                        <div
-                                            className={`relative border h-[40px] w-full mt-2 ${error ? "border-redError" : "border-inputBorderGreen"
-                                                } rounded-[6px] flex items-center px-2 cursor-pointer`}
-                                        >
-                                            {/* آیکن سمت چپ */}
-                                            <div className="absolute left-3 pointer-events-none text-gray-500 flex items-center h-full">
-                                                {/* اگر آیکن ساعت داری اینجا بذار، در غیر این صورت همین Date هم اوکیه */}
-                                                {leftIcon || <Clock size={18} />}
-                                            </div>
+                                        time ? (
+                                            <div
+                                                className={`relative border h-[40px] w-full mt-2 ${error ? "border-redError" : "border-inputBorderGreen"
+                                                    } rounded-[6px] flex items-center px-2 cursor-pointer`}
+                                            >
+                                                {/* آیکن سمت چپ */}
+                                                <div className="absolute left-3 pointer-events-none text-gray-500 flex items-center h-full">
+                                                    {/* اگر آیکن ساعت داری اینجا بذار، در غیر این صورت همین Date هم اوکیه */}
+                                                    {leftIcon || <Clock size={18} />}
+                                                </div>
 
-                                            {/* placeholder وقتی مقدار نداریم */}
-                                            {!value && (
-                                                <span
-                                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#b3b3b3] font-IRANYekanMedium text-sm pointer-events-none"
-                                                    dir="rtl"
-                                                >
-                                                    انتخاب زمان
-                                                </span>
-                                            )}
+                                                {/* placeholder وقتی مقدار نداریم */}
+                                                {!value && (
+                                                    <span
+                                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#b3b3b3] font-IRANYekanMedium text-sm pointer-events-none"
+                                                        dir="rtl"
+                                                    >
+                                                        انتخاب زمان
+                                                    </span>
+                                                )}
 
-                                            <TimePicker
-                                                portal={false}
-                                                id="time-input"
-                                                defaultValue={defaultVal}
-                                                value={value}
-                                                onChange={(val) => {
-                                                    const newVal = val?.value ?? val;
-                                                    onChange && onChange(newVal);
-                                                }}
-                                                inputClass="
+                                                <TimePicker
+                                                    portal={false}
+                                                    id="time-input"
+                                                    defaultValue={defaultVal}
+                                                    value={value}
+                                                    onChange={(val) => {
+                                                        const newVal = val?.value ?? val;
+                                                        onChange && onChange(newVal);
+                                                    }}
+                                                    inputClass="
     h-[38px] w-full
     pl-10
     bg-transparent
@@ -287,27 +290,27 @@ const MainInput2 = ({ label, leftIcon, necessary, disable, value, holder, listBo
     font-IRANYekanMedium
     text-[15px]
   "
-                                            />
+                                                />
 
-                                        </div>
-                                    )
-                                        :
-                                        Custom1 ?
-                                            <div className="border-[1px] h-[32px] w-full border-inputBorderGreen rounded-[6px]  flex justify-start items-center px-[15px]">
-                                                <input value={value} defaultValue={defaultVal} onChange={onChange} minLength={min} maxLength={max} className="h-[21px] border-b-[1px] w-full focus-visible:outline-none font-IRANYekanMedium text-[11px]" placeholder={holder} type="text" name="n" id="n" />
                                             </div>
+                                        )
                                             :
-                                            password ?
-
-                                                <div className={`border-[1px] h-[40px] w-full mt-2  ${error ? 'border-redError' : 'border-inputBorderGreen'}  rounded-[6px] flex justify-start items-center px-2`}>
-                                                    <input value={value} onChange={onChange} minLength={min} maxLength={max} type={show ? "text" : "password"} className="h-[34px] w-full focus-visible:outline-none font-IRANYekanMedium text-[15px]" placeholder={holder} name="" id="" />
-                                                    <div className="mr-3  cursor-pointer" onClick={() => setShow(!show)}>{leftIcon}</div>
+                                            Custom1 ?
+                                                <div className="border-[1px] h-[32px] w-full border-inputBorderGreen rounded-[6px]  flex justify-start items-center px-[15px]">
+                                                    <input value={value} defaultValue={defaultVal} onChange={onChange} minLength={min} maxLength={max} className="h-[21px] border-b-[1px] w-full focus-visible:outline-none font-IRANYekanMedium text-[11px]" placeholder={holder} type="text" name="n" id="n" />
                                                 </div>
                                                 :
-                                                <div className={`border-[1px] h-[40px] w-full mt-2  ${error ? 'border-redError' : 'border-inputBorderGreen'}  rounded-[6px] flex justify-start items-center px-2`}>
-                                                    <input value={value} onChange={onChange} minLength={min} maxLength={max} className="h-[34px] w-full focus-visible:outline-none font-IRANYekanMedium text-[15px]" placeholder={holder} type="text" name="" id="" />
-                                                    <div className="mr-3">{leftIcon}</div>
-                                                </div>
+                                                password ?
+
+                                                    <div className={`border-[1px] h-[40px] w-full mt-2  ${error ? 'border-redError' : 'border-inputBorderGreen'}  rounded-[6px] flex justify-start items-center px-2`}>
+                                                        <input value={value} onChange={onChange} minLength={min} maxLength={max} type={show ? "text" : "password"} className="h-[34px] w-full focus-visible:outline-none font-IRANYekanMedium text-[15px]" placeholder={holder} name="" id="" />
+                                                        <div className="mr-3  cursor-pointer" onClick={() => setShow(!show)}>{leftIcon}</div>
+                                                    </div>
+                                                    :
+                                                    <div className={`border-[1px] h-[40px] w-full mt-2  ${error ? 'border-redError' : 'border-inputBorderGreen'}  rounded-[6px] flex justify-start items-center px-2`}>
+                                                        <input value={value} onChange={onChange} minLength={min} maxLength={max} className="h-[34px] w-full focus-visible:outline-none font-IRANYekanMedium text-[15px]" placeholder={holder} type="text" name="" id="" />
+                                                        <div className="mr-3">{leftIcon}</div>
+                                                    </div>
 
             }
             {error ?

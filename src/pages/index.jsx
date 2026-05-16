@@ -49,8 +49,8 @@ export { default as AddOldAgency } from "./ProvincialHead/OldAgencies/AddOldAgen
 export { default as ProvencialUsersList } from "./ProvincialHead/Users/UsersList";
 export { default as ProvincialAddUser } from "./ProvincialHead/Users/AddUser";
 export { default as RequestInformationPage } from "./ProvincialHead/RequestInformationPage";
-export { default as ProvincialReport} from "./ProvincialHead/ProvincialReport";
-export { default as OldManagerList} from "./ProvincialHead/Users/OldManagerList";
+export { default as ProvincialReport } from "./ProvincialHead/ProvincialReport";
+export { default as OldManagerList } from "./ProvincialHead/Users/OldManagerList";
 export { default as ProvincialHeadViewRequestsStepsPage } from "./ProvincialHead/ProvincialHeadViewRequestsStepsPage";
 //************************************Setad******************************** */
 

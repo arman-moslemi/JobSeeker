@@ -129,7 +129,6 @@ const SetadLoginForm = ({ onForgotPassword }) => {
 
 
 
-        navigate("/provincial/dashboard", { replace: true });
         return;
       }
 
