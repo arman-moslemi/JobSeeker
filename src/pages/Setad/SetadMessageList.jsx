@@ -3,6 +3,8 @@ import React, { useState,useEffect } from "react";
 import { MainInput2, MainTable2, MainModal, MainButton, UploadFile } from "../../components";
 import Eye from "../../assets/icons/UserIcon/Eye";
 import { axiosReq } from "../../commons/axiosReq";
+import { apiUrl } from "../../commons/inFormTypes";
+import Cookies from "universal-cookie";
 
 // 👇 لیست استان‌ها برای انتخاب مخاطب
 const provinceOptions = [
@@ -92,7 +94,8 @@ const SetadMessageList = () => {
   const [showViewModal, setShowViewModal] = useState(false);
   const [selectedMessage, setSelectedMessage] = useState(null);
   const [provincesResData, setProvincesResData] = useState(null);
-
+const [ticketDetails, setTicketDetails] = useState([]);
+const [loadingDetails, setLoadingDetails] = useState(false);
   const [page, setPage] = useState(1);
   const [row, setRow] = useState(10);
 
@@ -136,13 +139,14 @@ const handleSubmitNewMessage = async () => {
   try {
 var file=[]
 file.push(files)
+console.log(newProvince)
     const res = await axiosReq(
       "ticket/CreateTicketForSetad",
       "post",
       {
         tittle: newTitle,
         text: newBody,
-        ostanCode: newProvince?.code,
+        ostanCode: newProvince?.id,
         ticketFiles: file
       }
     );
@@ -172,10 +176,16 @@ getTickets()
   }
 };
   // باز کردن مودال مشاهده پیام
-  const handleOpenViewModal = (msg) => {
-    setSelectedMessage(msg);
-    setShowViewModal(true);
-  };
+const handleOpenViewModal = async (msg) => {
+
+  setSelectedMessage(msg);
+
+  setShowViewModal(true);
+
+  loadTicketDetails(msg.ticketId);
+
+};
+
 
   // تبدیل دیتای خام به فرمت جدول
   const messageTableData = messages.map((msg, index) => ({
@@ -220,6 +230,7 @@ getTickets()
       const res = await axiosReq("baseInfo/GetAllOstans", "get");
       if ((res?.status === 200 || res?.status === 204)) {
         var prov = [];
+        prov.push( {id: "9999999999", name: "همه استانها"})
         res.data.data.forEach(item => {
 
           prov.push({ id: item.code, name: item.name })
@@ -310,6 +321,80 @@ console.log(propss)
             useEffect(() => {
       getTickets();
     }, []);
+    const loadTicketDetails = async (ticketId) => {
+  try {
+
+    setLoadingDetails(true);
+
+    const res = await axiosReq(
+      `ticket/GetTicketDetailsForSetad?ticketId=${ticketId}`,
+      "get"
+    );
+
+    if (res?.status === 200) {
+      setTicketDetails(res.data?.data);
+    }
+
+  } catch (err) {
+
+    console.log(err?.response?.data || err.message);
+
+  } finally {
+    setLoadingDetails(false);
+  }
+};
+ const handleDownload = async (item) => {
+        try {
+                   const cookies = new Cookies();
+                      
+                      // const token = localStorage.getItem('token'); // or wherever you store your token
+                      const response = await fetch(`${apiUrl}file/download/${item}`, {
+                          method: 'GET',
+                          headers: {
+                               'Authorization': `Bearer ${cookies.get('token')}`, // if needed
+                              'Accept': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                          }
+                      });
+              
+                      if (!response.ok) {
+                          throw new Error(`HTTP error! status: ${response.status}`);
+                      }
+              
+                      const blob = await response.blob();
+                      
+                      // Get filename from Content-Disposition header
+                      const contentDisposition = response.headers.get('content-disposition');
+                      let filename = item;
+                      if (contentDisposition) {
+                          const filenameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+                          if (filenameMatch && filenameMatch[1]) {
+                              filename = filenameMatch[1].replace(/['"]/g, '');
+                          }
+                      }
+              
+                      // Ensure filename has correct extension
+                      // if (!filename.endsWith('.xlsx') && !filename.endsWith('.xls')) {
+                      //     filename += '.xlsx';
+                      // }
+              
+                      const url = window.URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = filename;
+                      document.body.appendChild(a);
+                      a.click();
+                      
+                      // Cleanup
+                      setTimeout(() => {
+                          document.body.removeChild(a);
+                          window.URL.revokeObjectURL(url);
+                      }, 100);
+                      
+                  } catch (error) {
+                      console.error("Error downloading file:", error);
+                  }
+    };
+
   return (
     <div className="w-full px-[23px] pt-[57px] pb-[70px]">
       <div className="w-full rounded-[15px] bg-white px-[24px] pt-[40px] pb-[50px]">
@@ -404,73 +489,96 @@ console.log(propss)
       )}
 
       {/* مودال مشاهده جزئیات پیام + آپلود فایل مثل بخش اعتراض */}
-      {showViewModal && selectedMessage && (
-        <MainModal
-          title="مشاهده جزئیات پیام"
-          mid
-          setShowModal={setShowViewModal}
-          text={
-            <div className="w-full flex flex-col gap-3">
-              <div className="w-full flex justify-between items-center mb-2">
-                <p className="text-[15px] font-IRANYekanBold">
-                  عنوان پیام:
-                  <span className="font-IRANYekanMedium mr-1">
-                    {selectedMessage.title}
-                  </span>
-                </p>
-                <p className="text-[13px] font-IRANYekanMedium text-[#666]">
-                  تاریخ ارسال: {selectedMessage.date}
-                </p>
-              </div>
+    {showViewModal && selectedMessage && (
+  <MainModal
+    title="مشاهده جزئیات پیام"
+    mid
+    setShowModal={setShowViewModal}
+    text={
+      <div className="w-full flex flex-col gap-3">
+  {loadingDetails && (
+          <p className="text-center text-[14px]">
+            در حال دریافت اطلاعات...
+          </p>
+        )}
 
-              <p className="text-[14px] font-IRANYekanMedium">
-                مخاطب استانی:
-                <span className="mr-1">{selectedMessage.province}</span>
-              </p>
+        {!loadingDetails &&
+<>
+        <div className="w-full flex justify-between items-center mb-2">
+          <p className="text-[15px] font-IRANYekanBold">
+            عنوان پیام:
+            <span className="font-IRANYekanMedium mr-1">
+              {ticketDetails[0].tittle}
+            </span>
+          </p>
 
-              <div className="w-full mt-2 bg-[#F9FAFB] border border-borderColor rounded-[8px] p-3">
-                <p className="text-[14px] font-IRANYekanMedium leading-relaxed text-justify">
-                  {selectedMessage.body}
-                </p>
-              </div>
+          {ticketDetails[0].date && (
+            <p className="text-[13px] font-IRANYekanMedium text-[#666]">
+              تاریخ ارسال: {ticketDetails[0].date}
+            </p>
+          )}
+        </div>
 
-              {/* اگر پیوست داشت، مثل ویو اعتراض، برچسب فایل را نشان بده */}
-              {selectedMessage.attachmentName && (
-                <div className="w-full mt-3">
-                  <p className="text-[14px] font-IRANYekanBold mb-2">
-                    فایل‌های پیوست‌شده:
+        <p className="text-[14px] font-IRANYekanMedium">
+          مخاطب استانی:
+          <span className="mr-1">
+            {ticketDetails[0].ostan}
+          </span>
+        </p>
+
+        <div className="w-full mt-2 bg-[#F9FAFB] border border-borderColor rounded-[8px] p-3">
+          <p className="text-[14px] font-IRANYekanMedium leading-relaxed text-justify">
+            {ticketDetails[0].text}
+          </p>
+        </div>
+
+        {/* فایل‌های پیوست */}
+        {ticketDetails[0].ticketFiles?.length > 0 && (
+          <div className="w-full mt-3">
+            <p className="text-[14px] font-IRANYekanBold mb-2">
+              فایل‌های پیوست‌شده:
+            </p>
+
+            <div className="flex flex-wrap gap-2">
+              {ticketDetails[0].ticketFiles.map((file, index) => (
+                <div
+                  key={index}
+                  onClick={()=>handleDownload(file)}
+                  className="h-[33px] inline-flex bg-mainBlue rounded-full px-4 items-center cursor-pointer"
+                >
+                  <p className="text-[14px] text-white font-IRANYekanMedium">
+                    {file}
                   </p>
-                  <div className="h-[33px] inline-flex bg-mainBlue rounded-full px-4 items-center">
-                    {/* اگر آیکن TagFile داری می‌تونی اینجا استفاده کنی */}
-                    {/* <TagFile /> */}
-                    <p className="text-[14px] text-white font-IRANYekanMedium mr-[6px]">
-                      {selectedMessage.attachmentName}
-                    </p>
-                  </div>
                 </div>
-              )}
+              ))}
+            </div>
+          </div>
+        )}
 
-              {/* 👇 امکان آپلود فایل جدید در ویو اعتراض/پیام */}
-              <div className="w-full mt-4">
-                <p className="text-[14px] font-IRANYekanBold mb-2">
-                  بارگذاری فایل جدید (در صورت نیاز)
-                </p>
-                <UploadFile />
-              </div>
-            </div>
-          }
-          modalButton={
-            <div className="w-full flex justify-center mt-6">
-              <div className="w-[140px]">
-                <MainButton
-                  label="بستن"
-                  onClick={() => setShowViewModal(false)}
-                />
-              </div>
-            </div>
-          }
-        />
-      )}
+        {/* آپلود فایل جدید */}
+        {/* <div className="w-full mt-4">
+          <p className="text-[14px] font-IRANYekanBold mb-2">
+            بارگذاری فایل جدید (در صورت نیاز)
+          </p>
+          <UploadFile />
+        </div> */}
+
+</>}
+      </div>
+    }
+    modalButton={
+      <div className="w-full flex justify-center mt-6">
+        <div className="w-[140px]">
+          <MainButton
+            label="بستن"
+            onClick={() => setShowViewModal(false)}
+          />
+        </div>
+      </div>
+    }
+  />
+)}
+
     </div>
   );
 };
