@@ -1,7 +1,8 @@
 // src/pages/Setad/SetadMessageDetail.jsx
-import React, { useState } from "react";
+import React, { useState,useEffect } from "react";
 import { MainInput2, MainTable2, MainModal, MainButton, UploadFile } from "../../components";
 import Eye from "../../assets/icons/UserIcon/Eye";
+import { axiosReq } from "../../commons/axiosReq";
 
 // 👇 لیست استان‌ها برای انتخاب مخاطب
 const provinceOptions = [
@@ -81,13 +82,22 @@ const SetadMessageList = () => {
   const [newTitle, setNewTitle] = useState("");
   const [newProvince, setNewProvince] = useState(null);
   const [newBody, setNewBody] = useState("");
+  const [data, setData] = useState([]);
+  const [files, setFiles] = useState();
   // صرفاً برای نمایش اسم پیوست (اختیاری)
   const [newAttachmentName] = useState("");
+
 
   // 👇 استیت‌های مودال مشاهده پیام
   const [showViewModal, setShowViewModal] = useState(false);
   const [selectedMessage, setSelectedMessage] = useState(null);
+  const [provincesResData, setProvincesResData] = useState(null);
 
+  const [page, setPage] = useState(1);
+  const [row, setRow] = useState(10);
+
+  const [rows, setRows] = useState([]);
+  const [count, setCount] = useState(0);
   // باز کردن مودال ایجاد پیام جدید
   const handleOpenNewMessageModal = () => {
     setNewTitle("");
@@ -97,31 +107,70 @@ const SetadMessageList = () => {
   };
 
   // ثبت پیام جدید (نمایشی)
-  const handleSubmitNewMessage = () => {
-    if (!newTitle.trim() || !newProvince || !newBody.trim()) {
-      // می‌تونی بعداً ولیدیشن بهتر اضافه کنی
-      return;
+  // const handleSubmitNewMessage = () => {
+  //   if (!newTitle.trim() || !newProvince || !newBody.trim()) {
+  //     // می‌تونی بعداً ولیدیشن بهتر اضافه کنی
+  //     return;
+  //   }
+
+
+  //   const todayFa = new Date().toLocaleDateString("fa-IR");
+
+  //   const newMsg = {
+  //     id: messages.length + 1,
+  //     title: newTitle.trim(),
+  //     province: newProvince.name,
+  //     date: todayFa,
+  //     body: newBody.trim(),
+  //     attachmentName: newAttachmentName || "", // فعلاً فقط نمایشی
+  //   };
+
+  //   setMessages((prev) => [newMsg, ...prev]);
+
+  //   setShowNewMessageModal(false);
+  //   setNewTitle("");
+  //   setNewProvince(null);
+  //   setNewBody("");
+  // };
+const handleSubmitNewMessage = async () => {
+  try {
+var file=[]
+file.push(files)
+    const res = await axiosReq(
+      "ticket/CreateTicketForSetad",
+      "post",
+      {
+        tittle: newTitle,
+        text: newBody,
+        ostanCode: newProvince?.code,
+        ticketFiles: file
+      }
+    );
+
+    if (res?.status === 200) {
+
+      setShowNewMessageModal(false);
+
+      setNewTitle("");
+      setNewBody("");
+      setNewProvince(null);
+      setFiles();
+      alert("با موفقیت انجام شد")
+getTickets()
+    } else {
+
+      console.log(res?.data);
+
     }
 
-    const todayFa = new Date().toLocaleDateString("fa-IR");
+  } catch (err) {
 
-    const newMsg = {
-      id: messages.length + 1,
-      title: newTitle.trim(),
-      province: newProvince.name,
-      date: todayFa,
-      body: newBody.trim(),
-      attachmentName: newAttachmentName || "", // فعلاً فقط نمایشی
-    };
+    console.log(
+      err?.response?.data || err.message
+    );
 
-    setMessages((prev) => [newMsg, ...prev]);
-
-    setShowNewMessageModal(false);
-    setNewTitle("");
-    setNewProvince(null);
-    setNewBody("");
-  };
-
+  }
+};
   // باز کردن مودال مشاهده پیام
   const handleOpenViewModal = (msg) => {
     setSelectedMessage(msg);
@@ -165,6 +214,102 @@ const SetadMessageList = () => {
     ),
   }));
 
+ const getProvincesList = async () => {
+    if (provincesResData) return;
+    try {
+      const res = await axiosReq("baseInfo/GetAllOstans", "get");
+      if ((res?.status === 200 || res?.status === 204)) {
+        var prov = [];
+        res.data.data.forEach(item => {
+
+          prov.push({ id: item.code, name: item.name })
+        });
+        setProvincesResData(prov);
+        console.log(res.data.data);
+      } else {
+        console.warn("Unexpected API structure:", res);
+      }
+    } catch (err) {
+      console.error("❌ Error fetching alerts:", err);
+    }
+  };
+    useEffect(() => {
+      getProvincesList();
+    }, []);
+    const getTickets = async (id) => {
+             try {
+               const response = await axiosReq("ticket/GetTicketsForSetad?&page=" + page +"&pageSize=" + row, "get");
+               console.log(555)
+         
+               if (response?.status === 200 || response?.status === 204) {
+                //  var propss = [];
+                 console.log(response.data)
+               const propss =  response.data?.data?.data?.map((item, index) => ({
+  row: (
+    <div className="w-full flex justify-start">
+      <p className="text-[14px] font-IRANYekanMedium">
+        {index + 1}
+      </p>
+    </div>
+  ),
+
+  title: (
+    <div className="w-full flex justify-start">
+      <p className="text-[14px] font-IRANYekanMedium truncate max-w-[260px]">
+        {item.tittle}
+      </p>
+    </div>
+  ),
+
+  province: (
+    <div className="w-full flex justify-center">
+      <p className="text-[14px] font-IRANYekanMedium">
+        {item.ostan}
+      </p>
+    </div>
+  ),
+
+  department: (
+    <div className="w-full flex justify-center">
+      <p className="text-[14px] font-IRANYekanMedium">
+        {item.department}
+      </p>
+    </div>
+  ),
+
+  date: (
+    <div className="w-full flex justify-center">
+      <p className="text-[14px] font-IRANYekanMedium">
+        {item.createDate}
+      </p>
+    </div>
+  ),
+
+  operation: (
+    <div className="w-full flex justify-end pl-8 gap-2">
+      <button
+        type="button"
+        onClick={() => handleOpenViewModal(item)}
+        className="w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center"
+      >
+        <Eye color="#F6AE2D" />
+      </button>
+    </div>
+  ),
+}));
+console.log(888)
+console.log(propss)
+                 setData(propss)
+                 setCount(response.data?.data?.count)
+                 // setSelectedBox(true)
+               }
+             } catch (error) {
+               console.error("Error fetching user data:", error);
+             }
+           };
+            useEffect(() => {
+      getTickets();
+    }, []);
   return (
     <div className="w-full px-[23px] pt-[57px] pb-[70px]">
       <div className="w-full rounded-[15px] bg-white px-[24px] pt-[40px] pb-[50px]">
@@ -185,12 +330,13 @@ const SetadMessageList = () => {
 
         {/* جدول لیست پیام‌ها */}
         <MainTable2
-          data={messageTableData}
+          // data={messageTableData}
+          data={data}
           columns={messageTableColumns}
-          count={messages.length}
-          page={1}
+          count={count}
+          page={page}
           setPage={() => { }}
-          row={10}
+          row={row}
           setRow={() => { }}
           showPagination={false}
         />
@@ -214,7 +360,7 @@ const SetadMessageList = () => {
               <MainInput2
                 label="مخاطب استانی"
                 listBox
-                listItems={provinceOptions}
+                listItems={provincesResData}
                 listBoxHolder="استان مورد نظر را انتخاب کنید"
                 onChange={(item) => setNewProvince(item)}
               />
@@ -222,6 +368,7 @@ const SetadMessageList = () => {
               <MainInput2
                 label="متن پیام"
                 longText
+                value={newBody}
                 holder="متن پیام خود را اینجا وارد کنید..."
                 onChange={(e) => setNewBody(e.target.value)}
               />
@@ -231,7 +378,7 @@ const SetadMessageList = () => {
                 <p className="text-[14px] font-IRANYekanBold mb-2">
                   بارگذاری فایل پیوست (اختیاری)
                 </p>
-                <UploadFile />
+                <UploadFile  setFile={ setFiles}/>
               </div>
             </div>
           }
