@@ -137,7 +137,10 @@ const ProvencialInternalInitialReviewDetail = () => {
             </div>
             <div className="w-full bg-white rounded-[15px] py-[25px] mt-9">
                 {/* این بخش زیرش بر اساس requestType عوض میشه */}
-                <InitialReview />
+                {requestType === "K010" || requestType === "D010" ?
+                    <InitialReview />
+                    : null
+                }
             </div>
         </div>
     );

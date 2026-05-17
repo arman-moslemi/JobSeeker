@@ -187,7 +187,7 @@ const ProvincialReport = () => {
           {tableLoading ?
             <div className='w-full flex justify-center'><OrbitProgress variant="dotted" color="#33658A" size="medium" text="" textColor="" /></div>
             :
-            <MainTable2 data={tableData1} columns={tableColumns} />
+            <MainTable2 data={tableData1} columns={tableColumns} count={count} page={page} setPage={setPage} row={row} setRow={setRow} />
           }
         </div>
       </div>

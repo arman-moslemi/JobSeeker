@@ -208,8 +208,12 @@ const UserRequestInformationAdditionalPage = () => {
 
                 setPostalCodeInquiry(true);
             }
+            setPostalCodeInquiry(true);
+
         } catch (err) {
             console.error("❌ postal code inquiry error:", err);
+            setPostalCodeInquiry(true);
+
         }
     };
 

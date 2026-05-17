@@ -291,15 +291,15 @@ const UserRequestInformationPersonalPage = () => {
             const res = await axiosReq(url, "get");
 
             if (res?.status === 200 || res?.status === 204) {
-                getUserCityList(res.data.data.city.substring(0, 2) + "00000000")
-                getTechCityList(res.data.data.modirSodorPlace.substring(0, 2) + "00000000")
+                getUserCityList(res.data.data?.city?.substring(0, 2) + "00000000")
+                getTechCityList(res.data.data?.modirSodorPlace?.substring(0, 2) + "00000000")
                 if (res.data.data?.modirCodeMelli) {
                     setTechnicalRepresentativeDefinition(true);
                 }
                 else {
                     setTechnicalRepresentativeDefinition(false);
                 }
-                setNeedModir(res.data.data.needModir)
+                setNeedModir(res.data.data?.needModir)
                 setUserForm({
                     email: res.data.data?.email || "",
                     shenasname: res.data.data?.shensNum || "",
@@ -340,7 +340,7 @@ const UserRequestInformationPersonalPage = () => {
                                 : "",
 
                     religion: res.data.data?.modirDinCo
-                        ? res.data.data.modirDinCo
+                        ? res.data.data?.modirDinCo
                         : null,
 
                     province:
@@ -375,7 +375,7 @@ const UserRequestInformationPersonalPage = () => {
                     reshtehTitle: item.reshtehTahsili?.title,
                     maghtaTahsiliId: item.maghtaTahsili?.id,
                     maghtaTitle: item.maghtaTahsili?.title,
-                    universityName: item.universityName,
+                    universityName: item?.universityName,
                     date: item.date,
                     isMain: item.isMain,
                 }));
@@ -386,7 +386,7 @@ const UserRequestInformationPersonalPage = () => {
             }
         } catch (err) {
             // هر ارور → یعنی token مشکل دارد
-            window.location.href = SSO_REDIRECT_URL;
+            // window.location.href = SSO_REDIRECT_URL;
             // console.log(555)
             // console.log(err)
         }
@@ -794,10 +794,11 @@ const UserRequestInformationPersonalPage = () => {
 
             // ---------- مدارک شخص ----------
             madarek: degrees?.map(item => ({
-                idm: item.idm || 0,
-                reshtehTahsiliId: item.reshtehTahsiliId,
+                idm: editId || 0,
+                reshtehTahsiliId: item.reshtehTahsiliId?.toString(),
                 maghtaTahsiliId: item.maghtaTahsiliId,
-                date: item.date ? moment(item.date, "M/D/YYYY").locale("fa").format("YYYY/MM/DD") : "",
+                // date: item.date ? moment(item.date, "M/D/YYYY").locale("fa").format("YYYY/MM/DD") : "",
+                date: item.date,
                 universityName: item.universityName,
                 isMain: false
             })),
@@ -805,10 +806,11 @@ const UserRequestInformationPersonalPage = () => {
             // ---------- مدارک مدیر ----------
             madarekModir: technicalRepresentativeDefinition
                 ? techDegrees ? techDegrees?.map(item => ({
-                    idm: item.idm || 0,
-                    reshtehTahsiliId: item.reshtehTahsiliId,
+                    idm: editId || 0,
+                    reshtehTahsiliId: item.reshtehTahsiliId?.toString(),
                     maghtaTahsiliId: item.maghtaTahsiliId,
-                    date: item.date ? moment(item.date, "M/D/YYYY").locale("fa").format("YYYY/MM/DD") : "",
+                    // date: item.date ? moment(item.date, "M/D/YYYY").locale("fa").format("YYYY/MM/DD") : "",
+                    date: item.date,
                     universityName: item.universityName,
                     isMain: false
                 })) : []
