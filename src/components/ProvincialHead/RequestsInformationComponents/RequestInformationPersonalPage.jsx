@@ -228,21 +228,15 @@ const RequestInformationPersonalView = ({ data }) => {
         <div className="col-span-1 mt-[25px]">
           <MainInput2
             label={"محل صدور (استان) "}
-            listBox={true}
-            listItems={list1}
-            listBoxHolder={"انتخاب کنید"}
             disable={true}
-            value={'تهران'}
+            value={data?.provincName}
           />
         </div>
         <div className="col-span-1 mt-[25px]">
           <MainInput2
             label={"محل صدور (شهرستان) "}
-            listBox={true}
-            listItems={list1}
-            listBoxHolder={"انتخاب کنید"}
             disable={true}
-            value={'تهران'}
+            value={data?.cityName}
           />
         </div>
 

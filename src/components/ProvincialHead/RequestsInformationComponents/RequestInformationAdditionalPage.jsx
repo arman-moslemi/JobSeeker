@@ -116,21 +116,15 @@ const RequestInformationAdditionalView = ({ data }) => {
       <div className="col-span-1 mt-[25px]">
         <MainInput2
           label={"استان محل سکونت متقاضی"}
-          listBox={true}
-          listItems={list1}
-          listBoxHolder={"انتخاب کنید"}
           disable={true}
-          value={'تهران'}
+          value={data?.provincName}
         />
       </div>
       <div className="col-span-1 mt-[25px]">
         <MainInput2
           label={"شهرستان محل سکونت متقاضی"}
-          listBox={true}
-          listItems={list1}
-          listBoxHolder={"انتخاب کنید"}
           disable={true}
-          value={'تهران'}
+          value={data?.cityName}
         />
       </div>
       <div className="col-span-1 mt-[25px]">

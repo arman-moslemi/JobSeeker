@@ -100,6 +100,8 @@ const RequestInformationUploadDocumentsPage = ({ data }) => {
     const [showSuccessModal, setShowSuccessModal] = useState(false);
     const [showRejectReasonModal, setShowRejectReasonModal] = useState(false);
     const [protest, setProtest] = useState(false);
+    const [signPreview, setSignPreview] = useState("");
+    const [showPicModal, setShowPicModal] = useState(false);
 
     // const tableData1 = [
     //     {
@@ -121,6 +123,20 @@ const RequestInformationUploadDocumentsPage = ({ data }) => {
     //         </div>,
     //     }
     // ];
+    const loadSignatureImage = async (fileName) => {
+        try {
+
+            const res = await axiosReq(
+                `file/GetBase64?fileName=${fileName}`,
+                "get"
+            );
+
+            setSignPreview(res.data.base64);
+
+        } catch (err) {
+            console.log(err);
+        }
+    };
 
     const download = async (name) => {
         try {
@@ -154,6 +170,7 @@ const RequestInformationUploadDocumentsPage = ({ data }) => {
         type: <p className="text-[14px] font-IRANYekanMedium">{item.fileShowName}</p>,
         Operation: <div className='flex justify-end items-center pl-[46px]'>
             <button onClick={() => download(item.fileName)} className='w-[30px] h-[30px] rounded-full bg-lightBlue flex justify-center items-center ml-[6px]'><Download /></button>
+            <button onClick={() => { loadSignatureImage(item.fileName); setShowPicModal(true); }} className='w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center ml-[6px]'><Eye color={'#F6AE2D'} /></button>
         </div>,
     })) || [];
 
@@ -175,13 +192,36 @@ const RequestInformationUploadDocumentsPage = ({ data }) => {
                             <p className='text-[20px] text-mainOrange font-IRANYekanExtra mt-4'>تاکنون هیچ فایلی بارگزاری نشده است !</p>
                         </div>
                     }
-
                 </div>
-
-
-
-
             </div>
+
+            {showPicModal && (
+
+                <MainModal
+                    big={true}
+                    setShowModal={setShowPicModal}
+                    text={
+
+                        <div className='flex flex-col items-center'>
+                            {signPreview ? (
+                                <img
+                                    src={signPreview}
+                                    alt="فایل"
+                                    className="max-h-[200px] max-w-full object-contain border border-borderColor rounded-md p-2 bg-[#fafafa]"
+                                />
+                            ) : (
+                                <div className="w-[260px] h-[120px] flex items-center justify-center border border-dashed border-borderColor rounded-md bg-[#fafafa]">
+                                    <span className="text-[13px] font-IRANYekanMedium text-[#777]">
+                                        فایل ثبت نشده است.
+                                    </span>
+                                </div>
+                            )}
+                        </div>
+                    }
+
+                />
+            )
+            }
 
         </>
     )
