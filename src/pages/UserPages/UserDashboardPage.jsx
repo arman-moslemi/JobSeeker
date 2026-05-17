@@ -201,10 +201,10 @@ const UserDashboardPage = () => {
     return (
         <div className="w-full pt-[32px] px-[23px]">
             <div className="w-full grid grid-cols-4 z940:grid-cols-2 xs:grid-cols-1 gap-6">
-                <div className="col-span-1 h-[100px] bg-mainBlue rounded-[15px]"><DashboardTopBox title={'درخواست فعال'} number={hisData.active} icon={<SheetOk />} /></div>
-                <div className="col-span-1 h-[100px] bg-lightBlue rounded-[15px]"><DashboardTopBox title={'مجوز نیاز به تمدید'} number={hisData.tamdid} icon={<SheetBack />} /></div>
-                <div className="col-span-1 h-[100px] bg-mainYellow rounded-[15px]"><DashboardTopBox title={'اعلام نقص شده'} number={hisData.defect} icon={<SheetPen />} /></div>
-                <div className="col-span-1 h-[100px] bg-mainOrange rounded-[15px]"><DashboardTopBox title={'درخواست رد شده'} number={hisData.reject} icon={<SheetX />} /></div>
+                <div className="col-span-1 h-[100px] bg-mainBlue rounded-[15px]"><DashboardTopBox title={'درخواست فعال'} number={hisData?.active} icon={<SheetOk />} /></div>
+                <div className="col-span-1 h-[100px] bg-lightBlue rounded-[15px]"><DashboardTopBox title={'مجوز نیاز به تمدید'} number={hisData?.tamdid} icon={<SheetBack />} /></div>
+                <div className="col-span-1 h-[100px] bg-mainYellow rounded-[15px]"><DashboardTopBox title={'اعلام نقص شده'} number={hisData?.defect} icon={<SheetPen />} /></div>
+                <div className="col-span-1 h-[100px] bg-mainOrange rounded-[15px]"><DashboardTopBox title={'درخواست رد شده'} number={hisData?.reject} icon={<SheetX />} /></div>
             </div>
             <div className="w-full mt-6"><DashboardMainBox icon={<SheetQuestion />} title={'درخواست‌های در انتظار تکمیل مدارک'} mainComponent={<DashboardMainMaper mainComponentName={'DashboardApplicationsAwaitingCompletionOfDocument'} mainData={data3} />} /></div>
             <div className="w-full mt-6"><DashboardMainBox icon={<SheetAttach />} title={'درخواست‌های اخیر'} mainComponent={<DashboardMainMaper mainComponentName={'DashboardRequestRow'} mainData={data1} />} /></div>
