@@ -103,7 +103,11 @@ const UserRequestInformationJobPage = () => {
                     setLoading(false)
                     // mainListFormik.setFieldValue("endDate", d?.endDate || "");
                 }
+                                                setLoading(false)
+
             } catch (error) {
+                                setLoading(false)
+
                 console.error("❌ error fetching job data:", error);
             }
         };
@@ -171,7 +175,7 @@ const UserRequestInformationJobPage = () => {
 
                 </div>
             </div> */}
-                <div className="col-span-3 minxl:col-span-3 mt-[25px]">
+                <div className="col-span-3 sh1570:col-span-11 mt-[25px]">
                     <MainRadioInput
                         radioName={'servicePlaceType'}
                         title={'نوع محل خدمت'}
@@ -186,7 +190,7 @@ const UserRequestInformationJobPage = () => {
                         error={mainListFormik.touched.servicePlaceType && mainListFormik.errors.servicePlaceType}
                     />
                 </div>
-                <div className="col-span-3 minxl:col-span-2 sm:col-span-3 mt-[25px]">
+                <div className="col-span-3 sh1570:col-span-4  sm:col-span-3 mt-[25px]">
                     <MainInput2
                         date={true}
                         leftIcon={<Date />}
@@ -197,7 +201,7 @@ const UserRequestInformationJobPage = () => {
                         label={'تاریخ شروع فعالیت'}
                     />
                 </div>
-                <div className="col-span-5 minxl:col-span-3 y408:flex y408:flex-col mt-[25px] grid grid-cols-10 gap-3">
+                <div className="col-span-5 sh1570:col-span-6 y408:flex y408:flex-col mt-[25px] grid grid-cols-10 gap-3">
                     <div className="col-span-6">
                         <MainInput2
                             date={true}
@@ -213,7 +217,7 @@ const UserRequestInformationJobPage = () => {
 
 
                     </div>
-                    <div className="col-span-4">
+                    <div className="col-span-4 ">
                         <div className='flex items-center mt-[38px] y408:mt-0'>
                             <input
                                 type="checkbox"
