@@ -186,6 +186,8 @@ const UserRequestInformationEmploymentPage = () => {
 
         setPostalCodeInquiry(true);
       }
+              setPostalCodeInquiry(true);
+
     } catch (err) {
       console.error("❌ postal code inquiry error:", err);
     }
@@ -365,7 +367,7 @@ const UserRequestInformationEmploymentPage = () => {
         } = formik;
         const handleNextStep = async () => {
           const formErrors = await validateForm();
-
+console.log(formErrors)
           setTouched({
             sacrifice: true,
             province: true,
@@ -542,8 +544,9 @@ const UserRequestInformationEmploymentPage = () => {
               <MainInput2
                 label={"نوع کاریابی تخصصی"}
                 onClick={getProEmploymentTypeList}
-                listBox={true}
-                value={proEmploymentTypeResData?.find(c => c?.id == values?.specializedEmploymentType) || null}
+                // listBox={true}
+                disable={true}
+                value={proEmploymentTypeResData?.find(c => c?.id == values?.specializedEmploymentType)?.name || null}
                 onChange={val => setFieldValue("specializedEmploymentType", val.id)}
                 defaultVal={values?.specializedEmploymentType}
                 // onBlur={() => mainListFormik.setFieldTouched("specializedEmploymentType", true)}
