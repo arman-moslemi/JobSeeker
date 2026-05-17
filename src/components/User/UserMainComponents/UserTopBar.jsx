@@ -4,11 +4,15 @@ import Bell from "../../../assets/icons/UserIcon/Bell";
 import Person from "../../../assets/icons/UserIcon/Person";
 import Down from "../../../assets/icons/UserIcon/Down";
 import More from "../../../assets/icons/UserIcon/More";
+import Cookies from "universal-cookie";
 
 const UserTopBar = ({ setIsOpen }) => {
   const [currentTime, setCurrentTime] = useState("");
   const [currentDate, setCurrentDate] = useState("");
   const [showNotifications, setShowNotifications] = useState(false);
+  const [userName, setUserName] = useState("");
+  const [userFamily, setUserFamily] = useState("");
+  const [userRahgiriCo, setUserRahgiriCo] = useState("");
 
   const location = useLocation();
   const isActive = (path) => location.pathname === path;
@@ -34,6 +38,13 @@ const UserTopBar = ({ setIsOpen }) => {
       setCurrentTime(timeFormatter.format(now));
       setCurrentDate(dateFormatter.format(now));
     };
+    const cookies = new Cookies();
+    const userName = cookies.get("userName");
+    const userFamily = cookies.get("userFamily");
+    const userRahgiriCo = cookies.get("userRahgiriCo");
+    setUserName(userName);
+    setUserFamily(userFamily);
+    setUserRahgiriCo(userRahgiriCo);
 
     updateTime();
     const intervalId = setInterval(updateTime, 1000);
@@ -73,32 +84,32 @@ const UserTopBar = ({ setIsOpen }) => {
         )}
         {isActive("/user/requestInformation/additional") && (
           <p className="text-[18px] font-IRANYekanExtra">
-            مشاهده درخواست 1256326
+            مشاهده درخواست {userRahgiriCo}
           </p>
         )}
         {isActive("/user/requestInformation/employment") && (
           <p className="text-[18px] font-IRANYekanExtra">
-            مشاهده درخواست 1256326
+            مشاهده درخواست {userRahgiriCo}
           </p>
         )}
         {isActive("/user/requestInformation/job") && (
           <p className="text-[18px] font-IRANYekanExtra">
-            مشاهده درخواست 1256326
+            مشاهده درخواست {userRahgiriCo}
           </p>
         )}
         {isActive("/user/requestInformation/personal") && (
           <p className="text-[18px] font-IRANYekanExtra">
-            مشاهده درخواست 1256326
+            مشاهده درخواست {userRahgiriCo}
           </p>
         )}
         {isActive("/user/requestInformation/uploadDocuments") && (
           <p className="text-[18px] font-IRANYekanExtra">
-            مشاهده درخواست 1256326
+            مشاهده درخواست {userRahgiriCo}
           </p>
         )}
         {isActive("/user/requestInformation/form") && (
           <p className="text-[18px] font-IRANYekanExtra">
-            مشاهده درخواست 1256326
+            مشاهده درخواست {userRahgiriCo}
           </p>
         )}
       </div>
@@ -108,7 +119,7 @@ const UserTopBar = ({ setIsOpen }) => {
           <p className="text-[15px] font-IRANYekanBold text-[#444] truncate">
             کاربر{" "}
             <span className="font-IRANYekanExtra text-mainBlue">
-              علی حاتمی
+              {userName} {userFamily}
             </span>
             ، خوش آمدید!
           </p>

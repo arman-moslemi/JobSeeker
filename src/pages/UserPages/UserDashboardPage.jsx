@@ -14,6 +14,7 @@ import Warn from "../../assets/icons/UserIcon/Warn";
 import { axiosReq } from "../../commons/axiosReq";
 import { OrbitProgress } from 'react-loading-indicators';
 import moment from "jalali-moment";
+import Cookies from "universal-cookie";
 
 
 const tableData2 = [
@@ -104,7 +105,9 @@ const UserDashboardPage = () => {
     const getHisData = async () => {
         setHisLoading(true);
         try {
-            const response = await axiosReq("his/GetUserHisDashboard/6469566308", "get");
+            const cookies = new Cookies();
+            const userNationalCode = cookies.get("userNationalCode");
+            const response = await axiosReq(`his/GetUserHisDashboard/${userNationalCode}`, "get");
             console.log("Response from getHisData API:");
             console.log(response)
 

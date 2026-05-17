@@ -7,6 +7,7 @@ import Warning from '../../../assets/icons/UserIcon/Warning';
 import Trash from '../../../assets/icons/UserIcon/Trash';
 import NotOk from '../../../assets/icons/UserIcon/NotOk';
 import { useSearchParams } from 'react-router-dom';
+import Cookies from "universal-cookie";
 import moment from 'jalali-moment';
 import * as Yup from "yup";
 import { Formik, useFormik, validateYupSchema } from "formik";
@@ -227,7 +228,7 @@ const UserRequestInformationPersonalPage = () => {
         getTechReligionList();
         getUserProvincesList();
         getTechProvincesList();
-    }, []);
+    }, [resData?.name]);
 
     // useEffect(() => {
     //     if (openDegree) {
@@ -291,6 +292,29 @@ const UserRequestInformationPersonalPage = () => {
             const res = await axiosReq(url, "get");
 
             if (res?.status === 200 || res?.status === 204) {
+                const cookies = new Cookies();
+                cookies.set("userName", res.data.data?.name, {
+                    path: "/",
+                    secure: window.location.protocol === "https:",
+                    sameSite: "Strict",
+                });
+                cookies.set("userFamily", res.data.data?.family, {
+                    path: "/",
+                    secure: window.location.protocol === "https:",
+                    sameSite: "Strict",
+                });
+                cookies.set("userNationalCode", res.data.data?.codeMelli, {
+                    path: "/",
+                    secure: window.location.protocol === "https:",
+                    sameSite: "Strict",
+                });
+                cookies.set("userRahgiriCo", res.data.data?.rahgirico, {
+                    path: "/",
+                    secure: window.location.protocol === "https:",
+                    sameSite: "Strict",
+                });
+                console.log('ccccccc');
+                console.log(res.data.data?.rahgirico);
                 getUserCityList(res.data.data?.city?.substring(0, 2) + "00000000")
                 getTechCityList(res.data.data?.modirSodorPlace?.substring(0, 2) + "00000000")
                 if (res.data.data?.modirCodeMelli) {
@@ -380,6 +404,7 @@ const UserRequestInformationPersonalPage = () => {
                     isMain: item.isMain,
                 }));
                 setTechDegrees(mappedModirDegrees);
+
             } else {
                 // اگر API گفت که این trackingId/token معتبر نیست
                 window.location.href = SSO_REDIRECT_URL;
