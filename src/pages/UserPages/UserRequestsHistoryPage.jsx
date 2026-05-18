@@ -7,6 +7,7 @@ import Eye from '../../assets/icons/UserIcon/Eye';
 import Info from '../../assets/icons/UserIcon/InfoTab';
 import Analysis from '../../assets/icons/UserIcon/Analysis';
 import { axiosReq } from "../../commons/axiosReq";
+import Cookies from 'universal-cookie';
 
 const tableColumns1 = [
     {
@@ -99,8 +100,10 @@ const UserRequestsHistoryPage = () => {
             //     `request/GetKaryabiRequestsByUser?${params.toString()}`,
             //     "get"
             // );
+                            const cookies = new Cookies();
+                                          const userNationalCode = cookies.get("userNationalCode");
             var noe = filters.noeShakhsCo ? filters.noeShakhsCo : "";
-            const response = await axiosReq("request/GetKaryabiRequestsByUser?pageNumber=" + page + "&pageSize=" + row + "&karyabiTypeCo=" + filters.employmentType + "&vaziatCode=" + noe + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate + "&nationalCode=" + '6469566308' + "&requestType=" + filters.requestType + "&noeShakhsCo=" + filters.noeShakhsCo, "get");
+            const response = await axiosReq("request/GetKaryabiRequestsByUser?pageNumber=" + page + "&pageSize=" + row + "&karyabiTypeCo=" + filters.employmentType + "&vaziatCode=" + noe + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate + "&nationalCode=" + userNationalCode + "&requestType=" + filters.requestType + "&noeShakhsCo=" + filters.noeShakhsCo, "get");
             console.log("Response from getTableData API:");
             console.log(response)
 

@@ -8,6 +8,7 @@ import DotDotDot from '../../assets/icons/UserIcon/DotDotDot';
 import Download from '../../assets/icons/UserIcon/Download';
 import MainSearch from '../../assets/icons/UserIcon/MainSearch';
 import { axiosReq } from "../../commons/axiosReq";
+import Cookies from 'universal-cookie';
 
 
 
@@ -74,8 +75,10 @@ const UserLicensesPage = () => {
   const getTableData = async () => {
     setTableLoading(true);
     try {
+                              const cookies = new Cookies();
+                              const userNationalCode = cookies.get("userNationalCode");
       var noe = filters.noeShakhsCo ? filters.noeShakhsCo : "";
-      const response = await axiosReq("request/GetSodorByUser?pageNumber=" + page + "&pageSize=" + row + "&karyabiTypeCo=" + filters.employmentType + "&vaziatCode=" + noe + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate + "&nationalCode=" + '6469566308' + "&requestType=" + filters.requestType + "&noeShakhsCo=" + filters.noeShakhsCo, "get");
+      const response = await axiosReq("request/GetSodorByUser?pageNumber=" + page + "&pageSize=" + row + "&karyabiTypeCo=" + filters.employmentType + "&vaziatCode=" + noe + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate + "&nationalCode=" + userNationalCode + "&requestType=" + filters.requestType + "&noeShakhsCo=" + filters.noeShakhsCo, "get");
       console.log("Response from getTableData API:");
       console.log(response)
 
