@@ -79,7 +79,6 @@ const UserRequestsHistoryPage = () => {
 
             // params.append("pageNumber", page);
             // params.append("pageSize", row);
-            // params.append("nationalCode", "6469566308");
 
             // if (filters.employmentType)
             //     params.append("karyabiTypeCo", filters.employmentType);
