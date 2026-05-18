@@ -163,8 +163,9 @@ const AddUser = ({ token }) => {
     setStatus("");
 
     try {
-      const isHarasat = values?.roleId === 3;
-      const isHarasat2 = user?.roleId === 3;
+
+      const isHarasat = [3, 4, 5].includes(Number(values?.roleId));
+      const isHarasat2 = [3, 4, 5].includes(Number(user?.roleId));
       const isEdit = !!user?.id;
 
       const dto = {
@@ -294,7 +295,7 @@ const AddUser = ({ token }) => {
                       value={roles.find(i => i.id === values?.roleId) || null}
                       onChange={(item) => {
                         setFieldValue("roleId", item.id);
-                        if (item?.id === 3) {
+                        if ([3, 4, 5].includes(item?.id)) {
                           setFieldValue("sematId", 0);
                         }
                       }}
@@ -303,7 +304,7 @@ const AddUser = ({ token }) => {
                     />
 
                     {/* {!isHarasat || */}
-                    {values?.roleId != 3 ?
+                    {![3, 4, 5].includes(Number(values?.roleId)) ?
                       <MainInput2
                         label="سمت"
                         listBox
