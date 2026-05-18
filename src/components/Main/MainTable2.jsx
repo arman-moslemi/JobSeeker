@@ -17,7 +17,7 @@ const MainTable2 = ({ data = [], columns, noDataComponent, count = 25, page = 1,
         <>
             <div className="w-full overflow-auto border-[1px] border-darkBlue rounded-[10px] shadow-sm bg-white my-2">
                 <div className="min-w-[480px] overflow-y-auto">
-                    <table className="w-full text-sm text-right border-collapse">
+                    <table className="w-full text-sm text-center border-collapse">
 
                         {/* Header */}
                         {columns && (

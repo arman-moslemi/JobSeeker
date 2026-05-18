@@ -13,9 +13,9 @@ const ExpertMainLogin = () => {
   const [loginType, setLoginType] = useState("user"); // user | expert
   const navigate = useNavigate();
   const handleForgotExpertPassword = () => {
-  console.log('n')
+    console.log('n')
     navigate("/forgetPass"); // آدرس روت بازیابی رمز کارشناسان
-  
+
   };
   return (
     <>
@@ -24,11 +24,11 @@ const ExpertMainLogin = () => {
         <LoginNavbar />
       </div>
 
-      <div className="px-[100px] py-[25px] grid grid-cols-3 gap-6">
+      <div className="px-[100px] py-[25px] grid grid-cols-3 gap-6 h-screen">
         <div className="col-span-1">
-   
-            <SetadLoginForm />
-         
+
+          <SetadLoginForm />
+
         </div>
 
         <div className="col-span-2">

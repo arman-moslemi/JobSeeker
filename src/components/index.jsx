@@ -89,7 +89,7 @@ export { default as RequestInformationAdditionalPage } from "./ProvincialHead/Re
 export { default as InitialReview } from "./ProvincialHead/ProvincialDetailComponents/InitialReview";
 export { default as DefectReReview } from "./ProvincialHead/ProvincialDetailComponents/DefectReReview";
 export { default as TaxReceiptVerification } from "./ProvincialHead/ProvincialDetailComponents/TaxReceiptVerification";
-export { default as WorkplaceInfoReview } from "./ProvincialHead/ProvincialDetailComponents/TaxReceiptVerification";
+export { default as WorkplaceInfoReview } from "./ProvincialHead/ProvincialDetailComponents/WorkplaceInfoReview";
 export { default as ProvencialExternalChart } from "./ProvincialHead/ProvincialExternalComponents/ProvencialExternalChart";
 
 //**********************************Setad**************************** */

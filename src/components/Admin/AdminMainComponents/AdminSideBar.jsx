@@ -8,8 +8,8 @@ import UsersIcon from "../../../assets/icons/UserIcon/Users";
 import File2 from "../../../assets/icons/UserIcon/File2";
 const AdminSideBar = () => {
 
-    const location = useLocation(); 
-    const isActive = (path) => location.pathname === path; 
+    const location = useLocation();
+    const isActive = (path) => location.pathname === path;
 
 
 
@@ -33,9 +33,9 @@ const AdminSideBar = () => {
                         </Link>
                     }
                 </li>
-             
-      
-             
+
+
+
                 <li className="w-full h-[56px] mb-2">
                     {isActive("/admin/usersList") ?
                         <Link to="/admin/usersList" className="w-full h-full flex justify-start items-center px-3 bg-lightBlue rounded-[15px]">
@@ -101,7 +101,7 @@ const AdminSideBar = () => {
                         </Link>
                     }
                 </li>
-                
+
                 <li className="w-full h-[56px] rounded-[15px] mb-2 flex justify-start items-center px-3 bg-none">
                     <ExitIcon />
                     <Link to={'/'} className="mr-[15px] text-[16px] text-mainOrange font-IRANYekanMedium">خروج</Link>

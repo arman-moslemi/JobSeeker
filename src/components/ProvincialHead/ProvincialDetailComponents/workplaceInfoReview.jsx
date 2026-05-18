@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { MainTable2, MainInput2 } from "../../../components";
+import { MainTable2, MainInput2 } from "../..";
 import Eye from "../../../assets/icons/UserIcon/Eye";
 import GreenOk from "../../../assets/icons/UserIcon/GreenOk";
 import RedCross from "../../../assets/icons/UserIcon/RedCross";
@@ -123,20 +123,18 @@ const WorkplaceInfoReview = () => {
         <button
           type="button"
           onClick={() => handleChangeStatus(doc.id, "rejected")}
-          className={`w-[30px] h-[30px] rounded-full flex justify-center items-center ${
-            doc.status === "rejected"
-              ? "bg-[rgba(192,0,0,0.46)]"
-              : "bg-white"
-          }`}
+          className={`w-[30px] h-[30px] rounded-full flex justify-center items-center ${doc.status === "rejected"
+            ? "bg-[rgba(192,0,0,0.46)]"
+            : "bg-white"
+            }`}
         >
           <RedCross />
         </button>
         <button
           type="button"
           onClick={() => handleChangeStatus(doc.id, "approved")}
-          className={`w-[30px] h-[30px] rounded-full flex justify-center items-center ${
-            doc.status === "approved" ? "bg-lightGreen" : "bg-white"
-          }`}
+          className={`w-[30px] h-[30px] rounded-full flex justify-center items-center ${doc.status === "approved" ? "bg-lightGreen" : "bg-white"
+            }`}
         >
           <GreenOk />
         </button>
@@ -157,9 +155,8 @@ const WorkplaceInfoReview = () => {
         <button
           type="button"
           onClick={() => handleToggleFinalApprove(doc.id)}
-          className={`w-[30px] h-[30px] rounded-full flex justify-center items-center ${
-            doc.finalApproved ? "bg-lightGreen" : "bg-white"
-          }`}
+          className={`w-[30px] h-[30px] rounded-full flex justify-center items-center ${doc.finalApproved ? "bg-lightGreen" : "bg-white"
+            }`}
         >
           {doc.finalApproved && <GreenOk />}
         </button>

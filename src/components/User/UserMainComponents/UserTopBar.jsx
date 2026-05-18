@@ -38,17 +38,40 @@ const UserTopBar = ({ setIsOpen }) => {
       setCurrentTime(timeFormatter.format(now));
       setCurrentDate(dateFormatter.format(now));
     };
-    const cookies = new Cookies();
-    const userName = cookies.get("userName");
-    const userFamily = cookies.get("userFamily");
-    const userRahgiriCo = cookies.get("userRahgiriCo");
-    setUserName(userName);
-    setUserFamily(userFamily);
-    setUserRahgiriCo(userRahgiriCo);
+
 
     updateTime();
     const intervalId = setInterval(updateTime, 1000);
     return () => clearInterval(intervalId);
+  }, []);
+
+  // useEffect(() => {
+  //   const cookies = new Cookies();
+  //   const userName = cookies.get("userName");
+  //   const userFamily = cookies.get("userFamily");
+  //   setUserName(userName);
+  //   setUserFamily(userFamily);
+  // }, [location.pathname]);
+
+  useEffect(() => {
+    const cookies = new Cookies();
+    const updateRahgiri = () => {
+      setUserRahgiriCo(cookies.get("userRahgiriCo"));
+    };
+    const updateName = () => {
+      setUserName(cookies.get("userName"));
+    };
+    const updateFamily = () => {
+      setUserFamily(cookies.get("userFamily"));
+    };
+    window.addEventListener("rahgiriUpdated", updateRahgiri);
+    window.addEventListener("rahgiriUpdated", updateName);
+    window.addEventListener("rahgiriUpdated", updateFamily);
+    return () => {
+      window.removeEventListener("rahgiriUpdated", updateRahgiri);
+      window.removeEventListener("rahgiriUpdated", updateName);
+      window.removeEventListener("rahgiriUpdated", updateFamily);
+    };
   }, []);
 
   return (
@@ -115,7 +138,7 @@ const UserTopBar = ({ setIsOpen }) => {
       </div>
       {/* سمت راست: ساعت، نوتیف، پروفایل */}
       <div className="flex z940:flex-col-reverse z940:items-end w-full justify-end  items-center">
-        <div className="ml-3 z940:ml-0 z940:mt-2 max-w-[220px]">
+        <div className="ml-3 z940:ml-0 z940:mt-2 max-w-[240px]">
           <p className="text-[15px] font-IRANYekanBold text-[#444] truncate">
             کاربر{" "}
             <span className="font-IRANYekanExtra text-mainBlue">

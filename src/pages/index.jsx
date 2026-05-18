@@ -27,7 +27,8 @@ export { default as UserRequestInformationEmploymentPage } from "./UserPages/Use
 export { default as UserRequestInformationJobPage } from "./UserPages/UserRequestInformationPages/UserRequestInformationJobPage";
 export { default as UserRequestInformationPersonalPage } from "./UserPages/UserRequestInformationPages/UserRequestInformationPersonalPage";
 export { default as UserRequestInformationUploadDocumentsPage } from "./UserPages/UserRequestInformationPages/UserRequestInformationUploadDocumentsPage";
-export { default as UserRequestInformationForm } from "./UserPages/UserRequestInformationPages/UserRequestInformationForm"
+export { default as UserRequestInformationForm } from "./UserPages/UserRequestInformationPages/UserRequestInformationForm";
+export { default as UserRequestInformationForeign } from "./UserPages/UserRequestInformationPages/UserRequestInformationForeign";
 
 
 //*************************************Login ******************** */

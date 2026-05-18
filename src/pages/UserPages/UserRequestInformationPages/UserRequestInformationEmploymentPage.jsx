@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { MainInput2 } from "../../../components";
 import Pen from "../../../assets/icons/UserIcon/Pen";
@@ -55,7 +55,8 @@ const UserRequestInformationEmploymentPage = () => {
 
   const [postalCodeInquiry, setPostalCodeInquiry] = useState(false);
   const [normalAdressInput, setNormalAdressInput] = useState(false);
-
+  const [agencySuggestions, setAgencySuggestions] = useState([]);
+  const [agencySearchLoading, setAgencySearchLoading] = useState(false);
   const [agencyName, setAgencyName] = useState("");
   const [selectedProvince, setSelectedProvince] = useState(null);
   const [selectedCounty, setSelectedCounty] = useState(null);
@@ -63,8 +64,10 @@ const UserRequestInformationEmploymentPage = () => {
   const [isDuplicate, setIsDuplicate] = useState(false);
   const [provincesResData, setProvincesResData] = useState(null);
   const [cityResData, setCityResData] = useState(null);
+  const [resData, setResData] = useState(null);
   const [employmentTypeResData, setEmploymentTypeResData] = useState(null);
   const [proEmploymentTypeResData, setProEmploymentTypeResData] = useState(null);
+  const searchTimeout = useRef(null);
 
   const [selectedJobType, setSelectedJobType] = useState(null);
   const [customJobTypeTitle, setCustomJobTypeTitle] = useState("");
@@ -81,7 +84,21 @@ const UserRequestInformationEmploymentPage = () => {
   const mainListSchema = Yup.object({
     province: Yup.number().required("این فیلد الزامی است"),
     city: Yup.number().required("این فیلد الزامی است"),
-    employmentName: Yup.string().required("این فیلد الزامی است"),
+    employmentEngName: Yup.string()
+      .required("این فیلد الزامی است")
+      .matches(/^[A-Za-z0-9\s]+$/, "فقط حروف و اعداد انگلیسی مجاز است"),
+    employmentName: Yup.string()
+      .required("این فیلد الزامی است")
+      .test(
+        "agency-exists",
+        "نام مشابه موجود است",
+        function () {
+          if (agencySuggestions && agencySuggestions.length > 0) {
+            return false;
+          }
+          return true;
+        }
+      ),
     // employmentEnglishName: Yup.string().required("این فیلد الزامی است"),
     activityType: Yup.number().required("این فیلد الزامی است"),
     specializedEmploymentType: Yup.number().required("این فیلد الزامی است"),
@@ -94,16 +111,28 @@ const UserRequestInformationEmploymentPage = () => {
       then: (schema) => schema.required("این فیلد الزامی است"),
       otherwise: (schema) => schema.notRequired(),
     }),
-    siteAddress: Yup.string().required("این فیلد الزامی است"),
-    phone: Yup.string().required("این فیلد الزامی است"),
-    postCode: Yup.string().required("این فیلد الزامی است"),
+    siteAddress: Yup.string()
+      .trim()
+      .when([], {
+        is: () => Number(resData?.karyabiTypeCo) === 3,
+        then: (schema) =>
+          schema
+            .required("این فیلد الزامی است")
+            .matches(
+              /^(https?:\/\/)?(www\.)?[a-zA-Z0-9-]+\.[a-zA-Z]{2,}.*$/,
+              "فرمت آدرس سایت صحیح نیست"
+            ),
+        otherwise: (schema) => schema.notRequired(),
+      }),
+    phone: Yup.string().required("این فیلد الزامی است").matches(/^\d+$/, "فقط عدد مجاز است").max(11, "حداکثر ۱۱ رقم مجاز است"),
+    postCode: Yup.string().required("این فیلد الزامی است").matches(/^\d+$/, "فقط عدد مجاز است").max(10, "حداکثر ۱۰ رقم مجاز است"),
     adress: Yup.string().required("این فیلد الزامی است"),
   });
   const [mainListForm, setMainListForm] = useState({
     province: "",
     city: "",
     employmentName: "",
-    // employmentEnglishName: "",
+    employmentEngName: "",
     activityType: "",
     specializedEmploymentType: "",
     karyabiActionTypeNameDesc: "",
@@ -135,6 +164,7 @@ const UserRequestInformationEmploymentPage = () => {
 
           setMainListForm({
             employmentName: d.karyabiname || "",
+            employmentEngName: d.khCompanyName || "",
             activityType:
               d?.karyabiActionTypeName ?
                 d?.karyabiActionTypeName
@@ -160,6 +190,10 @@ const UserRequestInformationEmploymentPage = () => {
 
 
           });
+
+          setResData(res.data.data);
+          console.log('mmmmmmmm');
+          console.log(resData?.karyabiTypeCo);
         }
       } catch (error) {
         console.log("error in get:", error);
@@ -167,6 +201,33 @@ const UserRequestInformationEmploymentPage = () => {
     };
     fetchInitialData();
   }, [savedView]);
+
+  const searchAgencyNames = async (searchText, province, karyabiTypeCo) => {
+    try {
+      if (!searchText?.trim()) {
+        setAgencySuggestions([]);
+        return;
+      }
+
+      setAgencySearchLoading(true);
+
+      const res = await axiosReq(
+        `request/GetSimilarKaryabiNames?id=${savedView}&karyabiName=${encodeURIComponent(searchText)}&karyabiTypeCo=${karyabiTypeCo || ""}&ostanCode=${province || ""}`,
+        "get"
+      );
+
+      if (res?.status === 200 || res?.status === 204) {
+        setAgencySuggestions(res?.data?.data || []);
+      } else {
+        setAgencySuggestions([]);
+      }
+    } catch (err) {
+      console.error("❌ Error searching agency names:", err);
+      setAgencySuggestions([]);
+    } finally {
+      setAgencySearchLoading(false);
+    }
+  };
 
   const handlePostalCodeInquiry = async () => {
     try {
@@ -186,7 +247,7 @@ const UserRequestInformationEmploymentPage = () => {
 
         setPostalCodeInquiry(true);
       }
-              setPostalCodeInquiry(true);
+      setPostalCodeInquiry(true);
 
     } catch (err) {
       console.error("❌ postal code inquiry error:", err);
@@ -323,6 +384,7 @@ const UserRequestInformationEmploymentPage = () => {
         try {
           const payload = {
             addres: values.adress,
+            khCompanyName: values.employmentEngName,
             karyabiname: values.employmentName,
             tel: values.phone,
             website: values.siteAddress,
@@ -367,14 +429,17 @@ const UserRequestInformationEmploymentPage = () => {
         } = formik;
         const handleNextStep = async () => {
           const formErrors = await validateForm();
-console.log(formErrors)
+          console.log(formErrors)
           setTouched({
             sacrifice: true,
             province: true,
+            employmentEngName: true,
+            employmentName: true,
             city: true,
             phone: true,
             postCode: true,
             adress: true,
+            siteAddress: true,
           });
 
           if (Object.keys(formErrors).length === 0) {
@@ -426,7 +491,7 @@ console.log(formErrors)
 
             <div className="col-span-1 mt-[25px]">
               <MainInput2
-                disable={!values.province}
+                disable={!values?.province}
                 label={"شهرستان محل فعالیت"}
                 onClick={getProvincesList}
                 listBox={true}
@@ -441,9 +506,32 @@ console.log(formErrors)
               />
             </div>
 
-            <div className="col-span-1 mt-[25px] minxl:hidden" />
+            {/* <div className="col-span-1 mt-[25px] minxl:hidden" /> */}
             <div className="col-span-1 mt-[25px]">
               <MainInput2
+                label={"نام کاریابی (خارجی)"}
+                value={values.employmentEngName}
+                onChange={e => setFieldValue("employmentEngName", e.target.value)}
+                onBlur={() => setFieldTouched("employmentEngName", true)}
+                error={touched.employmentEngName && errors.employmentEngName}
+                holder={"Name in English"} />
+            </div>
+            <div className="col-span-1 mt-[25px]">
+              {/* <MainInput2
+                  disable={!values?.province}
+                  label={"نام کاریابی"}
+                  holder={"مثلا کاریابی نوین "}
+                  info={true}
+                  infoText={
+                    "به کاربردن اسامی مهاجرتی، بین الملل، توریستی، گردشگری و نظایر آن در این سامانه مجاز نیست!"
+                  }
+                  value={values.employmentName}
+                  onChange={e => setFieldValue("employmentName", e.target.value)}
+                  onBlur={() => setFieldTouched("employmentName", true)}
+                  error={touched.employmentName && errors.employmentName}
+                /> */}
+              <MainInput2
+                disable={!values?.province}
                 label={"نام کاریابی"}
                 holder={"مثلا کاریابی نوین "}
                 info={true}
@@ -451,10 +539,49 @@ console.log(formErrors)
                   "به کاربردن اسامی مهاجرتی، بین الملل، توریستی، گردشگری و نظایر آن در این سامانه مجاز نیست!"
                 }
                 value={values.employmentName}
-                onChange={e => setFieldValue("employmentName", e.target.value)}
+                onChange={e => {
+                  const value = e.target.value;
+                  setFieldValue("employmentName", value);
+
+                  if (searchTimeout.current) {
+                    clearTimeout(searchTimeout.current);
+                  }
+
+                  if (!value || value.trim().length < 2) {
+                    setAgencySuggestions([]);
+                    return;
+                  }
+
+                  searchTimeout.current = setTimeout(() => {
+                    searchAgencyNames(
+                      value,
+                      values.province,
+                      resData?.karyabiTypeCo
+                    );
+                  }, 500);
+                }}
                 onBlur={() => setFieldTouched("employmentName", true)}
                 error={touched.employmentName && errors.employmentName}
               />
+              {values.employmentName?.trim() && (
+                <div className="w-full z-40 max-h-[180px] overflow-y-scroll mt-2 bg-white border border-borderColor rounded-[8px] p-2 shadow-sm">
+                  {agencySearchLoading ? (
+                    <p className="text-[13px] text-gray-500 font-IRANYekanMedium">
+                      در حال جستجو...
+                    </p>
+                  ) : agencySuggestions?.length > 0 ? (
+                    <ul className="space-y-2">
+                      {agencySuggestions.map((item, index) => (
+                        <li
+                          key={index}
+                          className="text-[13px] text-[#444] font-IRANYekanMedium border-b last:border-b-0 pb-2 last:pb-0"
+                        >
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}</div>
+              )}
             </div>
 
 
@@ -674,6 +801,7 @@ console.log(formErrors)
               </div>
             )}
           </div>
+
         );
       }}
     </Formik>

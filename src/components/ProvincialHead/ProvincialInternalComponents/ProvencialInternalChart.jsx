@@ -88,8 +88,8 @@ const ProvencialInternalChart = ({ updateFilter, provincesResData, filterss, dat
       legendItems={legendItems}
       filters={filters}
       min={0}
-      max={110}
-      stepSize={10}
+      max={4000}
+      stepSize={100}
       stacked={false}
     />
   );

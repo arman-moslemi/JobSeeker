@@ -134,6 +134,13 @@ const UserRequestInformationPersonalPage = () => {
     const token = searchParams.get('token');
     const editId = searchParams.get('edit');
 
+    const handleDeleteDegree = (index) => {
+        setDegrees(prev => prev.filter((_, i) => i !== index));
+    };
+    const handleDeleteTechDegree = (index) => {
+        setTechDegrees(prev => prev.filter((_, i) => i !== index));
+    };
+
     useEffect(() => {
         if (editId) {
             document.cookie = `requestView=${editId}; path=/;`;
@@ -158,7 +165,9 @@ const UserRequestInformationPersonalPage = () => {
         province: Yup.number().required("این فیلد الزامی است"),
         city: Yup.number().required("این فیلد الزامی است"),
         shenasname: Yup.string().required("این فیلد الزامی است").matches(/^\d+$/, "فقط عدد مجاز است").max(10, "حداکثر ۱۰ رقم مجاز است"),
-        mobile: Yup.string().required("این فیلد الزامی است").matches(/^\d+$/, "فقط عدد مجاز است").max(11, "حداکثر ۱۱ رقم مجاز است"),
+        mobile: Yup.string()
+            .required("این فیلد الزامی است")
+            .matches(/^09\d{9}$/, "فرمت شماره صحیح نیست"),
     });
 
     const degreeSchema = Yup.object({
@@ -228,7 +237,7 @@ const UserRequestInformationPersonalPage = () => {
         getTechReligionList();
         getUserProvincesList();
         getTechProvincesList();
-    }, [resData?.name]);
+    }, []);
 
     // useEffect(() => {
     //     if (openDegree) {
@@ -308,11 +317,17 @@ const UserRequestInformationPersonalPage = () => {
                     secure: window.location.protocol === "https:",
                     sameSite: "Strict",
                 });
+                cookies.set("userKaryabiType", res.data.data?.karyabiType, {
+                    path: "/",
+                    secure: window.location.protocol === "https:",
+                    sameSite: "Strict",
+                });
                 cookies.set("userRahgiriCo", res.data.data?.rahgirico, {
                     path: "/",
                     secure: window.location.protocol === "https:",
                     sameSite: "Strict",
                 });
+                window.dispatchEvent(new Event("rahgiriUpdated"));
                 console.log('ccccccc');
                 console.log(res.data.data?.rahgirico);
                 getUserCityList(res.data.data?.city?.substring(0, 2) + "00000000")
@@ -389,7 +404,7 @@ const UserRequestInformationPersonalPage = () => {
                     maghtaTahsiliId: item.maghtaTahsili?.id,
                     maghtaTitle: item.maghtaTahsili?.title,
                     universityName: item.universityName,
-                    date: item.date,
+                    date: moment(item.date, "M/D/YYYY").locale("fa").format("YYYY/MM/DD"),
                     isMain: item.isMain,
                 }));
                 setDegrees(mappedUserDegrees);
@@ -400,7 +415,7 @@ const UserRequestInformationPersonalPage = () => {
                     maghtaTahsiliId: item.maghtaTahsili?.id,
                     maghtaTitle: item.maghtaTahsili?.title,
                     universityName: item?.universityName,
-                    date: item.date,
+                    date: moment(item.date, "M/D/YYYY").locale("fa").format("YYYY/MM/DD"),
                     isMain: item.isMain,
                 }));
                 setTechDegrees(mappedModirDegrees);
@@ -614,12 +629,13 @@ const UserRequestInformationPersonalPage = () => {
             maghtaTitle: degreeFormik.values.degree.name,   // فقط برای نمایش
             universityName: degreeFormik.values.university,
             date: degreeFormik.values.date,
+            isMain: false,
         };
 
         setDegrees(prev => [...prev, newDegree]);
         degreeFormik.resetForm();
     };
-    const tableData = degrees.map(item => ({
+    const tableData = degrees.map((item, index) => ({
         fieldOfStudy: (
             <p className="text-[14px] font-IRANYekanMedium">
                 {item.reshtehTitle}
@@ -639,6 +655,17 @@ const UserRequestInformationPersonalPage = () => {
             <p className="text-[14px] font-IRANYekanMedium">
                 {item.date}
             </p>
+        ),
+        Operation: (
+            <div className='flex justify-center pr-3'>
+                {item.isMain ?
+                    <p>----</p>
+                    :
+                    <button onClick={() => handleDeleteDegree(index)} className="w-[40px] h-[40px] rounded-full bg-lightRed flex justify-center items-center">
+                        <Trash />
+                    </button>
+                }
+            </div>
         ),
     }));
     const handleAddDegreeTechnical = async () => {
@@ -661,6 +688,7 @@ const UserRequestInformationPersonalPage = () => {
             maghtaTitle: degreeTechnicalFormik.values.degree.name,   // فقط برای نمایش
             universityName: degreeTechnicalFormik.values.university,
             date: degreeTechnicalFormik.values.date,
+            isMain: false,
         };
 
         // const newItem = {
@@ -697,7 +725,7 @@ const UserRequestInformationPersonalPage = () => {
         degreeTechnicalFormik.resetForm();
         // degreeTechnicalFormik.resetForm({ values: degreeTechnicalFormik.initialValues });
     };
-    const tableData2 = techDegrees?.map(item => ({
+    const tableData2 = techDegrees?.map((item, index) => ({
         fieldOfStudy: (
             <p className="text-[14px] font-IRANYekanMedium">
                 {item.reshtehTitle}
@@ -717,6 +745,17 @@ const UserRequestInformationPersonalPage = () => {
             <p className="text-[14px] font-IRANYekanMedium">
                 {item.date}
             </p>
+        ),
+        Operation: (
+            <div className='flex justify-center pr-3'>
+                {item.isMain ?
+                    <p>----</p>
+                    :
+                    <button onClick={() => handleDeleteTechDegree(index)} className="w-[40px] h-[40px] rounded-full bg-lightRed flex justify-center items-center">
+                        <Trash />
+                    </button>
+                }
+            </div>
         ),
     }));
 
@@ -888,7 +927,7 @@ const UserRequestInformationPersonalPage = () => {
                     } = formik;
 
                     const handleDegreeCheck = async () => {
-                        alert("ggg");
+
 
                         const userErrors = await validateForm();
 
@@ -984,7 +1023,7 @@ const UserRequestInformationPersonalPage = () => {
                             <div className="col-span-1 mt-[25px]">
 
                                 <MainInput2
-                                    // disable={!values.province?.id}
+                                    disable={!values?.province}
                                     label={'محل صدور (شهرستان) *'}
                                     listBox={true}
                                     value={userCityResData?.find(c => c?.id == values?.city) || null}
@@ -1061,7 +1100,7 @@ const UserRequestInformationPersonalPage = () => {
                             } = formik;
 
                             const handleTechDegreeCheck = async () => {
-                                alert('ggg');
+
                                 const techErrors = await validateForm();
                                 console.log(techErrors);
                                 setTouched(
