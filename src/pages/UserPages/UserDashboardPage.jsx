@@ -127,7 +127,7 @@ const UserDashboardPage = () => {
                     number: u.requestNumber,
                     requestType: u.requestType,
                     employmentType: u.karyabiType,
-                    date: moment(u.insertDate).locale("fa").format("jYYYY/jMM/jDD"),
+                    date: u.insertDate,
                     idm: u.idm,
 
                 }));
