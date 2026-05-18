@@ -48,8 +48,8 @@ const RequestsChart = ({ updateFilter, provincesResData, filterss, data }) => {
           listBox={true}
           listBoxHolder={'انتخاب کنید'}
           listItems={provincesResData}
-          value={provincesResData?.find(x => x.id === filterss.cityId)}
-          onChange={(item) => updateFilter('cityId', item.id)}
+          value={provincesResData?.find(x => x.id === filterss.city)}
+          onChange={(item) => updateFilter('city', item.id)}
         />
       </div>
 

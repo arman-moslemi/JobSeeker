@@ -97,7 +97,7 @@ const ProvincialDashboardPage = ({ mainRole }) => {
         getDashboardCountList();
         getNotices();
         getAdminLogin();
-    }, [filters.fromDate, filters.toDate, filters.city]);
+    }, [filters]);
 
 
 
