@@ -17,7 +17,7 @@ const UserSideBar = ({ setIsOpen, isOpen }) => {
 
 
     return (
-        <div className={` ${isOpen ? "b1115:absolute b1115:z-10 w-[310px] h-[850px]" : "b1115:hidden w-[390px] h-screen"} sticky  top-0  bg-darkBlue`}>
+        <div className={` ${isOpen ? "b1115:absolute b1115:z-10 w-[310px] h-full" : "b1115:hidden w-[390px] h-screen"} sticky  top-0  bg-darkBlue`}>
             <div onClick={() => setIsOpen(false)} className="hidden b1115:flex justify-end pt-2 pl-2 cursor-pointer "><X color={'#86BBD8'} /></div>
             <div className="w-full flex justify-center">
                 <img src={pic} alt="img" className="w-[170px] mt-[42px] mb-[10px]" />
@@ -116,7 +116,7 @@ const UserSideBar = ({ setIsOpen, isOpen }) => {
                 </li>
                 <li className="w-full h-[56px] rounded-[15px] mb-2 flex justify-start items-center px-3 bg-none">
                     <ExitIcon />
-                    <Link to={'/karyabiLogin'} className="mr-[15px] text-[16px] text-mainOrange font-IRANYekanMedium">خروج</Link>
+                    <Link to={'/'} className="mr-[15px] text-[16px] text-mainOrange font-IRANYekanMedium">خروج</Link>
                 </li>
 
             </ul>

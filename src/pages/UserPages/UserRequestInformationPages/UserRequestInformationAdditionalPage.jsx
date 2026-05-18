@@ -75,8 +75,8 @@ const UserRequestInformationAdditionalPage = () => {
         sacrifice: Yup.array(),
         province: Yup.number().required("این فیلد الزامی است"),
         city: Yup.number().required("این فیلد الزامی است"),
-        phone: Yup.string().required("این فیلد الزامی است"),
-        postCode: Yup.string().required("این فیلد الزامی است"),
+        phone: Yup.string().required("این فیلد الزامی است").matches(/^\d+$/, "فقط عدد مجاز است").max(11, "حداکثر ۱۱ رقم مجاز است"),
+        postCode: Yup.string().required("این فیلد الزامی است").matches(/^\d+$/, "فقط عدد مجاز است").max(10, "حداکثر ۱۰ رقم مجاز است"),
         adress: Yup.string().when("postCode", {
             is: (val) => !!val,
             then: (schema) =>
@@ -343,7 +343,7 @@ const UserRequestInformationAdditionalPage = () => {
                         </div>
                         <div className="col-span-1 mt-[25px]">
                             <MainInput2
-                                disable={!values.province}
+                                disable={!values?.province}
                                 onClick={getProvincesList}
                                 label={'شهرستان محل سکونت متقاضی'}
                                 listBox={true}

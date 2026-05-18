@@ -58,6 +58,7 @@ const RequestsChart = ({ updateFilter, provincesResData, filterss, data }) => {
           date={true}
           leftIcon={<Date />}
           label={'از تاریخ'}
+          defaultVal={filterss.fromDate}
           value={filterss.fromDate}
           onChange={(val) => updateFilter('fromDate', val)}
         />
@@ -68,6 +69,7 @@ const RequestsChart = ({ updateFilter, provincesResData, filterss, data }) => {
           date={true}
           leftIcon={<Date />}
           label={'تا تاریخ'}
+          defaultVal={filterss.toDate}
           value={filterss.toDate}
           onChange={(val) => updateFilter('toDate', val)}
         />
@@ -84,8 +86,8 @@ const RequestsChart = ({ updateFilter, provincesResData, filterss, data }) => {
       legendItems={legendItems}
       filters={filters}
       min={0}
-      max={110}
-      stepSize={10}
+      max={5000}
+      stepSize={50}
       stacked={false}
     />
 

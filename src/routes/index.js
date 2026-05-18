@@ -39,7 +39,7 @@ import {
     SetadDashboardPage, SetadChangePassPage, SignListPage, SetadStatisticalReportsPage, SetadForgetPass,
     SecurityDashboardPage, SecurityInternalRequests, CentralDashboardPage, CentralSubmittedAppeals,
     CentralSubmittedAppealsDetail, ProvincialMemberNewRequest, ProvincialMemberRequestDetail, ProvincialMemberRequestHistory,
-    SetadMessageDetail, SetadMessageList, KaryabiList, UserNewTicketPage, ProvincialHeadViewRequestsStepsPage
+    SetadMessageDetail, SetadMessageList, KaryabiList, UserNewTicketPage, ProvincialHeadViewRequestsStepsPage, UserRequestInformationForeign
 } from "../pages";
 import AdminLayout from "../layouts/AdminLayout";
 
@@ -142,6 +142,7 @@ export const router = createBrowserRouter([
                     { path: 'personal', element: <UserRequestInformationPersonalPage /> },
                     { path: 'uploadDocuments', element: <UserRequestInformationUploadDocumentsPage /> },
                     { path: 'form', element: <UserRequestInformationForm /> },
+                    { path: 'foreign', element: <UserRequestInformationForeign /> },
                 ],
             },
 

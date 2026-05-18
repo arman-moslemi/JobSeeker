@@ -6,8 +6,8 @@ const LoginNavbar = () => {
     return (
         <div className="w-[100%] h-[66px] flex justify-center items-start ">
             <div className="mt-[-6px] b1115:hidden">
-            <MainPic/>
-            
+                <MainPic />
+
             </div>
             <div className="h-[46px] mt-[-2px] w-full bg-navBlue shadow-navShadow b1115:flex hidden">
             </div>
@@ -21,15 +21,15 @@ const LoginNavbar = () => {
                 <Link to={'/faq'} className="font-IRANYekanMedium text-[14px] text-white hover:text-mainYellow">سوالات متداول</Link>
                 <p className="font-IRANYekanBold text-[16px] text-white mx-[35px] z940:mx-[25px] z940:sm:mx-3">.</p>
                 <Link to={'/contact-us'} className="font-IRANYekanMedium text-[14px] text-white hover:text-mainYellow">تماس با ما</Link>
-                
+
                 <p className="font-IRANYekanBold text-[16px] text-white mx-[35px] z940:mx-[25px] z940:sm:mx-3">.</p>
                 <Link className="font-IRANYekanMedium text-[14px] text-white hover:text-mainYellow " to={'/expertMainLogin'}>ورود کارشناس</Link>
                 <p className="font-IRANYekanBold text-[16px] text-white mx-[35px] z940:mx-[25px] z940:sm:mx-3">.</p>
-                <Link className="font-IRANYekanMedium text-[14px] text-white hover:text-mainYellow" to={'/karyabiLogin'}>ورود متقاضی</Link>
+                <Link className="font-IRANYekanMedium text-[14px] text-white hover:text-mainYellow" to={'/'}>ورود متقاضی</Link>
             </div>
 
         </div>
     );
-  };
-  
-  export default LoginNavbar;
+};
+
+export default LoginNavbar;

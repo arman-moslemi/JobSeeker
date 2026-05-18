@@ -105,11 +105,11 @@ const DashboardRequestRow = ({ mainData }) => {
         date: <p className="text-[15px] font-IRANYekanMedium">{data.date}</p>,
         status: <p className="text-[15px] font-IRANYekanMedium">{data.status}</p>,
         Operation: <div className='w-full'>{data.vaziatCo == 'D91' || data.vaziatCo == 'K91' ?
-            <div className='w-full flex justify-end '><button className='py-1 px-[12px] flex justify-center items-center bg-mainBlue rounded-[5px] shadow-mainBlueButtonShadow ' ><p className='text-[15px] text-white font-IRANYekanBold'>تکمیل مدارک</p></button></div>
+            <div className='w-full flex justify-end '><button onClick={() => navigate(`/user/requestInformation/uploadDocuments`)} className='py-1 px-[12px] flex justify-center items-center bg-mainBlue rounded-[5px] shadow-mainBlueButtonShadow ' ><p className='text-[15px] text-white font-IRANYekanBold'>تکمیل مدارک</p></button></div>
             : data.vaziatCo == 'D065' || data.vaziatCo == 'K065' ?
-                <div className='w-full flex justify-end '><button className='py-1 px-[12px] flex justify-center items-center bg-mainBlue rounded-[5px] shadow-mainBlueButtonShadow ' ><p className='text-[15px] text-white font-IRANYekanBold'>بارگزاری قبض مالیاتی</p></button></div>
+                <div className='w-full flex justify-end '><button onClick={() => navigate(`/user/requestInformation/uploadDocuments`)} className='py-1 px-[12px] flex justify-center items-center bg-mainBlue rounded-[5px] shadow-mainBlueButtonShadow ' ><p className='text-[15px] text-white font-IRANYekanBold'>بارگزاری قبض مالیاتی</p></button></div>
                 : data.vaziatCo == 'k055' ?
-                    <div className='w-full flex justify-end '><button className='py-1 px-[12px] flex justify-center items-center bg-mainBlue rounded-[5px] shadow-mainBlueButtonShadow ' ><p className='text-[15px] text-white font-IRANYekanBold'>بارگزاری ضمانت بانکی</p></button></div>
+                    <div className='w-full flex justify-end '><button onClick={() => navigate(`/user/requestInformation/uploadDocuments`)} className='py-1 px-[12px] flex justify-center items-center bg-mainBlue rounded-[5px] shadow-mainBlueButtonShadow ' ><p className='text-[15px] text-white font-IRANYekanBold'>بارگزاری ضمانت بانکی</p></button></div>
                     : <div className='w-full flex justify-end pl-[38px]'><p className="text-[15px] font-IRANYekanMedium">-----</p></div>
         }</div>,
     }));

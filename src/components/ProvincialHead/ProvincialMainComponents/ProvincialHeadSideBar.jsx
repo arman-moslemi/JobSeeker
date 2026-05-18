@@ -26,7 +26,7 @@ const ProvincialHeadSideBar = ({ setIsOpen, isOpen }) => {
     const [openOldRequests, setOpenOldRequests] = useState(false);
     const isRequestsActive = requestsPaths.includes(location.pathname);
     return (
-        <div className={`${isOpen ? "b1115:absolute b1115:z-10 w-[310px] h-[990px]" : "b1115:hidden w-[390px] h-screen"} top-0 sticky bg-darkBlue`}>
+        <div className={`${isOpen ? "b1115:absolute b1115:z-10 w-[310px] h-screen min-h-screen" : "b1115:hidden w-[390px] h-screen min-h-screen"} top-0 sticky bg-darkBlue`}>
             <div onClick={() => setIsOpen(false)} className="hidden b1115:flex justify-end pt-2 pl-2 cursor-pointer "><X color={'#86BBD8'} /></div>
             <div className="w-full flex justify-center">
                 <img src={pic} alt="img" className="w-[120px] mt-[20px] mb-[10px]" />
@@ -218,7 +218,7 @@ const ProvincialHeadSideBar = ({ setIsOpen, isOpen }) => {
 
                 <li className="w-full h-[56px] rounded-[15px] mb-2 flex justify-start items-center px-3 bg-none">
                     <ExitIcon />
-                    <Link to={'/karyabiLogin'} className="mr-[15px] text-[16px] text-mainOrange font-IRANYekanMedium">خروج</Link>
+                    <Link to={'/'} className="mr-[15px] text-[16px] text-mainOrange font-IRANYekanMedium">خروج</Link>
                 </li>
 
             </ul>

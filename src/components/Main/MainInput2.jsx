@@ -81,7 +81,7 @@ const MainInput2 = ({ label, leftIcon, necessary, disable, value, holder, listBo
                     <div className='relative'>
                         <div onClick={() => setInfoTap(prev => !prev)} className='mr-[2px] pt-[2px] cursor-pointer'><Info /></div>
                         {infoTap &&
-                            <div className='absolute -right-[6px]'>
+                            <div className='absolute -right-[6px] z-50'>
                                 <div className='pr-[7px]'><Triangle /></div>
                                 <div className='rounded-[10px] bg-mainOrange border-[1px] w-[400px] mt-[-1px] p-2'>
                                     <p className='text-[15px] text-white font-IRANYekanMedium'>{infoText}</p>
@@ -263,14 +263,14 @@ const MainInput2 = ({ label, leftIcon, necessary, disable, value, holder, listBo
                                                 </div>
 
                                                 {/* placeholder وقتی مقدار نداریم */}
-                                                {!value && (
+                                                {/* {!value && (
                                                     <span
                                                         className="absolute right-3 top-1/2 -translate-y-1/2 text-[#b3b3b3] font-IRANYekanMedium text-sm pointer-events-none"
                                                         dir="rtl"
                                                     >
                                                         انتخاب زمان
                                                     </span>
-                                                )}
+                                                )} */}
 
                                                 <TimePicker
                                                     portal={false}

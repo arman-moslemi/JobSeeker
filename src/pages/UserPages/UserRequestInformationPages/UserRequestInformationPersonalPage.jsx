@@ -317,6 +317,11 @@ const UserRequestInformationPersonalPage = () => {
                     secure: window.location.protocol === "https:",
                     sameSite: "Strict",
                 });
+                cookies.set("userKaryabiType", res.data.data?.karyabiType, {
+                    path: "/",
+                    secure: window.location.protocol === "https:",
+                    sameSite: "Strict",
+                });
                 cookies.set("userRahgiriCo", res.data.data?.rahgirico, {
                     path: "/",
                     secure: window.location.protocol === "https:",
@@ -922,7 +927,7 @@ const UserRequestInformationPersonalPage = () => {
                     } = formik;
 
                     const handleDegreeCheck = async () => {
-                        alert("ggg");
+
 
                         const userErrors = await validateForm();
 
@@ -1095,7 +1100,7 @@ const UserRequestInformationPersonalPage = () => {
                             } = formik;
 
                             const handleTechDegreeCheck = async () => {
-                                alert('ggg');
+
                                 const techErrors = await validateForm();
                                 console.log(techErrors);
                                 setTouched(

@@ -1,5 +1,6 @@
 import { RequestInformationMain, InitialReview, DefectReReview, TaxReceiptVerification, WorkplaceInfoReview } from "../../../components";
 import { useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import React, { useState, useEffect } from 'react';
 import { axiosReq } from "../../../commons/axiosReq";
 
@@ -26,6 +27,7 @@ const detailComponentsByType = {
 const ProvencialInternalInitialReviewDetail = () => {
     const { requestType, requestId } = useParams();
     const isDakheli = requestType?.startsWith("D") || false;
+    const navigate = useNavigate();
 
     const [data1, setData1] = useState(null);
     const [data2, setData2] = useState(null);
@@ -33,6 +35,10 @@ const ProvencialInternalInitialReviewDetail = () => {
     const [data4, setData4] = useState(null);
     const [data5, setData5] = useState(null);
     const [data6, setData6] = useState(null);
+
+    const [approveDate, setApproveDate] = useState("");
+    const [approveTime, setApproveTime] = useState("");
+    const [rejectText, setRejectText] = useState("");
 
 
     useEffect(() => {
@@ -124,6 +130,44 @@ const ProvencialInternalInitialReviewDetail = () => {
         }
     };
 
+    const handleApprove = async () => {
+        try {
+            const payload = {
+                date: approveDate,
+                time: approveTime,
+            };
+
+            const res = await axiosReq("status/Approve", "post", payload);
+            if (res?.status === 200 || res?.status === 201) {
+                alert("عملیات با موفقیت انجام شد");
+
+                navigate("/provincial/dashboard");
+            }
+
+            console.log("success:", res);
+        } catch (err) {
+            console.error("error:", err);
+        }
+    };
+    const handleReject = async () => {
+        try {
+            const payload = {
+                text: rejectText,
+            };
+
+            const res = await axiosReq("status/Reject", "post", payload);
+            if (res?.status === 200 || res?.status === 201) {
+                alert("عملیات با موفقیت انجام شد");
+
+                navigate("/provincial/dashboard");
+            }
+
+            console.log("success:", res);
+        } catch (err) {
+            console.error("error:", err);
+        }
+    };
+
 
     // بر اساس نوع درخواست، کامپوننت مناسب رو انتخاب می‌کنیم
     const DetailComponent =
@@ -137,9 +181,18 @@ const ProvencialInternalInitialReviewDetail = () => {
             </div>
             <div className="w-full bg-white rounded-[15px] py-[25px] mt-9">
                 {/* این بخش زیرش بر اساس requestType عوض میشه */}
-                {requestType === "K010" || requestType === "D010" ?
-                    <InitialReview />
-                    : null
+                {
+                    requestType === "K010" || requestType === "D010" ?
+                        <InitialReview handleApprove={handleApprove} handleReject={handleReject} data={data6} approveDate={approveDate} setApproveDate={setApproveDate} approveTime={approveTime} setApproveTime={setApproveTime} rejectText={rejectText} setRejectText={setRejectText} />
+                        : requestType === "K040" || requestType === "D040" ?
+                            <DefectReReview handleApprove={handleApprove} handleReject={handleReject} data={data6} approveDate={approveDate} setApproveDate={setApproveDate} approveTime={approveTime} setApproveTime={setApproveTime} rejectText={rejectText} setRejectText={setRejectText} />
+                            : requestType === "K052" || requestType === "D052" ?
+                                <WorkplaceInfoReview handleApprove={handleApprove} handleReject={handleReject} data={data6} approveDate={approveDate} setApproveDate={setApproveDate} approveTime={approveTime} setApproveTime={setApproveTime} rejectText={rejectText} setRejectText={setRejectText} />
+                                : requestType === "K060" ?
+                                    <InitialReview handleApprove={handleApprove} handleReject={handleReject} data={data6} approveDate={approveDate} setApproveDate={setApproveDate} approveTime={approveTime} setApproveTime={setApproveTime} rejectText={rejectText} setRejectText={setRejectText} />
+                                    : requestType === "K070" || requestType === "D070" ?
+                                        <InitialReview handleApprove={handleApprove} handleReject={handleReject} data={data6} approveDate={approveDate} setApproveDate={setApproveDate} approveTime={approveTime} setApproveTime={setApproveTime} rejectText={rejectText} setRejectText={setRejectText} />
+                                        : null
                 }
             </div>
         </div>
