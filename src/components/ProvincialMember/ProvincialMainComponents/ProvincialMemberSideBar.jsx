@@ -132,7 +132,7 @@ const ProvincialMemberSideBar = ({ setIsOpen, isOpen }) => {
 
                 <li className="w-full h-[56px] rounded-[15px] mb-2 flex justify-start items-center px-3 bg-none">
                     <ExitIcon />
-                    <Link to={'/karyabiLogin'} className="mr-[15px] text-[16px] text-mainOrange font-IRANYekanMedium">خروج</Link>
+                    <Link to={'/'} className="mr-[15px] text-[16px] text-mainOrange font-IRANYekanMedium">خروج</Link>
                 </li>
 
             </ul>

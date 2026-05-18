@@ -348,7 +348,7 @@ const UserProtestsPage = () => {
                 }}
               />
             </div>
-            <div className="col-span-1">
+            {/* <div className="col-span-1">
               <MainInput2
                 label={'وضعیت درخواست'}
                 listBox={true}
@@ -358,7 +358,7 @@ const UserProtestsPage = () => {
                 value={requestStatusResData?.find(x => x.id === filters.requestStatus)}
                 onChange={(item) => updateFilter('requestStatus', item.id)}
               />
-            </div>
+            </div> */}
             <div className="col-span-1">
               <MainInput2
                 date={true}

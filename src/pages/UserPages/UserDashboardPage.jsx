@@ -88,7 +88,7 @@ const UserDashboardPage = () => {
 
                 const list = response?.data?.data?.data ?? [];
                 const mapped = list.map((u, index) => ({
-                    title: u.info,
+                    title: u.vaziatName,
                     date: moment(u.dateIns).locale("fa").format("jYYYY/jMM/jDD"),
                 }));
 

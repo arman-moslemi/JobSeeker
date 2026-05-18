@@ -235,7 +235,7 @@ const MainInput2 = ({ label, leftIcon, necessary, disable, value, holder, listBo
                                                 id="test"
                                                 // defaultValue={selectedNumberOfContents ? moment(selectedNumberOfContents, "jYYYY/jMM/jDD").toDate() : new Date()}
                                                 // defaultValue={defaultVal ? moment(defaultVal, "jYYYY/jMM/jDD").toDate() : new Date()}
-                                                defaultValue={defaultVal ? moment(defaultVal, "jYYYY/jMM/jDD").toDate() : new Date()}
+                                                defaultValue={defaultVal ? moment(defaultVal, "jYYYY/jMM/jDD").toDate() : undefined}
                                                 onChange={(e) => onChange(formatDateTime(e.value))}
                                                 value={value}
                                                 inputClass="

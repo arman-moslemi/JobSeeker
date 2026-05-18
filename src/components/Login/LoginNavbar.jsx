@@ -25,7 +25,7 @@ const LoginNavbar = () => {
                 <p className="font-IRANYekanBold text-[16px] text-white mx-[35px] z940:mx-[25px] z940:sm:mx-3">.</p>
                 <Link className="font-IRANYekanMedium text-[14px] text-white hover:text-mainYellow " to={'/expertMainLogin'}>ورود کارشناس</Link>
                 <p className="font-IRANYekanBold text-[16px] text-white mx-[35px] z940:mx-[25px] z940:sm:mx-3">.</p>
-                <Link className="font-IRANYekanMedium text-[14px] text-white hover:text-mainYellow" to={'/karyabiLogin'}>ورود متقاضی</Link>
+                <Link className="font-IRANYekanMedium text-[14px] text-white hover:text-mainYellow" to={'/'}>ورود متقاضی</Link>
             </div>
 
         </div>
