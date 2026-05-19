@@ -308,7 +308,31 @@ const ProvincialDashboardPage = ({ mainRole }) => {
                     } />}
                     mainComponent={< ProvincialDashboardChart mainRole={mainRole} updateFilter={updateFilter} provincesResData={provincesResData} filterss={filters} data={data} />} /></div>
             }
-            {mainRole === "setad" ? null :
+            {mainRole === "setad" ? null : mainRole === "security" ?
+                <div className="grid grid-cols-2 h800:grid-cols-1 gap-5 mt-5">
+                    <div className="col-span-1">
+                        {dashboardCountData?.dakheli && dashboardCountData?.khareji ? <MainRequestCard
+                            title="تعداد درخواست کاریابی داخلی"
+                            subtitle={"تعداد پرونده :  " + dashboardCountData?.dakheli + "عدد"}
+                            icon={< SheetOk />}
+                            circleColor="bg-mainOrange"
+                            buttonLabel="مدیریت درخواست‌ها"
+                            buttonHref="/security/internal/dashboard" />
+                            : null}
+
+                    </div>
+                    <div className="col-span-1">
+                        {dashboardCountData?.dakheli && dashboardCountData?.khareji ? <MainRequestCard
+                            title="تعداد درخواست کاریابی خارجی"
+                            subtitle={"تعداد پرونده :  " + dashboardCountData?.khareji + "عدد"}
+                            icon={< SheetOk />}
+                            circleColor="bg-mainYellow"
+                            buttonLabel="مدیریت درخواست‌ها"
+                            buttonHref="/security/external/dashboard" />
+                            : null}
+                    </div>
+                </div>
+                :
                 <div className="grid grid-cols-2 h800:grid-cols-1 gap-5 mt-5">
                     <div className="col-span-1">
                         {dashboardCountData?.dakheli && dashboardCountData?.khareji ? <MainRequestCard
