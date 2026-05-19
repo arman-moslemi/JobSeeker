@@ -170,7 +170,7 @@ const RequestInformationUploadDocumentsPage = ({ data }) => {
         type: <p className="text-[14px] font-IRANYekanMedium">{item.fileShowName}</p>,
         Operation: <div className='flex justify-end items-center pl-[46px]'>
             <button onClick={() => download(item.fileName)} className='w-[30px] h-[30px] rounded-full bg-lightBlue flex justify-center items-center ml-[6px]'><Download /></button>
-            <button onClick={() => {item?.fileBase?setSignPreview(item?.fileBase)
+            <button onClick={() => {item?.fileBase?setSignPreview("data:image/{"+item.fileName+"};base64,"+item?.fileBase)
                 : loadSignatureImage(item.fileName); setShowPicModal(true); }} className='w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center ml-[6px]'><Eye color={'#F6AE2D'} /></button>
         </div>,
     })) || [];

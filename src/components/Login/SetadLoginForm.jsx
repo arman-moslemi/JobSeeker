@@ -183,6 +183,7 @@ const SetadLoginForm = ({ onForgotPassword }) => {
                 holder="********"
                 password={true}
                 value={values.password}
+                
                 min={8} max={12}
                 onChange={(e) =>
                   setFieldValue("password", (e.target.value || "").trim())
