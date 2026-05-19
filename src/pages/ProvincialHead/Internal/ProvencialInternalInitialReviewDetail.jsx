@@ -186,6 +186,7 @@ const ProvencialInternalInitialReviewDetail = ({ mainRole }) => {
                 {/* این کامپوننت همیشه ثابت می‌مونه */}
                 <RequestInformationMain requestType={requestType} isDakheli={isDakheli} data1={data1} data2={data2} data3={data3} data4={data4} data5={data5} data6={data6} />
             </div>
+            
             {mainRole === "security" ?
                 <div className="w-full bg-white rounded-[15px] py-[25px] mt-9">
                     {/* این بخش زیرش بر اساس requestType عوض میشه */}
@@ -193,6 +194,16 @@ const ProvencialInternalInitialReviewDetail = ({ mainRole }) => {
                         requestType === "K050" || requestType === "D050" ?
                             <InitialReview level={4} handleApprove={handleApprove} handleReject={handleReject} rejectText={rejectText} setRejectText={setRejectText} />
                             : null
+                    }
+                </div>
+                : mainRole === "central" ?
+                <div className="w-full bg-white rounded-[15px] py-[25px] mt-9">
+                    {/* این بخش زیرش بر اساس requestType عوض میشه */}
+                    {
+                        requestType === "K991" || requestType === "D991" ?
+                            <InitialReview level={5} handleApprove={handleApprove} handleReject={handleReject} rejectText={rejectText} setRejectText={setRejectText} />
+                           
+                                            : null
                     }
                 </div>
                 :

@@ -21,7 +21,7 @@ const CentralSideBar = ({ setIsOpen, isOpen }) => {
                 <img src={pic} alt="img" className="w-[170px] mt-[42px] mb-[36px]" />
             </div>
             <ul className="px-[20px]">
-                <li onClick={() => setIsOpen(false)} className="w-full h-[56px] mb-2">
+                {/* <li onClick={() => setIsOpen(false)} className="w-full h-[56px] mb-2">
                     {isActive("/central/dashboard") ?
                         <Link to="/central/dashboard" className="w-full h-full flex justify-start items-center px-3 bg-lightBlue rounded-[15px]">
                             <DashboardIcon color={"#33658A"} />
@@ -33,7 +33,7 @@ const CentralSideBar = ({ setIsOpen, isOpen }) => {
                             <p className="mr-[15px] text-[16px] text-white font-IRANYekanMedium hover:text-lightBlue">داشبورد</p>
                         </Link>
                     }
-                </li>
+                </li> */}
 
 
 

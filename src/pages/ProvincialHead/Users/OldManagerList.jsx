@@ -130,7 +130,8 @@ const OldManagerList = () => {
           <button
             type="button"
             className="w-[34px] h-[34px] rounded-full flex items-center justify-center bg-[#EEF4FF] hover:opacity-80"
-            onClick={() => { loadSignatureImage(m.signName); setShowPicModal(true); }}
+            // onClick={() => { loadSignatureImage(m.signName); setShowPicModal(true); }}
+            onClick={() => { setSignPreview(m.signName); setShowPicModal(true); }}
             title="نمایش امضاء"
           >
             🔍

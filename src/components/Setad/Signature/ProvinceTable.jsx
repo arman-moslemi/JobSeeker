@@ -75,7 +75,9 @@ const ProvinceTable = ({ provinceKey, provinceName }) => {
     setShowSignatureModal(true);
 console.log(manager)
     if (manager?.raw?.fileName) {
-      await loadSignatureImage(manager.raw.fileName);
+      // await loadSignatureImage(manager.raw.fileName);
+      setSignPreview(manager?.raw?.fileName)
+      
     }
   };
   const closeModal = () => {

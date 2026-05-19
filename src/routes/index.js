@@ -225,6 +225,7 @@ export const router = createBrowserRouter([
 
             { path: 'dashboard', element: <CentralDashboardPage /> },
             { path: 'submittedAppeals', element: <CentralSubmittedAppeals /> },
+            { path: 'request/:requestType/:requestId', element: <ProvencialInternalInitialReviewDetail mainRole={"central"} /> },
             { path: 'submittedAppeals/detail', element: <CentralSubmittedAppealsDetail /> },
             { path: 'requestsHistory', element: <SecurityRequestsHistory /> },
 

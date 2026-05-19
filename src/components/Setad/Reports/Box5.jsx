@@ -51,9 +51,9 @@ const Box5 = ({ provinceKey, provinceName }) => {
       const total = res?.data?.data?.count || 0;
 
       const mapped = apiData.map((item, index) => ({
-        row: (page - 1) * row + index + 1,
-        specialty: item.takhasosName,
-        count: item.count?.toLocaleString(),
+        row: <div className="flex justify-center"> <p className="font-IRANYekanBold">{(page - 1) * row + index + 1}</p></div>,
+        specialty:<div className="flex justify-center"> <p className="font-IRANYekanBold">{item.takhasosName}</p></div>,
+        count: <div className="flex justify-center"> <p className="font-IRANYekanBold">{item.count?.toLocaleString()}</p></div>,
       }));
 
       setRows(mapped);

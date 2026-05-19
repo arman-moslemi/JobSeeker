@@ -84,7 +84,7 @@ const UserDashboardPage = () => {
         try {
                 const cookies = new Cookies();
             
-            const response = await axiosReq("his/GetHisByUser?pageNumber=" + 1 + "&pageSize=" + 3 + "&vaziatCode=" + "" + "&startDate=" + "" + "&endDate=" + "" + "&nationalCode=" + cookies.get("userNationalCode") , "get");
+            const response = await axiosReq("his/GetHisByUser?pageNumber=" + 1 + "&pageSize=" + 10 + "&vaziatCode=" + "" + "&startDate=" + "" + "&endDate=" + "" + "&nationalCode=" + cookies.get("userNationalCode") , "get");
             console.log("Response from getNotificationData API:");
             console.log(response)
 
@@ -124,7 +124,7 @@ const UserDashboardPage = () => {
                     number: u.requestNumber,
                     requestType: u.requestType,
                     employmentType: u.karyabiType,
-                    date: moment(u.insertDate).locale("fa").format("jYYYY/jMM/jDD"),
+                    date: u.insertDate,
                     idm: u.idm,
                 }));
                 const mapped2 = list2.map((u, index) => ({
