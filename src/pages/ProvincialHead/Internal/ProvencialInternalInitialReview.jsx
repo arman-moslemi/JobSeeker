@@ -114,7 +114,8 @@ const tableColumns1 = [
         <p>ردیف</p>
       </div>
     )
-  }, {
+  },
+  {
     name: "fullName",
     title: (
       <div className="w-full flex justify-start">
@@ -291,7 +292,7 @@ const ProvencialInternalInitialReview = ({ isDakheli, mainRole }) => {
         setCount(response.data?.data?.count)
         const list = response?.data?.data?.data ?? [];
         const mapped = list.map((u, index) => ({
-          row: index + 1,
+          row: (page - 1) * row + index + 1,
           fullName: u.fullName,
           trackingCode: u.rahgiriCo,
           employmentType: u.karyabiType,

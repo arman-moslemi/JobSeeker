@@ -9,6 +9,7 @@ import { axiosReq } from "../../commons/axiosReq";
 import MainInput2 from "../Main/MainInput";
 import { Reload } from "../../assets/icons";
 import { apiUrl } from "../../commons/inFormTypes";
+import Eye from "../../assets/icons/UserIcon/Eye";
 
 // نرمال‌سازی ارقام فارسی/عربی به انگلیسی
 const normalizeDigits = (val = "") =>
@@ -181,7 +182,8 @@ const SetadLoginForm = ({ onForgotPassword }) => {
               <MainInput2
                 label="رمز عبور"
                 holder="********"
-                password={true}
+                password
+                leftIcon={<Eye />}
                 value={values.password}
                 
                 min={8} max={12}

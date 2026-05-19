@@ -563,25 +563,26 @@ const UserRequestInformationEmploymentPage = () => {
                 onBlur={() => setFieldTouched("employmentName", true)}
                 error={touched.employmentName && errors.employmentName}
               />
-              {values.employmentName?.trim() && (
-                <div className="w-full z-40 max-h-[180px] overflow-y-scroll mt-2 bg-white border border-borderColor rounded-[8px] p-2 shadow-sm">
-                  {agencySearchLoading ? (
-                    <p className="text-[13px] text-gray-500 font-IRANYekanMedium">
-                      در حال جستجو...
-                    </p>
-                  ) : agencySuggestions?.length > 0 ? (
-                    <ul className="space-y-2">
-                      {agencySuggestions.map((item, index) => (
-                        <li
-                          key={index}
-                          className="text-[13px] text-[#444] font-IRANYekanMedium border-b last:border-b-0 pb-2 last:pb-0"
-                        >
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}</div>
-              )}
+              {values.employmentName?.trim().length >= 2 &&
+                agencySuggestions?.length > 0 && (
+                  <div className="w-full z-40 max-h-[180px] overflow-y-scroll mt-2 bg-white border border-borderColor rounded-[8px] p-2 shadow-sm">
+                    {agencySearchLoading ? (
+                      <p className="text-[13px] text-gray-500 font-IRANYekanMedium">
+                        در حال جستجو...
+                      </p>
+                    ) : agencySuggestions?.length > 0 ? (
+                      <ul className="space-y-2">
+                        {agencySuggestions.map((item, index) => (
+                          <li
+                            key={index}
+                            className="text-[13px] text-[#444] font-IRANYekanMedium border-b last:border-b-0 pb-2 last:pb-0"
+                          >
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}</div>
+                )}
             </div>
 
 

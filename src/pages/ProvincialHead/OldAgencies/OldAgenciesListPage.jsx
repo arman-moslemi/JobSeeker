@@ -35,22 +35,22 @@ const tableColumns1 = [
       </div>
     ),
   },
-  // {
-  //   name: "employmentType",
-  //   title: (
-  //     <div className="w-full flex justify-center">
-  //       <p>نوع کاریابی</p>
-  //     </div>
-  //   ),
-  // },
-  // {
-  //   name: "requestType",
-  //   title: (
-  //     <div className="w-full flex justify-center">
-  //       <p>نوع تعیین شده</p>
-  //     </div>
-  //   ),
-  // },
+  {
+    name: "employmentType",
+    title: (
+      <div className="w-full flex justify-center">
+        <p>نوع کاریابی</p>
+      </div>
+    ),
+  },
+  {
+    name: "requestType",
+    title: (
+      <div className="w-full flex justify-center">
+        <p>نوع درخواست </p>
+      </div>
+    ),
+  },
   {
     name: "personType",
     title: (
@@ -226,17 +226,17 @@ const OldAgenciesListPage = () => {
             </div>
           ),
 
-          // employmentType: (
-          //   <div className="w-full flex justify-center">
-          //     <p>{ getEmploymentTypeName(u.karyabiTypeId)}</p>
-          //   </div>
-          // ),
+          employmentType: (
+            <div className="w-full flex justify-center">
+              <p>{u.karyabiType}</p>
+            </div>
+          ),
 
-          // requestType: (
-          //   <div className="w-full flex justify-center">
-          //     <p>{u.requestType || "-"}</p>
-          //   </div>
-          // ),
+          requestType: (
+            <div className="w-full flex justify-center">
+              <p>{u.requestType || "-"}</p>
+            </div>
+          ),
 
           personType: (
             <div className="w-full flex justify-center">
@@ -269,20 +269,10 @@ const OldAgenciesListPage = () => {
           // ),
 
           status: (
-                            <div className="w-full flex justify-center">
+            <div className="w-full flex justify-center">
 
-           { u.vaziat ?
-
-                <p className="px-3 py-[5px] min-w-[80px] rounded-full bg-[#D4F5D7] text-[#167B1B] text-[13px] font-IRANYekanBold">
-                  تایید شده
-                </p>
-          :
-              u.vaziat == false ?
-
-                  <p className="px-3 py-[5px] min-w-[80px]  rounded-full bg-lightRed text-darkRed text-[13px] font-IRANYekanBold">
-                    رد شده
-                  </p>
-                :
+              {
+                u.vaziatCode == null ?
                   <button
                     onClick={() =>
                       navigate(`/provincial/oldAgenciesList/detail/${u.id}`)
@@ -291,8 +281,22 @@ const OldAgenciesListPage = () => {
                   >
                     اعلام نظر
                   </button>
-        }
-                </div>
+
+                  :
+                  u.vaziatCode == 0 ?
+
+                    <p className="px-3 py-[5px] min-w-[80px]  rounded-full bg-lightRed text-darkRed text-[13px] font-IRANYekanBold">
+                      {u.vaziatName}
+                    </p>
+                    :
+
+
+                    <p className="px-3 py-[5px] min-w-[80px] rounded-full bg-[#D4F5D7] text-[#167B1B] text-[13px] font-IRANYekanBold">
+                      {u.vaziatName}
+
+                    </p>
+              }
+            </div>
 
           ),
 
@@ -381,7 +385,7 @@ const OldAgenciesListPage = () => {
       console.error("Error downloading file:", error);
     }
   };
- 
+
   // useEffect(() => {
   //   getEmploymentTypeList();
   // }, [getEmploymentTypeList]);

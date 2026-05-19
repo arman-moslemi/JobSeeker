@@ -184,7 +184,7 @@ const ProvencialInternalInitialReviewDetail = ({ mainRole }) => {
         <div className="w-full pt-[32px] px-[23px]">
             <div className="w-full bg-white rounded-[15px] pb-[50px]">
                 {/* این کامپوننت همیشه ثابت می‌مونه */}
-                <RequestInformationMain isDakheli={isDakheli} data1={data1} data2={data2} data3={data3} data4={data4} data5={data5} data6={data6} />
+                <RequestInformationMain requestType={requestType} isDakheli={isDakheli} data1={data1} data2={data2} data3={data3} data4={data4} data5={data5} data6={data6} />
             </div>
             
             {mainRole === "security" ?

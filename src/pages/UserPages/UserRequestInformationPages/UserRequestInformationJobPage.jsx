@@ -27,7 +27,11 @@ const UserRequestInformationJobPage = () => {
         servicePlace: Yup.string().required("این فیلد الزامی است"),
         servicePlaceType: Yup.string().required("این فیلد الزامی است"),
         startDate: Yup.string().required("این فیلد الزامی است"),
-        endDate: Yup.string().required("این فیلد الزامی است"),
+        endDate: Yup.string().when("busyWorking", {
+            is: false, // اگر مشغول به کار نیست
+            then: (schema) => schema.required("این فیلد الزامی است"),
+            otherwise: (schema) => schema.notRequired(), // وقتی busyWorking = true باشد
+        }),
         busyWorking: Yup.boolean(),
     });
     // const [mainListForm, setMainListForm] = useState({
@@ -103,10 +107,10 @@ const UserRequestInformationJobPage = () => {
                     setLoading(false)
                     // mainListFormik.setFieldValue("endDate", d?.endDate || "");
                 }
-                                                setLoading(false)
+                setLoading(false)
 
             } catch (error) {
-                                setLoading(false)
+                setLoading(false)
 
                 console.error("❌ error fetching job data:", error);
             }

@@ -252,49 +252,52 @@ const RequestInformationPersonalView = ({ data }) => {
       </div>
 
       {/* بخش نماینده فنی – در حالت ویو، بدون دکمه‌ها */}
-      <div className="w-full border-t-[1px] border-borderColor pt-3">
-        <div className="w-full p-5">
-          <p className="text-[18px] font-IRANYekanExtra mb-4">
-            اطلاعات هویتی نماینده فنی
-          </p>
-          <div className="px-[80px] grid grid-cols-3 gap-3">
-            <div className="col-span-1 mt-[30px]">
-              <MainInput2 label={"نام "} value={data?.modirCodeMelli} disable={true} />
-            </div>
-            <div className="col-span-1 mt-[30px]">
-              <MainInput2
-                label={"نام خانوادگی "}
-                value={data?.modirCodeMelli}
-                disable={true}
-              />
-            </div>
-            <div className="col-span-1 mt-[30px]">
-              <MainInput2
-                label={"شماره ملی "}
-                value={data?.modirCodeMelli}
-                disable={true}
-              />
-            </div>
-            <div className="col-span-1 mt-[25px]">
-              <MainInput2
-                label={"شماره تلفن همراه "}
-                value={data?.modirMobile}
-                disable={true}
-              />
-            </div>
-          </div>
-
-          {/* لیست مدارک تحصیلی نماینده فنی - فقط ویو */}
-          <div className="col-span-3 mt-[40px] px-[28px]">
-            <p className="text-[18px] font-IRANYekanExtra mb-[11px]">
-              لیست مدارک تحصیلی نماینده فنی
+      {data?.modirName || data?.modirFamily || data?.modirCodeMelli || data?.modirMobile ?
+        <div className="w-full border-t-[1px] border-borderColor pt-3">
+          <div className="w-full p-5">
+            <p className="text-[18px] font-IRANYekanExtra mb-4">
+              اطلاعات هویتی نماینده فنی
             </p>
-            <div className="w-full">
-              <DashboardTable1 data={tableDataModir} columns={tableColumns1} />
+            <div className="px-[80px] grid grid-cols-3 gap-3">
+              <div className="col-span-1 mt-[30px]">
+                <MainInput2 label={"نام "} value={data?.modirName} disable={true} />
+              </div>
+              <div className="col-span-1 mt-[30px]">
+                <MainInput2
+                  label={"نام خانوادگی "}
+                  value={data?.modirFamily}
+                  disable={true}
+                />
+              </div>
+              <div className="col-span-1 mt-[30px]">
+                <MainInput2
+                  label={"شماره ملی "}
+                  value={data?.modirCodeMelli}
+                  disable={true}
+                />
+              </div>
+              <div className="col-span-1 mt-[25px]">
+                <MainInput2
+                  label={"شماره تلفن همراه "}
+                  value={data?.modirMobile}
+                  disable={true}
+                />
+              </div>
+            </div>
+
+            {/* لیست مدارک تحصیلی نماینده فنی - فقط ویو */}
+            <div className="col-span-3 mt-[40px] px-[28px]">
+              <p className="text-[18px] font-IRANYekanExtra mb-[11px]">
+                لیست مدارک تحصیلی نماینده فنی
+              </p>
+              <div className="w-full">
+                <DashboardTable1 data={tableDataModir} columns={tableColumns1} />
+              </div>
             </div>
           </div>
         </div>
-      </div>
+        : null
+      }
 
 
     </div>
