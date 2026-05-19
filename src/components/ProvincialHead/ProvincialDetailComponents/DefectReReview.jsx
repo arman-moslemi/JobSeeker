@@ -1,18 +1,19 @@
-import {useState} from "react";
-import {UploadFile, MainButton, MainInput2, MainRadioInput} from "../../../components";
+import { useState } from "react";
+import { UploadFile, MainButton, MainInput2, MainRadioInput } from "../../../components";
 import Date from "../../../assets/icons/UserIcon/Date";
-const DefectReReview = () => {
+const DefectReReview = ({ handleApprove, handleReject, rejectText, setRejectText, files, setFiles }) => {
     const [decision,
         setDecision] = useState("");
     const [approveDate,
         setApproveDate] = useState(null);
-    const [rejectText,
-        setRejectText] = useState("");
+
     const handleRadioChange = (value) => {
         setDecision(value); // value یکی از "approved" یا "rejected"
     };
     const agreeCount = 4;
     const disagreeCount = 1;
+    const [trueVote, setTrueVote] = useState("");
+    const [falseVote, setFalseVote] = useState("");
     return (
 
         <div className="border-t border-t-lightBlue py-4 mt-[50px]">
@@ -45,7 +46,7 @@ const DefectReReview = () => {
                                         stroke="#33658A"
                                         stroke-width="2"
                                         stroke-linecap="round"
-                                        stroke-linejoin="round"/>
+                                        stroke-linejoin="round" />
                                 </svg>
 
                                 <span className="font-IRANYekanMedium mr-4">
@@ -60,7 +61,7 @@ const DefectReReview = () => {
                             <span className="font-IRANYekanBold mb-2">
                                 بارگذاری فایل صورتجلسه
                             </span>
-                            <UploadFile small/>
+                            <UploadFile setFile={setFiles} small />
                         </div>
                     </div>
                 </div>
@@ -80,22 +81,33 @@ const DefectReReview = () => {
                         </div>
 
                         {/* ردیف موافق */}
-                        <div className="flex border-t border-borderColor py-2 px-3">
+                        <div className="flex items-center border-t border-borderColor py-2 px-3">
                             <div className="w-1/2 text-right font-IRANYekanMedium text-[14px]">
                                 تعداد آراء موافق
+
                             </div>
                             <div className="w-1/2 text-center font-IRANYekanExtra text-[15px]">
-                                {agreeCount}
+                                <MainInput2
+                                    value={trueVote}
+                                    onChange={(e) => {
+                                        if (/^\d*$/.test(e.target.value)) {
+                                            setTrueVote(e.target.value);
+                                        }
+                                    }}
+                                />
                             </div>
                         </div>
 
                         {/* ردیف مخالف */}
-                        <div className="flex border-t border-borderColor py-2 px-3">
+                        <div className="flex items-center border-t border-borderColor py-2 px-3">
                             <div className="w-1/2 text-right font-IRANYekanMedium text-[14px]">
                                 تعداد آراء مخالف
                             </div>
                             <div className="w-1/2 text-center font-IRANYekanExtra text-[15px]">
-                                {disagreeCount}
+                                <MainInput2
+                                    value={falseVote}
+                                    onChange={(e) => setFalseVote(e.target.value)}
+                                />
                             </div>
                         </div>
                     </div>
@@ -106,22 +118,25 @@ const DefectReReview = () => {
                     </span>
                 </div>
                 <MainRadioInput radioName={"finalDecision"} onChange={handleRadioChange} // ✅ این‌بار تابع
-                    selectedValue={decision} text1={"مورد تایید است"} text2={"مورد تایید نیست"} value1={"approved"} value2={"rejected"} smallBlack={true}/>
+                    selectedValue={decision} text1={"مورد تایید است"} text2={"مورد تایید نیست"} value1={"approved"} value2={"rejected"} smallBlack={true} />
             </div>
             {/* اگر تایید شد → اینپوت تاریخ */}
-            {decision === "approved" && (
+            {(decision === "approved" && trueVote && falseVote && Number(trueVote) > Number(falseVote)) && (
 
                 <div className="w-[220px]">
-                    <MainButton
-                        label={'ثبت و ارسال برای متقاضی'}
-                        bgColor="bg-mainOrange"
-                        className="mr-[70px] mt-[10px]"/>
+                    {files ?
+                        <MainButton
+                            onClick={handleApprove}
+                            label={'ثبت و ارسال برای متقاضی'}
+                            bgColor="bg-mainOrange"
+                            className="mr-[70px] mt-[10px]" />
+                        : null}
 
                 </div>
             )}
 
             {/* اگر عدم تایید شد → تکست باکس توضیح */}
-            {decision === "rejected" && (
+            {(decision === "rejected" && trueVote && falseVote && Number(falseVote) > Number(trueVote)) && (
                 <div className="my-4 w-[90%] mx-auto ">
                     <p className="font-IRANYekanBold text-[14px] mb-2">
                         علت عدم تایید
@@ -130,9 +145,11 @@ const DefectReReview = () => {
                         className="w-full h-[80px] mb-4 border border-borderColor rounded-[8px] p-2 text-[13px] font-IRANYekanMedium focus:outline-none focus:border-mainBlue"
                         placeholder="علت عدم تایید را وارد کنید..."
                         value={rejectText}
-                        onChange={(e) => setRejectText(e.target.value)}/>
+                        onChange={(e) => setRejectText(e.target.value)} />
                     <div className="w-[200px]">
-                        <MainButton label={'ثبت و ارسال'} bgColor="bg-mainOrange" className=""/>
+                        {rejectText && files ?
+                            <MainButton onClick={handleReject} label={'ثبت و ارسال'} bgColor="bg-mainOrange" className="" />
+                            : null}
                     </div>
 
                 </div>

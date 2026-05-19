@@ -39,6 +39,7 @@ const ProvencialInternalInitialReviewDetail = () => {
     const [approveDate, setApproveDate] = useState("");
     const [approveTime, setApproveTime] = useState("");
     const [rejectText, setRejectText] = useState("");
+    const [files, setFiles] = useState();
 
 
     useEffect(() => {
@@ -130,11 +131,15 @@ const ProvencialInternalInitialReviewDetail = () => {
         }
     };
 
+    const formattedTime = `${String(approveTime.hour).padStart(2, "0")}:${String(approveTime.minute).padStart(2, "0")}`;
+    const dateTime = `${approveDate}T${formattedTime}`;
+
     const handleApprove = async () => {
         try {
             const payload = {
-                date: approveDate,
-                time: approveTime,
+                idMoteghazi: requestId,
+                dateLetter: dateTime,
+                file: files,
             };
 
             const res = await axiosReq("status/Approve", "post", payload);
@@ -152,7 +157,9 @@ const ProvencialInternalInitialReviewDetail = () => {
     const handleReject = async () => {
         try {
             const payload = {
-                text: rejectText,
+                idMoteghazi: requestId,
+                userMessage: rejectText,
+                file: files,
             };
 
             const res = await axiosReq("status/Reject", "post", payload);
@@ -185,13 +192,13 @@ const ProvencialInternalInitialReviewDetail = () => {
                     requestType === "K010" || requestType === "D010" ?
                         <InitialReview handleApprove={handleApprove} handleReject={handleReject} data={data6} approveDate={approveDate} setApproveDate={setApproveDate} approveTime={approveTime} setApproveTime={setApproveTime} rejectText={rejectText} setRejectText={setRejectText} />
                         : requestType === "K040" || requestType === "D040" ?
-                            <DefectReReview handleApprove={handleApprove} handleReject={handleReject} data={data6} approveDate={approveDate} setApproveDate={setApproveDate} approveTime={approveTime} setApproveTime={setApproveTime} rejectText={rejectText} setRejectText={setRejectText} />
+                            <DefectReReview handleApprove={handleApprove} handleReject={handleReject} rejectText={rejectText} setRejectText={setRejectText} files={files} setFiles={setFiles} />
                             : requestType === "K052" || requestType === "D052" ?
-                                <WorkplaceInfoReview handleApprove={handleApprove} handleReject={handleReject} data={data6} approveDate={approveDate} setApproveDate={setApproveDate} approveTime={approveTime} setApproveTime={setApproveTime} rejectText={rejectText} setRejectText={setRejectText} />
+                                <WorkplaceInfoReview handleApprove={handleApprove} data={data4} handleReject={handleReject} rejectText={rejectText} setRejectText={setRejectText} />
                                 : requestType === "K060" ?
-                                    <InitialReview handleApprove={handleApprove} handleReject={handleReject} data={data6} approveDate={approveDate} setApproveDate={setApproveDate} approveTime={approveTime} setApproveTime={setApproveTime} rejectText={rejectText} setRejectText={setRejectText} />
+                                    <InitialReview level={2} handleApprove={handleApprove} handleReject={handleReject} data={data6} approveDate={approveDate} setApproveDate={setApproveDate} approveTime={approveTime} setApproveTime={setApproveTime} rejectText={rejectText} setRejectText={setRejectText} />
                                     : requestType === "K070" || requestType === "D070" ?
-                                        <InitialReview handleApprove={handleApprove} handleReject={handleReject} data={data6} approveDate={approveDate} setApproveDate={setApproveDate} approveTime={approveTime} setApproveTime={setApproveTime} rejectText={rejectText} setRejectText={setRejectText} />
+                                        <InitialReview level={3} handleApprove={handleApprove} handleReject={handleReject} data={data6} approveDate={approveDate} setApproveDate={setApproveDate} approveTime={approveTime} setApproveTime={setApproveTime} rejectText={rejectText} setRejectText={setRejectText} />
                                         : null
                 }
             </div>
