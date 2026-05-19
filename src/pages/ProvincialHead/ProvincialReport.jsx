@@ -13,6 +13,9 @@ const tableColumns = [
   { name: "nationalCode", title: <div className="w-full flex justify-center"><p>کد ملی</p></div> },
   { name: "agencyName", title: <div className="w-full flex justify-center"><p>نام کاریابی</p></div> },
   { name: "city", title: <div className="w-full flex justify-center"><p>شهرستان</p></div> },
+  { name: "karyabiType", title: <div className="w-full flex justify-center"><p>نوع کاریابی</p></div> },
+  { name: "lastModidiedDate", title: <div className="w-full flex justify-center"><p>تاریخ آخرین تغییر</p></div> },
+  { name: "lastVaziat", title: <div className="w-full flex justify-center"><p>وضعیت</p></div> },
 ];
 
 const baseRows = [
@@ -81,6 +84,9 @@ const ProvincialReport = () => {
           nationalCode: u.nationalCode,
           agencyName: u.karyabiName,
           city: u.shahrestanName,
+          karyabiType: u.karyabiType,
+          lastModidiedDate: u.lastModidiedDate,
+          lastVaziat: u.lastVaziat,
         }));
 
         setTableData(mapped);
@@ -116,6 +122,15 @@ const ProvincialReport = () => {
     ),
     city: (
       <div className="w-full flex justify-center"><p>{row.city}</p></div>
+    ),
+    karyabiType: (
+      <div className="w-full flex justify-center"><p>{row.karyabiType}</p></div>
+    ),
+    lastModidiedDate: (
+      <div className="w-full flex justify-center"><p>{row.lastModidiedDate}</p></div>
+    ),
+    lastVaziat: (
+      <div className="w-full flex justify-center"><p>{row.lastVaziat}</p></div>
     ),
   }));
 

@@ -21,10 +21,10 @@ const UserNoticesPage = () => {
 
     const getNotices = async () => {
         try {
-                        const cookies = new Cookies();
-                        const userNationalCode = cookies.get("userNationalCode");
+            const cookies = new Cookies();
+            const userNationalCode = cookies.get("userNationalCode");
             setLoading(true);
-            const res = await axiosReq("his/GetHisByUser?pageNumber=" + page + "&pageSize=" + row + "&nationalCode=" + userNationalCode+"&type="+active, "get");
+            const res = await axiosReq("his/GetHisByUser?pageNumber=" + page + "&pageSize=" + row + "&nationalCode=" + userNationalCode + "&type=" + active, "get");
             if (res?.status === 200 || res?.status === 204) {
                 setNotices(res?.data?.data?.data || []);
                 setCount(res?.data?.data?.count || 0);
@@ -38,7 +38,7 @@ const UserNoticesPage = () => {
 
     useEffect(() => {
         getNotices();
-    }, [page,active]);
+    }, [page, active]);
 
     const totalPages = Math.ceil(count / row);
 
@@ -106,7 +106,7 @@ const UserNoticesPage = () => {
                             date="1404/05/28"
                             time="13:50"
                             type="کاریابی داخلی-فیزیکی"
-                            text="درخواست شما به دلیل عدم بارگزاری صحیح مدارک رد شد."
+                            text="درخواست شما به دلیل عدم بارگذاری صحیح مدارک رد شد."
                         /></div>
                         <div className="col-span-1"><UserNoticesBox
                             icon={<div className="w-[48px] h-[48px] rounded-full bg-lightYellow flex justify-center items-center"><NoticBell /></div>}
@@ -153,30 +153,30 @@ const UserNoticesPage = () => {
                     </button>
 
                 </div> */}
-   <div className="flex justify-center items-center mt-8 gap-2 font-IRANYekanMedium">
+                <div className="flex justify-center items-center mt-8 gap-2 font-IRANYekanMedium">
 
-                            <p className="text-sm text-right pr-4 mx-2">
-                                {((page - 1) * row) + 1}-{count < row * page ? count : row * page} از {count}
-                            </p>
-                            <div className="flex mr-2">
-                                <button
-                                    className="w-[38px] h-[38px] bg-lightBlue rounded-[10px] flex justify-center items-center disabled:opacity-40"
-                                    onClick={() => setPage && setPage(page + 1)}
-                                    disabled={count <= row * page}
-                                >
-                                    <TableRight />
-                                </button>
+                    <p className="text-sm text-right pr-4 mx-2">
+                        {((page - 1) * row) + 1}-{count < row * page ? count : row * page} از {count}
+                    </p>
+                    <div className="flex mr-2">
+                        <button
+                            className="w-[38px] h-[38px] bg-lightBlue rounded-[10px] flex justify-center items-center disabled:opacity-40"
+                            onClick={() => setPage && setPage(page + 1)}
+                            disabled={count <= row * page}
+                        >
+                            <TableRight />
+                        </button>
 
-                                <button
-                                    className="w-[38px] h-[38px] bg-mainBlue rounded-[10px] flex justify-center items-center mr-2 disabled:opacity-40"
-                                    onClick={() => setPage && setPage(page - 1)}
-                                    disabled={page === 1}
-                                >
-                                    <TableLeft />
-                                </button>
+                        <button
+                            className="w-[38px] h-[38px] bg-mainBlue rounded-[10px] flex justify-center items-center mr-2 disabled:opacity-40"
+                            onClick={() => setPage && setPage(page - 1)}
+                            disabled={page === 1}
+                        >
+                            <TableLeft />
+                        </button>
 
-                            </div>
-                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     )

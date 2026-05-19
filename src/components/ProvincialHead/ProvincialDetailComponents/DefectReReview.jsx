@@ -21,8 +21,8 @@ const DefectReReview = ({ handleApprove, handleReject, rejectText, setRejectText
 
                 <div className="mb-[20px]">
                     <span className="font-IRANYekanExtra text-[16px] text-black mt-[50px]">
-                        لازم است صورتجلسه را در قالب استاندارد نوشته و بارگزاری کنید. در ابتدا قالب
-                        استاندارد را دانلود کرده و پس از تکمیل آن نسخه‌نهایی را بارگزاری کنید.
+                        لازم است صورتجلسه را در قالب استاندارد نوشته و بارگذاری کنید. در ابتدا قالب
+                        استاندارد را دانلود کرده و پس از تکمیل آن نسخه‌نهایی را بارگذاری کنید.
                     </span>
                 </div>
                 <div className="grid grid-cols-2 w-[100%] mx-auto

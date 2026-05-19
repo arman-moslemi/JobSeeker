@@ -99,7 +99,7 @@ const SecurityDashboardChart = () => {
       legendItems={legendItems}
       filters={filters}
       min={0}
-      max={5000}
+      max={2000}
       stepSize={50}
       stacked={false}
     />

@@ -75,7 +75,7 @@ const UserRequestInformationTopBar = () => {
                 } */}
                 <li className={`col-span-1 sm:col-span-2 sm:p365:col-span-3 rounded-t-[10px] ${isActive("/user/requestInformation/uploadDocuments") ? "bg-mainBlue" : "bg-lightLightBlue"}  py-1 border-b-[2px] border-mainBlue`}>
                     <Link to="/user/requestInformation/uploadDocuments" className="w-full h-full cursor-pointer flex justify-center items-center">
-                        <p className={`text-[18px] ${isActive("/user/requestInformation/uploadDocuments") ? "text-white" : "text-mainBlue"} text-center mx-2  font-IRANYekanExtra`}>بارگزاری مدارک</p>
+                        <p className={`text-[18px] ${isActive("/user/requestInformation/uploadDocuments") ? "text-white" : "text-mainBlue"} text-center mx-2  font-IRANYekanExtra`}>بارگذاری مدارک</p>
                     </Link>
                 </li>
                 {/* <li className={`col-span-1 xl:flex hidden rounded-t-[10px] bg-lightLightBlue py-1 border-b-[2px] border-mainBlue`}>

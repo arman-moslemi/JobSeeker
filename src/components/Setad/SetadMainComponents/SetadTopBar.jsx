@@ -48,7 +48,7 @@ const SetadTopBar = ({ setIsOpen }) => {
             <div className="flex w-full justify-start items-center sm:mt-3">
                 <div onClick={() => setIsOpen(true)} className="hidden cursor-pointer b1115:flex pl-3"><More /></div>
                 {isActive("/setad/dashboard") && (<p className="text-[18px] font-IRANYekanExtra">داشبورد</p>)}
-                {isActive("/setad/signList") && (<p className="text-[18px] font-IRANYekanExtra">بارگزاری امضا مدیرکل استان‌ها</p>)}
+                {isActive("/setad/signList") && (<p className="text-[18px] font-IRANYekanExtra">بارگذاری امضا مدیرکل استان‌ها</p>)}
                 {isActive("/setad/staticalReport") && (<p className="text-[18px] font-IRANYekanExtra">گزارشات آماری استانی</p>)}
                 {isActive("/setad/detailReport") && (<p className="text-[18px] font-IRANYekanExtra">گزارشات جزئیات پرونده‌ها</p>)}
                 {isActive("/setad/message") && (<p className="text-[18px] font-IRANYekanExtra">لیست پیام‌های ارسالی</p>)}

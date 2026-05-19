@@ -11,7 +11,7 @@ import { OrbitProgress } from 'react-loading-indicators';
 const cards = [
   {
     id: 1,
-    title: "درخواست‌های در انتظار بررسی اولیه و بارگزاری گزارش ارزیابی و تعیین زمان جلسه و ارسال دعوتنامه",
+    title: "درخواست‌های در انتظار بررسی اولیه و بارگذاری گزارش ارزیابی و تعیین زمان جلسه و ارسال دعوتنامه",
     countLabel: "تعداد پرونده",
     count: 25,
     to: "initialReview",
@@ -98,7 +98,7 @@ const columnOptions = [
     value: "pending_tax_receipt_check_requests",
   },
 ];
-const ProvincialInternalRecruitmentDashboard = ({ isDakheli }) => {
+const ProvincialInternalRecruitmentDashboard = ({ isDakheli, mainRole }) => {
   const [reportModal, setReportModal] = useState(false);
   const [selectedCols, setSelectedCols] = useState([]);
   const [provincesResData, setProvincesResData] = useState(null);
@@ -257,7 +257,7 @@ const ProvincialInternalRecruitmentDashboard = ({ isDakheli }) => {
         :
         <div className="grid grid-cols-2 md:grid-cols-1 gap-5 mt-5">
           {requests.map((card, index) => (
-            <RequestTypeCard key={index} {...card} />
+            <RequestTypeCard mainRole={mainRole} key={index} {...card} />
           ))}
         </div>
       }
