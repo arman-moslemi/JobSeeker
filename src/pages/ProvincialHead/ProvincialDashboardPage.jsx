@@ -9,6 +9,7 @@ import SheetX from "../../assets/icons/UserIcon/SheetX";
 import Analysis from "../../assets/icons/UserIcon/Analysis";
 import Bell from "../../assets/icons/UserIcon/Bell";
 import Lock from "../../assets/icons/UserIcon/Lock";
+import moment from 'jalali-moment';
 
 import { MainNotificationPanel, DashboardTopBox, ProvincialHeadDashboardMainBox, MainButton, ProvincialDashboardChart, MainRequestCard, MainLogTable } from "../../components";
 const notifications = [
@@ -241,8 +242,12 @@ const ProvincialDashboardPage = ({ mainRole }) => {
                 if ((res?.status === 200 || res?.status === 204)) {
                     const list = (res.data?.data ?? []).map((item) => ({
                         ip: item.ip || "-",
-                        date: item.date,
-                        time: item.time,
+                        date: item.date
+                            ? moment(item.date, ["M/D/YYYY", "MM/DD/YYYY", "YYYY-MM-DD"], "en")
+                                .locale("fa")
+                                .format("jYYYY/jMM/jDD")
+                            : "-",
+                        time: moment(item.time, "h:mm A").locale("fa").format("HH:mm")
                     }));
 
                     setAdminLoginData(list);
@@ -255,8 +260,12 @@ const ProvincialDashboardPage = ({ mainRole }) => {
                 if ((res?.status === 200 || res?.status === 204)) {
                     const list = (res.data?.data ?? []).map((item) => ({
                         ip: item.ip || "-",
-                        date: item.date,
-                        time: item.time,
+                        date: item.date
+                            ? moment(item.date, ["M/D/YYYY", "MM/DD/YYYY", "YYYY-MM-DD"], "en")
+                                .locale("fa")
+                                .format("jYYYY/jMM/jDD")
+                            : "-",
+                        time: moment(item.time, "h:mm A").locale("fa").format("HH:mm")
                     }));
 
                     setAdminLoginData(list);

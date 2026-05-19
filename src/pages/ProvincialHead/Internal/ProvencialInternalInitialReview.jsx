@@ -293,7 +293,7 @@ const ProvencialInternalInitialReview = ({ isDakheli }) => {
         const mapped = list.map((u, index) => ({
           row: index + 1,
           fullName: u.fullName,
-          trackingCode: u.requestNumber,
+          trackingCode: u.rahgiriCo,
           employmentType: u.karyabiType,
           requestType: u.requestType,
           personType: u.noeShakhsId === 1 ? "حقیقی" : u.noeShakhsId === 2 ? "حقوقی" : "",
