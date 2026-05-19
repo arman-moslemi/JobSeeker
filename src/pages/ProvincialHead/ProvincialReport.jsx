@@ -161,7 +161,7 @@ const ProvincialReport = () => {
           {/* 1) نام کاریابی */}
           <div className="col-span-4 md:col-span-6 xs:col-span-12">
             <MainInput2
-              label="جستجو بر اساس نام کاریابی"
+              label="جستجو"
               holder="مثلاً فراپویش..."
               value={filters.agencyName}
               onChange={(e) => updateFilter('agencyName', e.target.value)}

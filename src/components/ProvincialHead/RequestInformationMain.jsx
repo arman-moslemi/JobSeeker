@@ -5,7 +5,7 @@ import {
   RequestInformationUploadDocumentsPage, RequestInformationFormPage,
 } from "../../components";
 
-const RequestInformationMain = ({ isDakheli, data1, data2, data3, data4, data5, data6 }) => {
+const RequestInformationMain = ({ requestType, isDakheli, data1, data2, data3, data4, data5, data6 }) => {
   // 👇 تب پیش‌فرض
   const [activeTab, setActiveTab] = useState("personal");
 
@@ -42,7 +42,7 @@ const RequestInformationMain = ({ isDakheli, data1, data2, data3, data4, data5, 
           )}
 
           {activeTab === "uploadDocuments" && (
-            <RequestInformationUploadDocumentsPage data={data6} />
+            <RequestInformationUploadDocumentsPage data={data6} requestType={requestType} />
           )}
         </div>
       </div>

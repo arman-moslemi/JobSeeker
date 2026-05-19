@@ -93,7 +93,7 @@ const tableData2 = [
 
 
 
-const RequestInformationUploadDocumentsPage = ({ data }) => {
+const RequestInformationUploadDocumentsPage = ({ data, requestType }) => {
 
     const navigate = useNavigate();
     const [isFile, setIsFile] = useState(true);
@@ -175,7 +175,7 @@ const RequestInformationUploadDocumentsPage = ({ data }) => {
     })) || [];
 
     return (
-        <>
+        <>{requestType === "K010" || requestType === "D010" ? null :
             <div className="w-full pb-[40px] pt-[40px] px-[100px]">
                 <div className="w-full px-[50px]">
 
@@ -194,6 +194,7 @@ const RequestInformationUploadDocumentsPage = ({ data }) => {
                     }
                 </div>
             </div>
+        }
 
             {showPicModal && (
 
