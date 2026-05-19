@@ -96,13 +96,13 @@ const SetadSideBar = ({ setIsOpen, isOpen }) => {
                                     گزارشات جزئیات پرونده‌ها
                                 </Link>
                             </li>
-                            <li>
+                            <li onClick={() => setIsOpen(false)}>
                                 <Link
-                                    to="/setad/detailReport"
+                                    to="/setad/report"
                                     className={`text-[14px] font-IRANYekanMedium flex py-1 
-                                        ${isActive("/setad/detailReport")
-                                            ? "text-mainBlue"
-                                            : "text-white hover:text-lightBlue"
+                                        ${isActive("/setad/report")
+                                            ? "text-lightBlue"
+                                            : "text-white"
                                         }`}
                                 >
                                     استعلام
