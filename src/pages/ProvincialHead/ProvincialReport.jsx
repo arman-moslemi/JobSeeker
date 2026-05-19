@@ -1,9 +1,10 @@
 // src/pages/Provincial/ProvincialReport.jsx
 import React, { useMemo, useState, useEffect } from "react";
-import { MainInput2, MainTable2, MainButton } from "../../components";
+import { MainInput2, MainTable2, MainButton, MainModal } from "../../components";
 import Analysis from "../../assets/icons/UserIcon/Analysis";
 import { axiosReq } from "../../commons/axiosReq";
 import { OrbitProgress } from 'react-loading-indicators';
+import Info from '../../assets/icons/UserIcon/InfoTab';
 
 
 const tableColumns = [
@@ -52,6 +53,8 @@ const ProvincialReport = () => {
   const [count, setCount] = useState();
   const [tableData, setTableData] = useState([]);
   const [tableLoading, setTableLoading] = useState(true);
+  const [selectedStatus, setSelectedStatus] = useState("");
+  const [viewInfoModal, setViewInfoModal] = useState(false);
 
   const [filters, setFilters] = useState({
     nationalCode: "",
@@ -130,7 +133,7 @@ const ProvincialReport = () => {
       <div className="w-full flex justify-center"><p>{row.lastModidiedDate}</p></div>
     ),
     lastVaziat: (
-      <div className="w-full flex justify-center"><p>{row.lastVaziat}</p></div>
+      <div className='w-full flex justify-center'><div onClick={() => { setSelectedStatus(row.lastVaziat); setViewInfoModal(true); }} className='cursor-pointer'><Info /></div></div>
     ),
   }));
 
@@ -206,6 +209,16 @@ const ProvincialReport = () => {
           }
         </div>
       </div>
+      {viewInfoModal && (
+        <MainModal
+          title={'آخرین وضعیت'}
+
+          setShowModal={setViewInfoModal}
+          text={
+            <p className='font-IRANYekanBold text-[17px]'>{selectedStatus}</p>
+          }
+        />
+      )}
     </div>
   );
 };
