@@ -63,6 +63,7 @@ const ProvencialInternalChart = ({ updateFilter, provincesResData, filterss, dat
           date={true}
           leftIcon={<Date />}
           label={'از تاریخ '}
+          defaultVal={filterss.fromDate}
           value={filterss.fromDate}
           onChange={(val) => updateFilter('fromDate', val)}
         />
@@ -73,6 +74,7 @@ const ProvencialInternalChart = ({ updateFilter, provincesResData, filterss, dat
           date={true}
           leftIcon={<Date />}
           label={'تا تاریخ '}
+          defaultVal={filterss.toDate}
           value={filterss.toDate}
           onChange={(val) => updateFilter('toDate', val)}
         />

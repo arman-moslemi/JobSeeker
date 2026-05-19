@@ -229,7 +229,7 @@ const RequestInformationPersonalView = ({ data }) => {
           <MainInput2
             label={"محل صدور (استان) "}
             disable={true}
-            value={data?.provincName}
+            value={data?.provinceName}
           />
         </div>
         <div className="col-span-1 mt-[25px]">

@@ -117,7 +117,7 @@ const RequestInformationAdditionalView = ({ data }) => {
         <MainInput2
           label={"استان محل سکونت متقاضی"}
           disable={true}
-          value={data?.provincName}
+          value={data?.provinceName}
         />
       </div>
       <div className="col-span-1 mt-[25px]">

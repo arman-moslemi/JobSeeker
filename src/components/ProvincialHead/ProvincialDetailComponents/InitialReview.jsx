@@ -89,7 +89,7 @@ const docsTableColumns = [
   }
 ];
 
-const InitialReview = ({ handleApprove, handleReject, data, approveDate, setApproveDate, approveTime, setApproveTime, rejectText, setRejectText, }) => {
+const InitialReview = ({ level, handleApprove, handleReject, data, approveDate, setApproveDate, approveTime, setApproveTime, rejectText, setRejectText, }) => {
   const [page, setPage] = useState(1);
   const [row, setRow] = useState(10);
   const [signPreview, setSignPreview] = useState("");
@@ -208,6 +208,26 @@ const InitialReview = ({ handleApprove, handleReject, data, approveDate, setAppr
       <button onClick={() => { loadSignatureImage(item.fileName); setShowPicModal(true); }} className='w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center ml-[6px]'><Eye color={'#F6AE2D'} /></button>
     </div>,
   })) || [];
+  const tableData2 = data?.existingUploaded
+    ?.filter((item) => item.type === 25)
+    ?.map((item) => ({
+      fileName: <p className="text-[14px] font-IRANYekanMedium">{item.fileName}</p>,
+      fileType: <p className="text-[14px] font-IRANYekanMedium">{item.fileShowName}</p>,
+      operation: <div className='flex justify-end items-center pl-[46px]'>
+        <button onClick={() => download(item.fileName)} className='w-[30px] h-[30px] rounded-full bg-lightBlue flex justify-center items-center ml-[6px]'><Download /></button>
+        <button onClick={() => { loadSignatureImage(item.fileName); setShowPicModal(true); }} className='w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center ml-[6px]'><Eye color={'#F6AE2D'} /></button>
+      </div>,
+    })) || [];
+  const tableData3 = data?.existingUploaded
+    ?.filter((item) => item.type === 17)
+    ?.map((item) => ({
+      fileName: <p className="text-[14px] font-IRANYekanMedium">{item.fileName}</p>,
+      fileType: <p className="text-[14px] font-IRANYekanMedium">{item.fileShowName}</p>,
+      operation: <div className='flex justify-end items-center pl-[46px]'>
+        <button onClick={() => download(item.fileName)} className='w-[30px] h-[30px] rounded-full bg-lightBlue flex justify-center items-center ml-[6px]'><Download /></button>
+        <button onClick={() => { loadSignatureImage(item.fileName); setShowPicModal(true); }} className='w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center ml-[6px]'><Eye color={'#F6AE2D'} /></button>
+      </div>,
+    })) || [];
 
   // const tableData = docs.map((doc) => ({
   //   fileName: (
@@ -292,17 +312,40 @@ const InitialReview = ({ handleApprove, handleReject, data, approveDate, setAppr
       <p className="text-[16px] font-IRANYekanExtra mb-3 px-1">
         بررسی مدارک و مستندات بارگذاری شده
       </p>
+      {level === 2 ?
+        <MainTable2
+          data={tableData2}
+          columns={docsTableColumns}
+          count={docs.length}
+          page={page}
+          setPage={setPage}
+          row={row}
+          setRow={setRow}
+          showPagination={false}
+        />
+        : level === 3 ?
+          <MainTable2
+            data={tableData3}
+            columns={docsTableColumns}
+            count={docs.length}
+            page={page}
+            setPage={setPage}
+            row={row}
+            setRow={setRow}
+            showPagination={false}
+          /> :
+          <MainTable2
+            data={tableData}
+            columns={docsTableColumns}
+            count={docs.length}
+            page={page}
+            setPage={setPage}
+            row={row}
+            setRow={setRow}
+            showPagination={false}
+          />
 
-      <MainTable2
-        data={tableData}
-        columns={docsTableColumns}
-        count={docs.length}
-        page={page}
-        setPage={setPage}
-        row={row}
-        setRow={setRow}
-        showPagination={false}
-      />
+      }
 
       <div className="border-t border-t-lightBlue py-4 mt-[50px]">
         <div className="mb-[20px]">
@@ -324,26 +367,35 @@ const InitialReview = ({ handleApprove, handleReject, data, approveDate, setAppr
       {/* اگر تایید شد → اینپوت تاریخ */}
       {decision === "approved" && (
         <div className="mt-4 max-w-[50%] flex items-end gap-2">
-          <MainInput2
-            label={"تاریخ  "}
-            date={true}
-            leftIcon={<Date />}
-            value={approveDate}
-            onChange={setApproveDate}
-          />
-          <MainInput2
-            label={"ساعت  "}
-            time={true}
-            leftIcon={<Clock />}
-            value={approveTime}
-            onChange={setApproveTime}
-          />
-          <div>
-            {approveDate && approveTime ?
+          {level === 2 || level === 3 ? null :
+            <MainInput2
+              label={"تاریخ  "}
+              date={true}
+              leftIcon={<Date />}
+              value={approveDate}
+              onChange={setApproveDate}
+            />
+          }
+          {level === 2 || level === 3 ? null :
+            <MainInput2
+              label={"ساعت  "}
+              time={true}
+              leftIcon={<Clock />}
+              value={approveTime}
+              onChange={setApproveTime}
+            />
+          }
+          {level === 2 || level === 3 ?
+            <div>
               <MainButton onClick={() => handleApprove()} label={'تایید'} bgColor="bg-mainOrange" className="mr-5" />
-              : null
-            }
-          </div>
+            </div>
+            :
+            <div>
+              {approveDate && approveTime ?
+                <MainButton onClick={() => handleApprove()} label={'تایید'} bgColor="bg-mainOrange" className="mr-5" />
+                : null
+              }
+            </div>}
         </div>
       )}
 

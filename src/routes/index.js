@@ -204,7 +204,7 @@ export const router = createBrowserRouter([
         ),
         children: [
 
-            { path: 'dashboard', element: <SecurityDashboardPage /> },
+            { path: 'dashboard', element: <ProvincialHeadDashboard mainRole={"security"} /> },
             { path: 'internalRequest', element: <SecurityInternalRequests /> },
             { path: 'internalRequest/detail', element: <SecurityInternalRequestDetail /> },
             { path: 'requestsHistory', element: <SecurityRequestsHistory /> },

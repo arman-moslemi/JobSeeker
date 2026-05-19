@@ -9,6 +9,7 @@ import SheetX from "../../assets/icons/UserIcon/SheetX";
 import Analysis from "../../assets/icons/UserIcon/Analysis";
 import Bell from "../../assets/icons/UserIcon/Bell";
 import Lock from "../../assets/icons/UserIcon/Lock";
+import moment from 'jalali-moment';
 
 import { MainNotificationPanel, DashboardTopBox, ProvincialHeadDashboardMainBox, MainButton, ProvincialDashboardChart, MainRequestCard, MainLogTable } from "../../components";
 const notifications = [
@@ -143,17 +144,34 @@ const ProvincialDashboardPage = ({ mainRole }) => {
         try {
             const cookies = new Cookies();
             const ostanCode = cookies.get("ostanCode");
-            const res = await axiosReq(`baseInfo/GetCitiesByOstan/${ostanCode}`, "get");
-            if ((res?.status === 200 || res?.status === 204)) {
-                var prov = [];
-                res.data.data.forEach(item => {
+            if (mainRole === "setad") {
 
-                    prov.push({ id: item.code, name: item.name })
-                });
-                setProvincesResData(prov);
-                console.log(res.data.data);
-            } else {
-                console.warn("Unexpected API structure:", res);
+                const res = await axiosReq("baseInfo/GetAllOstans", "get");
+                if ((res?.status === 200 || res?.status === 204)) {
+                    var prov = [];
+                    res.data.data.forEach(item => {
+
+                        prov.push({ id: item.code, name: item.name })
+                    });
+                    setProvincesResData(prov);
+                    console.log(res.data.data);
+                } else {
+                    console.warn("Unexpected API structure:", res);
+                }
+            }
+            else {
+                const res = await axiosReq(`baseInfo/GetCitiesByOstan/${ostanCode}`, "get");
+                if ((res?.status === 200 || res?.status === 204)) {
+                    var prov = [];
+                    res.data.data.forEach(item => {
+
+                        prov.push({ id: item.code, name: item.name })
+                    });
+                    setProvincesResData(prov);
+                    console.log(res.data.data);
+                } else {
+                    console.warn("Unexpected API structure:", res);
+                }
             }
         } catch (err) {
             console.error("❌ Error fetching alerts:", err);
@@ -224,8 +242,12 @@ const ProvincialDashboardPage = ({ mainRole }) => {
                 if ((res?.status === 200 || res?.status === 204)) {
                     const list = (res.data?.data ?? []).map((item) => ({
                         ip: item.ip || "-",
-                        date: item.date,
-                        time: item.time,
+                        date: item.date
+                            ? moment(item.date, ["M/D/YYYY", "MM/DD/YYYY", "YYYY-MM-DD"], "en")
+                                .locale("fa")
+                                .format("jYYYY/jMM/jDD")
+                            : "-",
+                        time: moment(item.time, "h:mm A").locale("fa").format("HH:mm")
                     }));
 
                     setAdminLoginData(list);
@@ -238,8 +260,12 @@ const ProvincialDashboardPage = ({ mainRole }) => {
                 if ((res?.status === 200 || res?.status === 204)) {
                     const list = (res.data?.data ?? []).map((item) => ({
                         ip: item.ip || "-",
-                        date: item.date,
-                        time: item.time,
+                        date: item.date
+                            ? moment(item.date, ["M/D/YYYY", "MM/DD/YYYY", "YYYY-MM-DD"], "en")
+                                .locale("fa")
+                                .format("jYYYY/jMM/jDD")
+                            : "-",
+                        time: moment(item.time, "h:mm A").locale("fa").format("HH:mm")
                     }));
 
                     setAdminLoginData(list);
@@ -274,12 +300,13 @@ const ProvincialDashboardPage = ({ mainRole }) => {
                         color={
                             "#F6AE2D"
                         } />}
-                    title={'گزارش نموداری کاریابی‌های استان'}
+
+                    title={mainRole === "setad" ? "گزارش نموداری کاریابی‌ها" : "گزارش نموداری کاریابی‌های استان"}
                     buttonComponent={< MainButton label="گزارش‌گیری" icon={< Analysis color={
                         "#86BBD8"
                     } />
                     } />}
-                    mainComponent={< ProvincialDashboardChart updateFilter={updateFilter} provincesResData={provincesResData} filterss={filters} data={data} />} /></div>
+                    mainComponent={< ProvincialDashboardChart mainRole={mainRole} updateFilter={updateFilter} provincesResData={provincesResData} filterss={filters} data={data} />} /></div>
             }
             {mainRole === "setad" ? null :
                 <div className="grid grid-cols-2 h800:grid-cols-1 gap-5 mt-5">

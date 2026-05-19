@@ -49,7 +49,7 @@ const RequestInformationEmploymentView = ({ data }) => {
         <MainInput2
           label={"استان محل فعالیت"}
           disable={true}
-          value={data?.provincName}
+          value={data?.provinceName}
         />
       </div>
 

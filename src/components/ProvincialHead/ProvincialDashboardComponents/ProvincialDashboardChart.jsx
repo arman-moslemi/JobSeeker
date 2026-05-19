@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import { MainChartCard, MainInput2 } from "../../../components";
 import Date from "../../../assets/icons/UserIcon/Date";
 
-const RequestsChart = ({ updateFilter, provincesResData, filterss, data }) => {
+const RequestsChart = ({ mainRole, updateFilter, provincesResData, filterss, data }) => {
 
   const { labels, datasets } = useMemo(() => {
     if (!data || !data.length) {
@@ -44,7 +44,7 @@ const RequestsChart = ({ updateFilter, provincesResData, filterss, data }) => {
 
       <div className="w-[220px] z940:w-full">
         <MainInput2
-          label={'انتخاب شهرستان'}
+          label={mainRole === "setad" ? 'انتخاب استان' : 'انتخاب شهرستان'}
           listBox={true}
           listBoxHolder={'انتخاب کنید'}
           listItems={provincesResData}
