@@ -1,28 +1,21 @@
-
 import { MainInput2, MainTable2, MainButton } from "../../../components";
 import Date from "../../../assets/icons/UserIcon/Date";
 import Eye from "../../../assets/icons/UserIcon/Eye";
 import Analysis from "../../../assets/icons/UserIcon/Analysis";
 import Download from "../../../assets/icons/UserIcon/Download";
-import { useRef, useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { axiosReq } from "../../../commons/axiosReq";
-import { OrbitProgress } from 'react-loading-indicators';
+import { OrbitProgress } from "react-loading-indicators";
+import Cookies from "universal-cookie";
+import { apiUrl } from "../../../commons/inFormTypes";
 
-const list3 = [
-  {
-    id: 0,
-    name: 'حقیقی'
-  }, {
-    id: 1,
-    name: 'حقوقی'
-  }, {
-    id: 1,
-    name: 'حقیقی خارجی'
-  }, {
-    id: 1,
-    name: 'حقوقی خارجی'
-  }
+const personTypeList = [
+  { id: 0, name: "همه" },
+  { id: 1, name: "حقیقی" },
+  { id: 2, name: "حقوقی" },
+  { id: 3, name: "حقیقی خارجی" },
+  { id: 4, name: "حقوقی خارجی" },
 ];
 
 const tableColumns1 = [
@@ -42,22 +35,22 @@ const tableColumns1 = [
       </div>
     ),
   },
-  {
-    name: "employmentType",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>نوع کاریابی</p>
-      </div>
-    ),
-  },
-  {
-    name: "requestType",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>نوع تعیین شده</p>
-      </div>
-    ),
-  },
+  // {
+  //   name: "employmentType",
+  //   title: (
+  //     <div className="w-full flex justify-center">
+  //       <p>نوع کاریابی</p>
+  //     </div>
+  //   ),
+  // },
+  // {
+  //   name: "requestType",
+  //   title: (
+  //     <div className="w-full flex justify-center">
+  //       <p>نوع تعیین شده</p>
+  //     </div>
+  //   ),
+  // },
   {
     name: "personType",
     title: (
@@ -74,14 +67,14 @@ const tableColumns1 = [
       </div>
     ),
   },
-  {
-    name: "agencyName",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>نام کاریابی</p>
-      </div>
-    ),
-  },
+  // {
+  //   name: "agencyName",
+  //   title: (
+  //     <div className="w-full flex justify-center">
+  //       <p>نام کاریابی</p>
+  //     </div>
+  //   ),
+  // },
   {
     name: "city",
     title: (
@@ -98,14 +91,14 @@ const tableColumns1 = [
       </div>
     ),
   },
-  {
-    name: "opinion",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>ثبت نظر</p>
-      </div>
-    ),
-  },
+  // {
+  //   name: "opinion",
+  //   title: (
+  //     <div className="w-full flex justify-center">
+  //       <p>ثبت نظر</p>
+  //     </div>
+  //   ),
+  // },
   {
     name: "operation",
     title: (
@@ -117,440 +110,396 @@ const tableColumns1 = [
 ];
 
 const OldAgenciesListPage = () => {
-  const wrapperRef = useRef(null);
   const navigate = useNavigate();
-  const [requestTypeResData, setRequestTypeResData] = useState(null);
+
   const [page, setPage] = useState(1);
   const [row, setRow] = useState(10);
-  const [count, setCount] = useState();
+  const [count, setCount] = useState(0);
+
   const [tableData, setTableData] = useState([]);
-  const [employmentTypeResData, setEmploymentTypeResData] = useState(null);
-  const [requestStatusResData, setRequestStatusResData] = useState(null);
-  const [personTypeResData, setPersonTypeResData] = useState(null);
-  const [tableLoading, setTableLoading] = useState(true);
+  const [employmentTypeResData, setEmploymentTypeResData] = useState([]);
+  const [requestStatusResData, setRequestStatusResData] = useState([]);
+  const [tableLoading, setTableLoading] = useState(false);
 
   const [filters, setFilters] = useState({
-    // requestType: 0,
     employmentType: 0,
-    // requestStatus: "",
+    requestStatus: "",
     fromDate: "",
     toDate: "",
     noeShakhsCo: 0,
     search: "",
   });
+
   const updateFilter = (key, value) => {
-    setFilters(prev => ({
+    setPage(1);
+    setFilters((prev) => ({
       ...prev,
       [key]: value,
     }));
   };
 
-  const getTableData = async () => {
-    setTableLoading(true);
+  // const getEmploymentTypeList = useCallback(async () => {
+  //   try {
+  //     const res = await axiosReq("baseInfo/GetKaryabiTypes", "get");
+
+  //     if (res?.status === 200 || res?.status === 204) {
+  //       const list =
+  //         res?.data?.data?.map((item) => ({
+  //           id: item.id,
+  //           name: item.karyabiType,
+  //         })) || [];
+
+  //       setEmploymentTypeResData([{ id: 0, name: "همه" }, ...list]);
+  //     }
+  //   } catch (err) {
+  //     console.error("❌ Error fetching employment types:", err);
+  //   }
+  // }, []);
+
+  const getRequestStatusList = useCallback(async (employmentTypeId) => {
+    if (!employmentTypeId || employmentTypeId === 0) {
+      setRequestStatusResData([]);
+      return;
+    }
+
     try {
-      var noe = filters.noeShakhsCo ? filters.noeShakhsCo : "";
-      const response = await axiosReq("expert/GetOldKaryabi?pageNumber=" + page + "&pageSize=" + row + "&karyabiTypeCo=" + filters.employmentType + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate + "&noeShakhsCo=" + filters.noeShakhsCo + "&search=" + filters.search, "get");
-      console.log("Response from getTableData API:");
-      console.log(response)
+      const res = await axiosReq(`baseInfo/GetVaziat/${employmentTypeId}`, "get");
+
+      if (res?.status === 200 || res?.status === 204) {
+        const list =
+          res?.data?.data?.map((item) => ({
+            id: item.code,
+            name: item.desc1,
+          })) || [];
+
+        setRequestStatusResData(list);
+      }
+    } catch (err) {
+      console.error("❌ Error fetching request statuses:", err);
+    }
+  }, []);
+  const getEmploymentTypeName = (id) => {
+    const item = employmentTypeResData?.find((x) => x.id === id);
+    return item?.name || "-";
+  };
+
+  const getPersonTypeName = (id) => {
+    const item = personTypeList?.find((x) => x.id === id);
+    return item?.name || "-";
+  };
+
+  const getTableData = useCallback(async () => {
+    setTableLoading(true);
+
+    try {
+      const params = new URLSearchParams({
+        pageNumber: page,
+        pageSize: row,
+        // karyabiTypeCo: filters.employmentType || "",
+        startDate: filters.fromDate || "",
+        endDate: filters.toDate || "",
+        noeShakhsCo: filters.noeShakhsCo || "",
+        search: filters.search || "",
+      });
+
+      const response = await axiosReq(
+        `expert/GetOldKaryabi?${params.toString()}`,
+        "get"
+      );
 
       if (response?.status === 200 || response?.status === 204) {
-        var prot = []
-        setCount(response.data?.count)
-        const list = response?.data?.data?.data ?? [];
-        const mapped = list.map((u, index) => ({
-          row: index + 1,
-          name: u.karyabiName,
-          employmentType: u.karyabiType,
-          date: u.insertDate,
-          validity: u.etebar,
-          operation: u.idm,
+        const apiList = response?.data?.data?.data || [];
+        const apiCount = response?.data?.data?.count || 0;
+
+        setCount(apiCount);
+
+        const mapped = apiList.map((u, index) => ({
+          row: (
+            <div className="w-full flex justify-start">
+              <p>{(page - 1) * row + index + 1}</p>
+            </div>
+          ),
+
+          fullName: (
+            <div className="w-full flex justify-start">
+              <p>{u.fullName || "-"}</p>
+            </div>
+          ),
+
+          // employmentType: (
+          //   <div className="w-full flex justify-center">
+          //     <p>{ getEmploymentTypeName(u.karyabiTypeId)}</p>
+          //   </div>
+          // ),
+
+          // requestType: (
+          //   <div className="w-full flex justify-center">
+          //     <p>{u.requestType || "-"}</p>
+          //   </div>
+          // ),
+
+          personType: (
+            <div className="w-full flex justify-center">
+              <p>{u.noeShakhs || getPersonTypeName(u.noeShakhsId)}</p>
+            </div>
+          ),
+
+          nationalCode: (
+            <div className="w-full flex justify-center">
+              <p>{u.nationalCode || "-"}</p>
+            </div>
+          ),
+
+          // agencyName: (
+          //   <div className="w-full flex justify-center">
+          //     <p>{u.karyabiName || "-"}</p>
+          //   </div>
+          // ),
+
+          city: (
+            <div className="w-full flex justify-center">
+              <p>{u.shahrestanName || "-"}</p>
+            </div>
+          ),
+
+          // status: (
+          //   <div className="w-full flex justify-center">
+          //     <p>{u.vaziatName || "-"}</p>
+          //   </div>
+          // ),
+
+          status: (
+                            <div className="w-full flex justify-center">
+
+           { u.vaziat ?
+
+                <p className="px-3 py-[5px] min-w-[80px] rounded-full bg-[#D4F5D7] text-[#167B1B] text-[13px] font-IRANYekanBold">
+                  تایید شده
+                </p>
+          :
+              u.vaziat == false ?
+
+                  <p className="px-3 py-[5px] min-w-[80px]  rounded-full bg-lightRed text-darkRed text-[13px] font-IRANYekanBold">
+                    رد شده
+                  </p>
+                :
+                  <button
+                    onClick={() =>
+                      navigate(`/provincial/oldAgenciesList/detail/${u.id}`)
+                    }
+                    className="text-[13px] font-IRANYekanBold border-b border-dashed pb-1 border-[#000]"
+                  >
+                    اعلام نظر
+                  </button>
+        }
+                </div>
+
+          ),
+
+          operation: (
+            <div className="w-full flex justify-center gap-2">
+              <button
+                className="w-[30px] h-[30px] rounded-full bg-lightBlue flex justify-center items-center"
+                onClick={() => {
+                  // اگر API دانلود داشتی اینجا وصلش کن
+                  handleDownload(u.id);
+                }}
+              >
+                <Download />
+              </button>
+
+              <button
+                onClick={() =>
+                  navigate(`/provincial/oldAgenciesList/detail/${u.id}`)
+                }
+                className="w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center"
+              >
+                <Eye color={"#F6AE2D"} />
+              </button>
+            </div>
+          ),
         }));
 
         setTableData(mapped);
       }
-
     } catch (error) {
-      console.error("Error fetching data:", error);
-    }
-    finally {
+      console.error("❌ Error fetching old agencies list:", error);
+      setTableData([]);
+      setCount(0);
+    } finally {
       setTableLoading(false);
     }
-  };
-
-  const getRequestTypeList = async () => {
-    if (requestTypeResData) return;
+  }, [page, row, filters, navigate]);
+  const handleDownload = async (item) => {
     try {
-      const res = await axiosReq("baseInfo/GetRequestTypes", "get");
-      if ((res?.status === 200 || res?.status === 204)) {
-        var prov = [];
-        res.data.data.forEach(item => {
+      const cookies = new Cookies();
 
-          prov.push({ id: item.id, name: item.title })
-        });
-        setRequestTypeResData(prov);
-        console.log(res.data.data);
-      } else {
-        console.warn("Unexpected API structure:", res);
+      // const token = localStorage.getItem('token'); // or wherever you store your token
+      const response = await fetch(`${apiUrl}file/download/${item}`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${cookies.get('token')}`, // if needed
+          'Accept': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
       }
-    } catch (err) {
-      console.error("❌ Error fetching alerts:", err);
+
+      const blob = await response.blob();
+
+      // Get filename from Content-Disposition header
+      const contentDisposition = response.headers.get('content-disposition');
+      let filename = item;
+      if (contentDisposition) {
+        const filenameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+        if (filenameMatch && filenameMatch[1]) {
+          filename = filenameMatch[1].replace(/['"]/g, '');
+        }
+      }
+
+      // Ensure filename has correct extension
+      // if (!filename.endsWith('.xlsx') && !filename.endsWith('.xls')) {
+      //     filename += '.xlsx';
+      // }
+
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+
+      // Cleanup
+      setTimeout(() => {
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+      }, 100);
+
+    } catch (error) {
+      console.error("Error downloading file:", error);
     }
   };
-  const getEmploymentTypeList = async () => {
-    if (employmentTypeResData) return;
-    try {
-      const res = await axiosReq("baseInfo/GetKaryabiTypes", "get");
-      if ((res?.status === 200 || res?.status === 204)) {
-        var prov = [];
-        res.data.data.forEach(item => {
-
-          prov.push({ id: item.id, name: item.karyabiType })
-        });
-        setEmploymentTypeResData(prov);
-        console.log(res.data.data);
-      } else {
-        console.warn("Unexpected API structure:", res);
-      }
-    } catch (err) {
-      console.error("❌ Error fetching alerts:", err);
-    }
-  };
-  const getRequestStatusList = async (employmentTypeId) => {
-    if (!employmentTypeId) return;
-    try {
-      const res = await axiosReq(`baseInfo/GetVaziat/${employmentTypeId}`, "get");
-      if ((res?.status === 200 || res?.status === 204)) {
-        var prov = [];
-        res.data.data.forEach(item => {
-
-          prov.push({ id: item.code, name: item.desc1 })
-        });
-        setRequestStatusResData(prov);
-        console.log(res.data.data);
-      } else {
-        console.warn("Unexpected API structure:", res);
-      }
-    } catch (err) {
-      console.error("❌ Error fetching alerts:", err);
-    }
-  };
+ 
+  // useEffect(() => {
+  //   getEmploymentTypeList();
+  // }, [getEmploymentTypeList]);
 
   useEffect(() => {
+    //  getEmploymentTypeList();
     getTableData();
-  }, [page, row, filters.employmentType, filters.requestStatus, filters.fromDate, filters.toDate, filters.requestType, filters.search]);
+  }, [getTableData]);
 
   useEffect(() => {
-    getRequestTypeList();
-    getEmploymentTypeList();
-  }, []);
-
-
-
-
-
-  const tableData1 = [
-    {
-      row: (
-        <div className="w-full flex justify-start">
-          <p>1</p>
-        </div>
-      ),
-      fullName: (
-        <div className="w-full flex justify-start">
-          <p>علی معظم الدوله تهرانی</p>
-        </div>
-      ),
-      employmentType: (
-        <div className="w-full flex justify-center">
-          <p>داخلی - فیزیکی</p>
-        </div>
-      ),
-      requestType: (
-        <div className="w-full flex justify-center">
-          <p>صدور</p>
-        </div>
-      ),
-      personType: (
-        <div className="w-full flex justify-center">
-          <p>حقیقی</p>
-        </div>
-      ),
-      nationalCode: (
-        <div className="w-full flex justify-center">
-          <p>۰۰۲۰۳۶۳۳۵۸</p>
-        </div>
-      ),
-      agencyName: (
-        <div className="w-full flex justify-center">
-          <p>فراپویش نماد ایرانیان</p>
-        </div>
-      ),
-      city: (
-        <div className="w-full flex justify-center">
-          <p>دامغان</p>
-        </div>
-      ),
-      status: (
-        <div className="w-full flex justify-center">
-          <p>تایید اصالت مجوز منقضی شده</p>
-        </div>
-      ),
-      opinion: (
-        <div className="w-full flex justify-center">
-          <button
-            onClick={() => navigate('/provincial/oldAgenciesList/detail')}
-            className="text-[13px] font-IRANYekanBold  border-b border-dashed pb-1 border-[#000]">
-            اعلام نظر
-          </button>
-        </div>
-      ),
-      operation: (
-        <div className="w-full flex justify-center gap-2">
-          <button
-
-            className="w-[30px] h-[30px] rounded-full bg-lightBlue flex justify-center items-center">
-            <Download />
-          </button>
-          <button
-            onClick={() => navigate('/provincial/oldAgenciesList/detail')}
-            className="w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center">
-            <Eye color={"#F6AE2D"} />
-          </button>
-        </div>
-      ),
-    },
-    {
-      row: (
-        <div className="w-full flex justify-start">
-          <p>2</p>
-        </div>
-      ),
-      fullName: (
-        <div className="w-full flex justify-start">
-          <p>علی معظم الدوله تهرانی</p>
-        </div>
-      ),
-      employmentType: (
-        <div className="w-full flex justify-center">
-          <p>داخلی - دریایی</p>
-        </div>
-      ),
-      requestType: (
-        <div className="w-full flex justify-center">
-          <p>تمدید</p>
-        </div>
-      ),
-      personType: (
-        <div className="w-full flex justify-center">
-          <p>حقیقی</p>
-        </div>
-      ),
-      nationalCode: (
-        <div className="w-full flex justify-center">
-          <p>۰۰۲۰۳۶۳۳۵۸</p>
-        </div>
-      ),
-      agencyName: (
-        <div className="w-full flex justify-center">
-          <p>توسعه هوشمند ورنا ایرانیان</p>
-        </div>
-      ),
-      city: (
-        <div className="w-full flex justify-center">
-          <p>دامغان</p>
-        </div>
-      ),
-      status: (
-        <div className="w-full flex justify-center">
-          <p>تایید اصالت مجوز منقضی شده</p>
-        </div>
-      ),
-      opinion: (
-        <div className="w-full flex justify-center">
-          <span className="px-3 py-[5px] min-w-[80px]  rounded-full bg-lightRed text-darkRed text-[13px] font-IRANYekanBold">
-            رد شده
-          </span>
-        </div>
-      ),
-      operation: (
-        <div className="w-full flex justify-center gap-2">
-          <button className="w-[30px] h-[30px] rounded-full bg-lightBlue flex justify-center items-center">
-            <Download />
-          </button>
-          <button
-            onClick={() => navigate('/provincial/oldAgenciesList/detail')}
-            className="w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center">
-            <Eye color={"#F6AE2D"} />
-          </button>
-        </div>
-      ),
-    },
-    {
-      row: (
-        <div className="w-full flex justify-start">
-          <p>3</p>
-        </div>
-      ),
-      fullName: (
-        <div className="w-full flex justify-start">
-          <p>علی معظم الدوله تهرانی</p>
-        </div>
-      ),
-      employmentType: (
-        <div className="w-full flex justify-center">
-          <p>داخلی - الکترونیکی</p>
-        </div>
-      ),
-      requestType: (
-        <div className="w-full flex justify-center">
-          <p>تعلیق</p>
-        </div>
-      ),
-      personType: (
-        <div className="w-full flex justify-center">
-          <p>حقیقی</p>
-        </div>
-      ),
-      nationalCode: (
-        <div className="w-full flex justify-center">
-          <p>۰۰۲۰۳۶۳۳۵۸</p>
-        </div>
-      ),
-      agencyName: (
-        <div className="w-full flex justify-center">
-          <p>شرکت توسعه هوشمند ورنا ایرانیان</p>
-        </div>
-      ),
-      city: (
-        <div className="w-full flex justify-center">
-          <p>دامغان</p>
-        </div>
-      ),
-      status: (
-        <div className="w-full flex justify-center">
-          <p>تایید اصالت مجوز منقضی شده</p>
-        </div>
-      ),
-      opinion: (
-        <div className="w-full flex justify-center">
-          <span className="px-3 py-[5px] min-w-[80px] rounded-full bg-[#D4F5D7] text-[#167B1B] text-[13px] font-IRANYekanBold">
-            تایید شده
-          </span>
-        </div>
-      ),
-      operation: (
-        <div className="w-full flex justify-center gap-2">
-          <button
-            onClick={() => navigate('/provincial/oldAgenciesList/detail')}
-            className="w-[30px] h-[30px] rounded-full bg-lightBlue flex justify-center items-center">
-            <Download />
-          </button>
-          <button className="w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center">
-            <Eye color={"#F6AE2D"} />
-          </button>
-        </div>
-      ),
-    },
-
-  ];
+    if (filters.employmentType) {
+      getRequestStatusList(filters.employmentType);
+    } else {
+      setRequestStatusResData([]);
+    }
+  }, [filters.employmentType, getRequestStatusList]);
 
   return (
     <div className="w-full px-[23px] pt-[57px] pb-[70px]">
       <div className="w-full rounded-[15px] bg-white px-[24px] pt-[50px] pb-[70px]">
         <div className="flex justify-end">
-          <div >
-            <MainButton label="گزارش‌گیری" icon={< Analysis color={"#86BBD8"} />} />
+          <div>
+            <MainButton
+              label="گزارش‌گیری"
+              icon={<Analysis color={"#86BBD8"} />}
+            />
           </div>
         </div>
+
         <div className="w-full grid grid-cols-4 a1475:grid-cols-2 sm:grid-cols-1 gap-3 mt-3">
           <div className="col-span-4 a1475:col-span-2 mb-3 sm:col-span-1">
             <div className="w-[75%] a1475:w-full">
               <MainInput2
-                label={'جستجو'}
-                holder={'جستجو بر اساس نام و نام خانوادگی متقاضی و کدملی و نام کاریابی و ..'}
+                label={"جستجو"}
+                holder={"جستجو بر اساس نام و نام خانوادگی متقاضی و کدملی و نام کاریابی و ..."}
                 value={filters.search}
-                onChange={(e) => updateFilter('search', e.target.value)}
+                onChange={(e) => updateFilter("search", e.target.value)}
               />
-
             </div>
           </div>
-          {/* <div className="col-span-1 ">
+
+          {/* <div className="col-span-1">
             <MainInput2
-              label={'نوع درخواست'}
+              label={"نوع کاریابی"}
               listBox={true}
-              listBoxHolder={'انتخاب کنید'}
-              listItems={requestTypeResData}
-              value={requestTypeResData?.find(x => x.id === filters.requestType)}
-              onChange={(item) => updateFilter('requestType', item.id)}
-            />
-          </div> */}
-          <div className="col-span-1 ">
-            <MainInput2
-              label={'نوع کاریابی'}
-              listBox={true}
-              listBoxHolder={'انتخاب کنید'}
+              listBoxHolder={"انتخاب کنید"}
               listItems={employmentTypeResData}
-              value={employmentTypeResData?.find(x => x.id === filters.employmentType)}
+              value={employmentTypeResData?.find(
+                (x) => x.id === filters.employmentType
+              )}
               onChange={(item) => {
-                updateFilter('employmentType', item.id);
-                updateFilter('requestStatus', null);
-                setRequestStatusResData(null);
-                getRequestStatusList(item.id);
+                updateFilter("employmentType", item?.id ?? 0);
+                updateFilter("requestStatus", "");
               }}
             />
-          </div>
-          {/* <div className="col-span-1 ">
-            <MainInput2
-              label={'وضعیت درخواست'}
-              listBox={true}
-              listBoxHolder={'انتخاب کنید'}
-              listItems={requestStatusResData}
-              disable={!filters.employmentType}
-              value={requestStatusResData?.find(x => x.id === filters.requestStatus)}
-              onChange={(item) => updateFilter('requestStatus', item.id)}
-            />
           </div> */}
-          <div className="col-span-1 ">
-            <MainInput2
-              label={'نوع شخص'}
-              listBox={true}
-              listBoxHolder={'انتخاب کنید'}
-              listItems={list3}
-              value={list3?.find(x => x.id === filters.noeShakhsCo)}
-              onChange={(item) => updateFilter('noeShakhsCo', item.id)}
 
+          <div className="col-span-1">
+            <MainInput2
+              label={"نوع شخص"}
+              listBox={true}
+              listBoxHolder={"انتخاب کنید"}
+              listItems={personTypeList}
+              value={personTypeList?.find(
+                (x) => x.id === filters.noeShakhsCo
+              )}
+              onChange={(item) => updateFilter("noeShakhsCo", item?.id ?? 0)}
             />
           </div>
-          <div className="col-span-1 ">
+
+          <div className="col-span-1">
             <MainInput2
               date={true}
               leftIcon={<Date />}
-              label={'از تاریخ '}
+              label={"از تاریخ"}
               value={filters.fromDate}
-              onChange={(val) => updateFilter('fromDate', val)}
+              onChange={(val) => updateFilter("fromDate", val)}
             />
           </div>
-          <div className="col-span-1 ">
+
+          <div className="col-span-1">
             <MainInput2
               date={true}
               leftIcon={<Date />}
-              label={'تا تاریخ '}
+              label={"تا تاریخ"}
               value={filters.toDate}
-              onChange={(val) => updateFilter('toDate', val)}
+              onChange={(val) => updateFilter("toDate", val)}
             />
           </div>
         </div>
-        <div className='w-full mt-6'>
-          {tableLoading ?
-            <div className='w-full flex justify-center'><OrbitProgress variant="dotted" color="#33658A" size="medium" text="" textColor="" /></div>
-            :
-            <MainTable2 data={tableData1} columns={tableColumns1} />
-          }
+
+        <div className="w-full mt-6">
+          {tableLoading ? (
+            <div className="w-full flex justify-center">
+              <OrbitProgress
+                variant="dotted"
+                color="#33658A"
+                size="medium"
+                text=""
+                textColor=""
+              />
+            </div>
+          ) : (
+            <MainTable2
+              data={tableData}
+              columns={tableColumns1}
+              page={page}
+              setPage={setPage}
+              row={row}
+              setRow={setRow}
+              count={count}
+            />
+          )}
         </div>
       </div>
     </div>
-  )
-
-}
+  );
+};
 
 export default OldAgenciesListPage;
+

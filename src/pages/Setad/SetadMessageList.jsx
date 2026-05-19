@@ -89,6 +89,7 @@ const SetadMessageList = () => {
   // صرفاً برای نمایش اسم پیوست (اختیاری)
   const [newAttachmentName] = useState("");
 
+  const [signPreview, setSignPreview] = useState("");
 
   // 👇 استیت‌های مودال مشاهده پیام
   const [showViewModal, setShowViewModal] = useState(false);
@@ -394,7 +395,20 @@ console.log(propss)
                       console.error("Error downloading file:", error);
                   }
     };
+ const loadSignatureImage = async (fileName) => {
+    try {
 
+      const res = await axiosReq(
+        `file/GetBase64?fileName=${encodeURIComponent(fileName)}`,
+        "get"
+      );
+
+      setSignPreview(res.data.base64);
+
+    } catch (err) {
+      console.log(err);
+    }
+  };
   return (
     <div className="w-full px-[23px] pt-[57px] pb-[70px]">
       <div className="w-full rounded-[15px] bg-white px-[24px] pt-[40px] pb-[50px]">

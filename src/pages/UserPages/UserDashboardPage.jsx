@@ -50,7 +50,9 @@ const UserDashboardPage = () => {
     const getEterazData = async () => {
         setEterazLoading(true);
         try {
-            const response = await axiosReq("request/GetEterazByUserId?pageNumber=" + 1 + "&pageSize=" + 3 + "&karyabiTypeCo=" + 0 + "&vaziatCode=" + "" + "&startDate=" + "" + "&endDate=" + "" + "&nationalCode=" + '6469566308' + "&requestType=" + 0 + "&noeShakhsCo=" + 0, "get");
+                                        const cookies = new Cookies();
+                                                      const userNationalCode = cookies.get("userNationalCode");
+            const response = await axiosReq("request/GetEterazByUserId?pageNumber=" + 1 + "&pageSize=" + 3 + "&karyabiTypeCo=" + 0 + "&vaziatCode=" + "" + "&startDate=" + "" + "&endDate=" + "" + "&nationalCode=" + userNationalCode + "&requestType=" + 0 + "&noeShakhsCo=" + 0, "get");
             console.log("Response from getTableData API:");
             console.log(response)
 
@@ -80,7 +82,9 @@ const UserDashboardPage = () => {
     const getNotificationData = async () => {
         setNotificationLoading(true);
         try {
-            const response = await axiosReq("his/GetHisByUser?pageNumber=" + 1 + "&pageSize=" + 3 + "&vaziatCode=" + "" + "&startDate=" + "" + "&endDate=" + "" + "&nationalCode=" + '6469566308', "get");
+                const cookies = new Cookies();
+            
+            const response = await axiosReq("his/GetHisByUser?pageNumber=" + 1 + "&pageSize=" + 3 + "&vaziatCode=" + "" + "&startDate=" + "" + "&endDate=" + "" + "&nationalCode=" + cookies.get("userNationalCode") , "get");
             console.log("Response from getNotificationData API:");
             console.log(response)
 

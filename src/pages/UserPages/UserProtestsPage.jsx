@@ -190,8 +190,11 @@ const UserProtestsPage = () => {
   const getTableData = async () => {
     setTableLoading(true);
     try {
-      var noe = filters.noeShakhsCo ? filters.noeShakhsCo : "";
-      const response = await axiosReq("request/GetEterazByUserId?pageNumber=" + page + "&pageSize=" + row + "&karyabiTypeCo=" + filters.employmentType + "&vaziatCode=" + noe + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate + "&nationalCode=" + '6469566308' + "&requestType=" + filters.requestType + "&noeShakhsCo=" + filters.noeShakhsCo, "get");
+      
+      var noe = filters.noeShakhsCo ? filters.noeShakhsCo : "";    
+                  const cookies = new Cookies();
+      
+      const response = await axiosReq("request/GetEterazByUserId?pageNumber=" + page + "&pageSize=" + row + "&karyabiTypeCo=" + filters.employmentType + "&vaziatCode=" + noe + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate + "&nationalCode=" + cookies.get("userNationalCode") + "&requestType=" + filters.requestType + "&noeShakhsCo=" + filters.noeShakhsCo, "get");
       console.log("Response from getTableData API:");
       console.log(response)
 
