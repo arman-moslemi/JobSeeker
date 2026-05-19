@@ -168,7 +168,7 @@ export const router = createBrowserRouter([
             { path: 'external/:requestType/:requestId', element: <ProvencialInternalInitialReviewDetail isDakheli={false} /> },
             { path: 'requestsStepsPage', element: <ProvincialHeadViewRequestsStepsPage /> },
             { path: 'oldAgenciesList', element: <OldAgenciesListPage /> },
-            { path: 'oldAgenciesList/detail', element: <OldAgenciesDetailPage /> },
+            { path: 'oldAgenciesList/detail/:id', element: <OldAgenciesDetailPage /> },
             { path: 'addOldAgency', element: <AddOldAgency /> },
             { path: 'usersList', element: <ProvencialUsersList /> },
             { path: 'usersList/add', element: <ProvincialAddUser /> },

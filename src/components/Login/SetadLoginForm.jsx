@@ -114,12 +114,12 @@ const SetadLoginForm = ({ onForgotPassword }) => {
           navigate("/setad/dashboard", { replace: true });
 
         }
-        else if (role == "herasatOstani") {
+        else if (role == "HerasatOstani") {
           navigate("/security/dashboard", { replace: true });
 
         }
-        else if (role == "herasatSetad") {
-          navigate("/security/dashboard", { replace: true });
+        else if (role == "Markazi") {
+          navigate("/central/dashboard", { replace: true });
 
         }
         else {

@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useState ,useEffect} from "react";
 import MojavezImg from "../../../assets/img/mojavez.jpg";
 import { MainButton, MainInput2 } from "../../../components";
 import Eye from "../../../assets/icons/UserIcon/Eye";
+import { axiosReq } from "../../../commons/axiosReq";
+import { Link,useLocation,useParams } from "react-router-dom";
 
 const OldAgenciesDetailPage = () => {
   const [showPreview, setShowPreview] = useState(false);
@@ -11,6 +13,9 @@ const OldAgenciesDetailPage = () => {
   const [issueDate, setIssueDate] = useState(null);
   const [expireDate, setExpireDate] = useState(null);
   const [rejectReason, setRejectReason] = useState("");
+  const [signPreview, setSignPreview] = useState("");
+  // const { state } = useLocation();
+    const { id } = useParams();
 
   const [error, setError] = useState("");
 
@@ -49,13 +54,29 @@ const OldAgenciesDetailPage = () => {
 
     console.log("SEND TO API:", payload);
   };
+ const loadSignatureImage = async (fileName) => {
+    try {
 
+      const res = await axiosReq(
+        `expert/GetOldKaryabiImage?reqId=${id}`,
+        "get"
+      );
+
+      setSignPreview(res.data.base64);
+
+    } catch (err) {
+      console.log(err);
+    }
+  };
+  useEffect(() => {
+    loadSignatureImage();
+  }, []);
   return (
     <div className="w-full px-[23px] pt-[57px] pb-[70px]">
       <div className="w-full rounded-[15px] bg-white px-[24px] pt-[50px] pb-[70px]">
 
         <div className="w-[40%] minxl:w-[60%] h800:w-[98%] mx-auto block">
-          <img src={MojavezImg} className="w-full rounded-[10px]" alt="" />
+          <img src={signPreview} className="w-full rounded-[10px]" alt="" />
           <div className="w-[180px] block mx-auto mt-4">
             <MainButton
               label={"مشاهده مجوز"}
