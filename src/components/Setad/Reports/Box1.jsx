@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { MainButton, MainInput2, MainTable2 } from "../..";
 import Analysis from "../../../assets/icons/UserIcon/Analysis";
 import { axiosReq } from "../../../commons/axiosReq";
+import { OrbitProgress } from "react-loading-indicators";
 
 const tableColumns = [
   { name: "row", title: "ردیف" },
@@ -119,16 +120,29 @@ const Box1 = ({ provinceKey, provinceName }) => {
         </div>
 
         {/* جدول */}
-        <MainTable2
-                 data={rows}
-                 columns={tableColumns}
-                 count={count}
-                 page={page}
-                 setPage={setPage}
-                 row={row}
-                 setRow={setRow}
-                 loading={loading}
-               />
+        
+            {/* {loading ? (
+            <div className="w-full flex justify-center">
+              <OrbitProgress
+                variant="dotted"
+                color="#33658A"
+                size="medium"
+                text=""
+                textColor=""
+              />
+            </div>
+          ) : ( */}
+            <MainTable2
+                     data={rows}
+                     columns={tableColumns}
+                     count={count}
+                     page={page}
+                     setPage={setPage}
+                     row={row}
+                     setRow={setRow}
+                     loading={loading}
+                   />
+          {/* )} */}
 
       </div>
     </div>

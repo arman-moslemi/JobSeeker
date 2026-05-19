@@ -54,7 +54,7 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
         "setad/AllMoteghazis" +
         "?ostanCode=" + (provinceKey || "") +
         "&search=" + (searchText || "") +
-        "&karyabiTypeId=" + (selectedJobType?.id || 0) +
+        "&karyabiType=" + (selectedJobType?.id || 0) +
         "&requestTypeId=" + (selectedLicenseType?.id || 0) +
         "&noeShakhsCo=" + (activeTab=="legal"?1 :activeTab=="real"?2:0) +
         "&startDate=" + (fromDate || "") +
@@ -355,7 +355,7 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
               />
             </div>
 
-            <div className="w-[180px]">
+            {/* <div className="w-[180px]">
               <MainInput2
                 label="نوع مجوز"
                 listBox
@@ -366,7 +366,7 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
                   setPage(1);
                 }}
               />
-            </div>
+            </div> */}
 
             <div className="w-[180px]">
               <MainInput2

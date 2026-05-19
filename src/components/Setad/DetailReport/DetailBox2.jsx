@@ -119,6 +119,8 @@ const DetailBox2 = ({ provinceKey, provinceName }) => {
       console.error("❌ API Error:", err);
       setRows([]);
       setCount(0);
+            setLoading(false);
+
     } finally {
       setLoading(false);
     }
@@ -271,6 +273,7 @@ const DetailBox2 = ({ provinceKey, provinceName }) => {
           setPage={setPage}
           row={row}
           setRow={setRow}
+          loading={loading}
         />
       </div>
     </div>

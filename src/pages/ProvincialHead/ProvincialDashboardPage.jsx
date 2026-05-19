@@ -107,7 +107,10 @@ const ProvincialDashboardPage = ({ mainRole }) => {
         try {
             var noe = filters.noeShakhsCo ? filters.noeShakhsCo : "";
             if (mainRole === "setad") {
-                const response = await axiosReq("setad/GetSetadDashboardChart?shahrestan=" + filters.city + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate, "get");
+                  var ostan=filters.city?filters.city:"9800000000";
+                // const response = await axiosReq("setad/GetSetadDashboardChart?ostan=" + ostan + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate, "get");
+              
+                const response = await axiosReq("setad/GetSetadDashboardChart?ostan=" + ostan + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate, "get");
                 console.log("Response from getTableData API:");
                 console.log(response?.data?.data)
 

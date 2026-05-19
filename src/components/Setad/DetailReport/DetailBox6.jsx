@@ -52,7 +52,8 @@ const DetailBox6 = ({ provinceKey, provinceName }) => {
 
       const url =
         "setad/GetEteras" +
-        "?noeShakhsCo=" + (activeTab === "real" ? 1 : 2) +
+                "?ostanCode=" + provinceKey +
+        "&&noeShakhsCo=" + (activeTab === "real" ? 1 : 2) +
         "&search=" + (searchText || "") +
         "&karyabiTypeId=" + (selectedJobType?.id || 0) +
         "&requestType=" + (selectedLicenseType?.id || "") +

@@ -43,7 +43,7 @@ const DashboardRequestRow = ({ mainData }) => {
     const getTableData = async () => {
         setTableLoading(true);
         try {
-            const response = await axiosReq("his/GetHisByIdm?pageNumber=" + 1 + "&pageSize=" + 3 + "&vaziatCode=" + "" + "&startDate=" + "" + "&endDate=" + "" + "&id=" + mainData.idm, "get");
+            const response = await axiosReq("his/GetHisByIdm?pageNumber=" + 1 + "&pageSize=" + 20 + "&vaziatCode=" + "" + "&startDate=" + "" + "&endDate=" + "" + "&id=" + mainData.idm, "get");
             console.log("Response from getNotificationData API:");
             console.log(response)
 
@@ -140,7 +140,7 @@ const DashboardRequestRow = ({ mainData }) => {
 
             </div>
             {open && <div className="border-t-[1px] px-10 z940:px-2 border-borderGray flex flex-col items-center min-w-[750px] ">
-                <div className='mt-10 z940:mt-2 z940:mb-2 mb-[22px] w-full'><DashboardTable1 data={tableData1} columns={tableColumns1} /></div>
+                <div className='mt-10 z940:mt-2 z940:mb-2 mb-[22px] max-h-[420px] overflow-y-scroll w-full'><DashboardTable1 data={tableData1} columns={tableColumns1} /></div>
                 <button
 
                     onClick={() => navigate(`/user/requestInformation/personal?edit=${mainData.idm}`)}

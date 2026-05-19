@@ -1,8 +1,9 @@
 import TableLeft from "../../assets/icons/UserIcon/TableLeft";
 import TableRight from "../../assets/icons/UserIcon/TableRight";
+import { OrbitProgress } from "react-loading-indicators";
 
-const MainTable2 = ({ data = [], columns, noDataComponent, count, page, setPage, row, setRow, showPagination = true }) => {
-    if (!data || data.length === 0) {
+const MainTable2 = ({ data = [], columns, noDataComponent, count, page, setPage, row, setRow,loading, showPagination = true }) => {
+    if ((!data || data.length === 0)&& loading!=true) {
         return (
             <div className="w-full p-4 border border-borderGray rounded-[10px] bg-white font-IRANYekanMedium">
                 {noDataComponent || "هیچ داده‌ای برای نمایش وجود ندارد."}
@@ -17,6 +18,20 @@ const MainTable2 = ({ data = [], columns, noDataComponent, count, page, setPage,
         <>
             <div className="w-full overflow-auto border-[1px] border-darkBlue rounded-[10px] shadow-sm bg-white my-2">
                 <div className="min-w-[480px] overflow-y-auto">
+                    {
+                        loading?
+
+   <div className="w-full flex justify-center">
+              <OrbitProgress
+                variant="dotted"
+                color="#33658A"
+                size="medium"
+                text=""
+                textColor=""
+              />
+            </div>
+                        :
+
                     <table className="w-full text-sm text-center border-collapse">
 
                         {/* Header */}
@@ -70,6 +85,7 @@ const MainTable2 = ({ data = [], columns, noDataComponent, count, page, setPage,
                         </tbody>
 
                     </table>
+                    }
 
                 </div>
 

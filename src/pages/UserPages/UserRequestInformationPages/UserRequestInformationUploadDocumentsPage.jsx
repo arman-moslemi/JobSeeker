@@ -285,7 +285,7 @@ const UserRequestInformationUploadDocumentsPage = () => {
                         <Download />
                     </button>
 
-                    <button  onClick={() => {item?.fileBase?setSignPreview(item?.fileBase):loadSignatureImage(item.fileName); setShowPicModal(true); }} className="w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center">
+                    <button  onClick={() => {item?.fileBase?setSignPreview("data:image/{"+item.fileName+"};base64,"+item?.fileBase):loadSignatureImage(item.fileName); setShowPicModal(true); }} className="w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center">
                         <Eye  color={'#F6AE2D'} />
                     </button>
                 </div>
