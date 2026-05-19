@@ -86,7 +86,7 @@ const RequestsChart = ({ mainRole, updateFilter, provincesResData, filterss, dat
       legendItems={legendItems}
       filters={filters}
       min={0}
-      max={5000}
+      max={mainRole === "setad" ? 4000 : 2000}
       stepSize={50}
       stacked={false}
     />

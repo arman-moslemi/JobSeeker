@@ -12,7 +12,7 @@ import { OrbitProgress } from 'react-loading-indicators';
 const requestTypeConfig = {
   initialReview: {
     pageTitle:
-      "درخواست‌های در انتظار بررسی اولیه و بارگزاری گزارش ارزیابی و تعیین زمان جلسه و ارسال دعوتنامه",
+      "درخواست‌های در انتظار بررسی اولیه و بارگذاری گزارش ارزیابی و تعیین زمان جلسه و ارسال دعوتنامه",
   },
   defectFixedReReview: {
     pageTitle:
@@ -249,7 +249,7 @@ const baseRows = [
   },
 ];
 
-const ProvencialInternalInitialReview = ({ isDakheli }) => {
+const ProvencialInternalInitialReview = ({ isDakheli, mainRole }) => {
   const { requestType } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -288,7 +288,7 @@ const ProvencialInternalInitialReview = ({ isDakheli }) => {
 
       if (response?.status === 200 || response?.status === 204) {
         var prot = []
-        setCount(response.data?.count)
+        setCount(response.data?.data?.count)
         const list = response?.data?.data?.data ?? [];
         const mapped = list.map((u, index) => ({
           row: index + 1,
@@ -455,7 +455,9 @@ const ProvencialInternalInitialReview = ({ isDakheli }) => {
       <div className="w-full flex justify-center">
         <button
           onClick={() =>
-            navigate(`/provincial/request/${requestType}/${row.operation}`)
+            navigate(
+              `${mainRole === "security" ? "/security" : "/provincial"}/request/${requestType}/${row.operation}`
+            )
           }
           className="w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center"
         >
@@ -552,7 +554,11 @@ const ProvencialInternalInitialReview = ({ isDakheli }) => {
           {tableLoading ?
             <div className='w-full flex justify-center'><OrbitProgress variant="dotted" color="#33658A" size="medium" text="" textColor="" /></div>
             :
-            <MainTable2 data={tableData1} columns={tableColumns1} />
+            <MainTable2 data={tableData1} columns={tableColumns1} count={count}
+              page={page}
+              setPage={setPage}
+              row={row}
+              setRow={setRow} />
           }
         </div>
       </div>

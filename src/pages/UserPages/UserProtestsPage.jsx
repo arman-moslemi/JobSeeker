@@ -190,10 +190,10 @@ const UserProtestsPage = () => {
   const getTableData = async () => {
     setTableLoading(true);
     try {
-      
-      var noe = filters.noeShakhsCo ? filters.noeShakhsCo : "";    
-                  const cookies = new Cookies();
-      
+
+      var noe = filters.noeShakhsCo ? filters.noeShakhsCo : "";
+      const cookies = new Cookies();
+
       const response = await axiosReq("request/GetEterazByUserId?pageNumber=" + page + "&pageSize=" + row + "&karyabiTypeCo=" + filters.employmentType + "&vaziatCode=" + noe + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate + "&nationalCode=" + cookies.get("userNationalCode") + "&requestType=" + filters.requestType + "&noeShakhsCo=" + filters.noeShakhsCo, "get");
       console.log("Response from getTableData API:");
       console.log(response)
@@ -227,7 +227,7 @@ const UserProtestsPage = () => {
   const getFiles = async () => {
     setFileLoading(true);
     try {
-    const cookies = new Cookies();
+      const cookies = new Cookies();
       const response = await axiosReq("request/GetEterazByUserId?pageNumber=" + 1 + "&pageSize=" + 50 + "&karyabiTypeCo=" + 0 + "&vaziatCode=" + "" + "&startDate=" + "" + "&endDate=" + "" + "&nationalCode=" + cookies.get("userNationalCode") + "&requestType=" + 0 + "&noeShakhsCo=" + 0 + "&eteraz=" + true, "get");
       console.log("Response from getTableData API:");
       console.log(response)
@@ -267,60 +267,60 @@ const UserProtestsPage = () => {
     employmentType: <div className="w-full flex justify-center"><p>{data.employmentType}</p></div>,
     date: <div className="w-full flex justify-center"><p>{data.date}</p></div>,
     latestStatus: <div className='w-full flex justify-center'><div onClick={() => { setSelectedStatus(data?.latestStatus); setViewInfoModal(true); }} className='cursor-pointer'><Info /></div></div>,
-    view: <div className='w-full flex justify-end pl-12'><button onClick={() => { setSendEterasDescription(data?.sendEterasDescription); setViewProtestModal(true);setSel(data) }} className='w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center'><Eye color={'#F6AE2D'} /></button></div>,
+    view: <div className='w-full flex justify-end pl-12'><button onClick={() => { setSendEterasDescription(data?.sendEterasDescription); setViewProtestModal(true); setSel(data) }} className='w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center'><Eye color={'#F6AE2D'} /></button></div>,
 
   }));
- const handleDownload = async (item) => {
-        try {
-                   const cookies = new Cookies();
-                      
-                      // const token = localStorage.getItem('token'); // or wherever you store your token
-                      const response = await fetch(`${apiUrl}file/download/${item}`, {
-                          method: 'GET',
-                          headers: {
-                               'Authorization': `Bearer ${cookies.get('token')}`, // if needed
-                              'Accept': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-                          }
-                      });
-              
-                      if (!response.ok) {
-                          throw new Error(`HTTP error! status: ${response.status}`);
-                      }
-              
-                      const blob = await response.blob();
-                      
-                      // Get filename from Content-Disposition header
-                      const contentDisposition = response.headers.get('content-disposition');
-                      let filename = item;
-                      if (contentDisposition) {
-                          const filenameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
-                          if (filenameMatch && filenameMatch[1]) {
-                              filename = filenameMatch[1].replace(/['"]/g, '');
-                          }
-                      }
-              
-                      // Ensure filename has correct extension
-                      // if (!filename.endsWith('.xlsx') && !filename.endsWith('.xls')) {
-                      //     filename += '.xlsx';
-                      // }
-              
-                      const url = window.URL.createObjectURL(blob);
-                      const a = document.createElement('a');
-                      a.href = url;
-                      a.download = filename;
-                      document.body.appendChild(a);
-                      a.click();
-                      
-                      // Cleanup
-                      setTimeout(() => {
-                          document.body.removeChild(a);
-                          window.URL.revokeObjectURL(url);
-                      }, 100);
-                      
-                  } catch (error) {
-                      console.error("Error downloading file:", error);
-                  }
-    };
+  const handleDownload = async (item) => {
+    try {
+      const cookies = new Cookies();
+
+      // const token = localStorage.getItem('token'); // or wherever you store your token
+      const response = await fetch(`${apiUrl}file/download/${item}`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${cookies.get('token')}`, // if needed
+          'Accept': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const blob = await response.blob();
+
+      // Get filename from Content-Disposition header
+      const contentDisposition = response.headers.get('content-disposition');
+      let filename = item;
+      if (contentDisposition) {
+        const filenameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+        if (filenameMatch && filenameMatch[1]) {
+          filename = filenameMatch[1].replace(/['"]/g, '');
+        }
+      }
+
+      // Ensure filename has correct extension
+      // if (!filename.endsWith('.xlsx') && !filename.endsWith('.xls')) {
+      //     filename += '.xlsx';
+      // }
+
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+
+      // Cleanup
+      setTimeout(() => {
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+      }, 100);
+
+    } catch (error) {
+      console.error("Error downloading file:", error);
+    }
+  };
 
   return (
     <div className="w-full px-[23px] pt-[57px] pb-[70px]">
@@ -438,7 +438,7 @@ const UserProtestsPage = () => {
                     }
                   />
                 </div>
-                <p className='text-[15px] font-IRANYekanBold mt-[17px] mb-2'>بارگزاری فایل</p>
+                <p className='text-[15px] font-IRANYekanBold mt-[17px] mb-2'>بارگذاری فایل</p>
                 <div className='w-full'>
                   <UploadFile
                     setFile={(f) => {
@@ -491,7 +491,7 @@ const UserProtestsPage = () => {
                   {sendEterasDescription}
                 </p>
                 <div className='w-full flex justify-start'>
-                  <div onClick={()=>handleDownload(sel?.userEterazFileName)} className='h-[33px] bg-mainBlue rounded-full px-4 flex justify-center items-center cursor-pointer'>
+                  <div onClick={() => handleDownload(sel?.userEterazFileName)} className='h-[33px] bg-mainBlue rounded-full px-4 flex justify-center items-center cursor-pointer'>
                     <TagFile />
                     <p className='text-[15px] text-white font-IRANYekanMedium mr-[9px]'>{sel?.userEterazFileName}</p>
                   </div>
@@ -500,18 +500,18 @@ const UserProtestsPage = () => {
 
               {/* نتیجه ارزیابی */}
               <p className='text-[18px] font-IRANYekanExtra'>نتیجه ارزیابی</p>
-              {sel?.setadResponse?
-              <div className='w-full bg-lightYellow rounded-[5px] p-4 mt-3'>
-                <p className='w-full text-[15px] font-IRANYekanMedium mb-[10px]'>
-                {sel?.setadResponse}
-                </p>
-                <div className='w-full flex justify-start'>
-                  <div onClick={()=>handleDownload(sel?.setadEterazFileName)} className='h-[33px] bg-mainBlue rounded-full px-4 flex justify-center items-center cursor-pointer'>
-                    <TagFile />
-                    <p className='text-[15px] text-white font-IRANYekanMedium mr-[9px]'>{sel?.setadEterazFileName}</p>
+              {sel?.setadResponse ?
+                <div className='w-full bg-lightYellow rounded-[5px] p-4 mt-3'>
+                  <p className='w-full text-[15px] font-IRANYekanMedium mb-[10px]'>
+                    {sel?.setadResponse}
+                  </p>
+                  <div className='w-full flex justify-start'>
+                    <div onClick={() => handleDownload(sel?.setadEterazFileName)} className='h-[33px] bg-mainBlue rounded-full px-4 flex justify-center items-center cursor-pointer'>
+                      <TagFile />
+                      <p className='text-[15px] text-white font-IRANYekanMedium mr-[9px]'>{sel?.setadEterazFileName}</p>
+                    </div>
                   </div>
-                </div>
-              </div>:null}
+                </div> : null}
 
               {/* فقط اگر "اعلام نقص شده" باشد، امکان توضیح و آپلود مجدد نشان داده شود */}
               {modalStatus === "defect" && (
@@ -523,7 +523,7 @@ const UserProtestsPage = () => {
                       holder={'توضیحات خود را اینجا بنویسید'}
                     />
                   </div>
-                  <p className='text-[15px] font-IRANYekanBold mt-[17px] mb-2'>بارگزاری فایل</p>
+                  <p className='text-[15px] font-IRANYekanBold mt-[17px] mb-2'>بارگذاری فایل</p>
                   <div className='w-full'><UploadFile /></div>
                 </>
               )}

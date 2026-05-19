@@ -75,9 +75,9 @@ const SecuritySideBar = ({ setIsOpen, isOpen }) => {
                         <ul className="mt-2 mr-10 flex flex-col pr-[30px] gap-1 transition-all">
                             <li onClick={() => setIsOpen(false)}>
                                 <Link
-                                    to="/security/internalRequest"
+                                    to="/security/internal/dashboard"
                                     className={`text-[14px] font-IRANYekanMedium flex py-1 
-                                        ${isActive("/security/internalRequest")
+                                        ${isActive("/security/internal/dashboard")
                                             ? "text-lightBlue"
                                             : "text-white hover:text-lightBlue"
                                         }`}
@@ -87,10 +87,10 @@ const SecuritySideBar = ({ setIsOpen, isOpen }) => {
                             </li>
                             <li onClick={() => setIsOpen(false)}>
                                 <Link
-                                    to="/security/internalRequest"
+                                    to="/security/external/dashboard"
                                     className={`text-[14px] font-IRANYekanMedium flex py-1 
-                                        ${isActive("/security/internalRequest")
-                                            ? "text-mainBlue"
+                                        ${isActive("/security/external/dashboard")
+                                            ? "text-lightBlue"
                                             : "text-white hover:text-lightBlue"
                                         }`}
                                 >
@@ -100,7 +100,7 @@ const SecuritySideBar = ({ setIsOpen, isOpen }) => {
                         </ul>
                     )}
                 </li>
-                <li onClick={() => setIsOpen(false)} className="w-full h-[56px] mb-2">
+                {/* <li onClick={() => setIsOpen(false)} className="w-full h-[56px] mb-2">
                     {isActive("/security/requestsHistory") ?
                         <Link to="/security/requestsHistory" className="w-full h-full flex justify-start items-center px-3 bg-lightBlue rounded-[15px]">
                             <ProtestsIcon color={"#33658A"} />
@@ -112,7 +112,7 @@ const SecuritySideBar = ({ setIsOpen, isOpen }) => {
                             <p className="mr-[15px] text-[16px] text-white font-IRANYekanMedium hover:text-lightBlue">تاریخچه درخواست ها</p>
                         </Link>
                     }
-                </li>
+                </li> */}
 
 
                 <li onClick={() => setIsOpen(false)} className="w-full h-[56px] mb-2">

@@ -1,7 +1,7 @@
 import TableLeft from "../../assets/icons/UserIcon/TableLeft";
 import TableRight from "../../assets/icons/UserIcon/TableRight";
 
-const MainTable2 = ({ data = [], columns, noDataComponent, count = 25, page = 1, setPage, row = 10, setRow, showPagination = true }) => {
+const MainTable2 = ({ data = [], columns, noDataComponent, count, page, setPage, row, setRow, showPagination = true }) => {
     if (!data || data.length === 0) {
         return (
             <div className="w-full p-4 border border-borderGray rounded-[10px] bg-white font-IRANYekanMedium">

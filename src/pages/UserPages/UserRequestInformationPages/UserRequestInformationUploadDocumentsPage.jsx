@@ -117,8 +117,8 @@ const UserRequestInformationUploadDocumentsPage = () => {
     const [karyabiType, setKaryabiType] = useState(null);
     const [loading, setLoading] = useState(false);
     const [editable, setEditable] = useState(true);
-  const [signPreview, setSignPreview] = useState("");
-  const [showPicModal, setShowPicModal] = useState(false);
+    const [signPreview, setSignPreview] = useState("");
+    const [showPicModal, setShowPicModal] = useState(false);
 
     const mainListFormikRef = React.useRef(null);
 
@@ -159,7 +159,7 @@ const UserRequestInformationUploadDocumentsPage = () => {
                     } else {
                         setIsFile(false);
                     }
-                setEditable(res.data?.data?.isEditable)
+                    setEditable(res.data?.data?.isEditable)
 
                 }
             } catch (error) {
@@ -170,63 +170,63 @@ const UserRequestInformationUploadDocumentsPage = () => {
     }, [savedView]);
 
 
-  const getFileList = async () => {
-    try {
-        const res = await axiosReq(`request/file/${savedView}`, "get");
+    const getFileList = async () => {
+        try {
+            const res = await axiosReq(`request/file/${savedView}`, "get");
 
-        if (res?.status === 200 || res?.status === 204) {
+            if (res?.status === 200 || res?.status === 204) {
 
-            const data = res.data.data;
+                const data = res.data.data;
 
-            setFileData(data);
-            setKaryabiType(data.karyabiType);
-            setEditable(data.isEditable);
+                setFileData(data);
+                setKaryabiType(data.karyabiType);
+                setEditable(data.isEditable);
 
-            // فایل‌های قبلاً آپلود شده
-            const uploadedIds =
-                data.existingUploaded?.map(x => x.uploadTypeCo) || [];
+                // فایل‌های قبلاً آپلود شده
+                const uploadedIds =
+                    data.existingUploaded?.map(x => x.uploadTypeCo) || [];
 
-            // فقط فایل‌هایی که هنوز آپلود نشده‌اند
-            const remaining =
-                data.uploadTypes
-                    ?.filter(x => !uploadedIds.includes(x.id))
-                    .map(x => ({
-                        id: x.id,
-                        name: x.title
-                    })) || [];
+                // فقط فایل‌هایی که هنوز آپلود نشده‌اند
+                const remaining =
+                    data.uploadTypes
+                        ?.filter(x => !uploadedIds.includes(x.id))
+                        .map(x => ({
+                            id: x.id,
+                            name: x.title
+                        })) || [];
 
-            setFileResData(remaining);
+                setFileResData(remaining);
 
-            setIsFile(data.existingUploaded?.length > 0);
+                setIsFile(data.existingUploaded?.length > 0);
 
+            }
+        } catch (err) {
+            console.error("❌ Error fetching files:", err);
         }
-    } catch (err) {
-        console.error("❌ Error fetching files:", err);
-    }
-};
+    };
 
-const handleFinalSubmit = async () => {
+    const handleFinalSubmit = async () => {
 
-    if (fileResData && fileResData.length > 0) {
-        alert(`هنوز ${fileResData.length} مدرک بارگذاری نشده است.`);
-        return;
-    }
-
-    try {
-        setLoading(true);
-
-        const res = await axiosReq(`request/file/${savedView}`, "put");
-
-        if (res?.status === 200 || res?.status === 204) {
-            setShowSuccessModal(true);
+        if (fileResData && fileResData.length > 0) {
+            alert(`هنوز ${fileResData.length} مدرک بارگذاری نشده است.`);
+            return;
         }
 
-    } catch (error) {
-        console.log(error);
-    } finally {
-        setLoading(false);
-    }
-};
+        try {
+            setLoading(true);
+
+            const res = await axiosReq(`request/file/${savedView}`, "put");
+
+            if (res?.status === 200 || res?.status === 204) {
+                setShowSuccessModal(true);
+            }
+
+        } catch (error) {
+            console.log(error);
+        } finally {
+            setLoading(false);
+        }
+    };
 
 
     // const handleFinalSubmit = async () => {
@@ -253,7 +253,7 @@ const handleFinalSubmit = async () => {
     //         type: <> {protest ? <p className="text-[14px] text-mainOrange font-IRANYekanMedium">عکس پرسنلی 4*3</p>
     //             : <p className="text-[14px] font-IRANYekanMedium">عکس پرسنلی 4*3</p>
     //         } </>,
-    //         Operation: <> {protest ? <div className='flex justify-end items-center'><button onClick={() => setShowRejectReasonModal(true)} className='px-[7px] h-[26px] bg-mainOrange rounded-[5px] flex justify-center items-center'><p className='text-[14px] text-white font-IRANYekanMedium'>مشاهده علت و بارگزاری مجدد</p></button></div>
+    //         Operation: <> {protest ? <div className='flex justify-end items-center'><button onClick={() => setShowRejectReasonModal(true)} className='px-[7px] h-[26px] bg-mainOrange rounded-[5px] flex justify-center items-center'><p className='text-[14px] text-white font-IRANYekanMedium'>مشاهده علت و بارگذاری مجدد</p></button></div>
     //             : <div className='flex justify-end items-center pl-[46px]'><button className='w-[30px] h-[30px] rounded-full bg-lightBlue flex justify-center items-center ml-[6px]'><Download /></button><button className='w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center'><Eye color={'#F6AE2D'} /></button></div>
     //         }</>,
     //     },
@@ -285,121 +285,121 @@ const handleFinalSubmit = async () => {
                         <Download />
                     </button>
 
-                    <button  onClick={() => { loadSignatureImage(item.fileName); setShowPicModal(true); }} className="w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center">
-                        <Eye  color={'#F6AE2D'} />
+                    <button onClick={() => { loadSignatureImage(item.fileName); setShowPicModal(true); }} className="w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center">
+                        <Eye color={'#F6AE2D'} />
                     </button>
                 </div>
             ),
         })) || [];
-const handleDownload = async (item) => {
+    const handleDownload = async (item) => {
         try {
-                   const cookies = new Cookies();
-                      
-                      // const token = localStorage.getItem('token'); // or wherever you store your token
-                      const response = await fetch(`${apiUrl}file/download/${item}`, {
-                          method: 'GET',
-                          headers: {
-                               'Authorization': `Bearer ${cookies.get('token')}`, // if needed
-                              'Accept': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-                          }
-                      });
-              
-                      if (!response.ok) {
-                          throw new Error(`HTTP error! status: ${response.status}`);
-                      }
-              
-                      const blob = await response.blob();
-                      
-                      // Get filename from Content-Disposition header
-                      const contentDisposition = response.headers.get('content-disposition');
-                      let filename = item;
-                      if (contentDisposition) {
-                          const filenameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
-                          if (filenameMatch && filenameMatch[1]) {
-                              filename = filenameMatch[1].replace(/['"]/g, '');
-                          }
-                      }
-              
-                      // Ensure filename has correct extension
-                      // if (!filename.endsWith('.xlsx') && !filename.endsWith('.xls')) {
-                      //     filename += '.xlsx';
-                      // }
-              
-                      const url = window.URL.createObjectURL(blob);
-                      const a = document.createElement('a');
-                      a.href = url;
-                      a.download = filename;
-                      document.body.appendChild(a);
-                      a.click();
-                      
-                      // Cleanup
-                      setTimeout(() => {
-                          document.body.removeChild(a);
-                          window.URL.revokeObjectURL(url);
-                      }, 100);
-                      
-                  } catch (error) {
-                      console.error("Error downloading file:", error);
-                  }
+            const cookies = new Cookies();
+
+            // const token = localStorage.getItem('token'); // or wherever you store your token
+            const response = await fetch(`${apiUrl}file/download/${item}`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${cookies.get('token')}`, // if needed
+                    'Accept': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const blob = await response.blob();
+
+            // Get filename from Content-Disposition header
+            const contentDisposition = response.headers.get('content-disposition');
+            let filename = item;
+            if (contentDisposition) {
+                const filenameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+                if (filenameMatch && filenameMatch[1]) {
+                    filename = filenameMatch[1].replace(/['"]/g, '');
+                }
+            }
+
+            // Ensure filename has correct extension
+            // if (!filename.endsWith('.xlsx') && !filename.endsWith('.xls')) {
+            //     filename += '.xlsx';
+            // }
+
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+
+            // Cleanup
+            setTimeout(() => {
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+            }, 100);
+
+        } catch (error) {
+            console.error("Error downloading file:", error);
+        }
     };
-  const loadSignatureImage = async (fileName) => {
-    try {
+    const loadSignatureImage = async (fileName) => {
+        try {
 
-      const res = await axiosReq(
-        `file/GetBase64?fileName=${encodeURIComponent(fileName)}`,
-        "get"
-      );
+            const res = await axiosReq(
+                `file/GetBase64?fileName=${encodeURIComponent(fileName)}`,
+                "get"
+            );
 
-      setSignPreview(res.data.base64);
+            setSignPreview(res.data.base64);
 
-    } catch (err) {
-      console.log(err);
-    }
-  };
+        } catch (err) {
+            console.log(err);
+        }
+    };
     return (
         <>
             <Formik
                 initialValues={mainListForm}
                 validationSchema={mainListSchema}
-              onSubmit={async (values, { resetForm }) => {
-    try {
+                onSubmit={async (values, { resetForm }) => {
+                    try {
 
-        // جلوگیری از آپلود تکراری
-        const alreadyUploaded = fileData?.existingUploaded?.some(
-            f => f.uploadTypeCo === values.uploadType
-        );
+                        // جلوگیری از آپلود تکراری
+                        const alreadyUploaded = fileData?.existingUploaded?.some(
+                            f => f.uploadTypeCo === values.uploadType
+                        );
 
-        if (alreadyUploaded) {
-            alert("این نوع مدرک قبلاً بارگذاری شده است.");
-            return;
-        }
+                        if (alreadyUploaded) {
+                            alert("این نوع مدرک قبلاً بارگذاری شده است.");
+                            return;
+                        }
 
-        const payload = {
-            idMoteghazi: savedView,
-            fileName: values.file,
-            uploadTypeCo: values.uploadType,
-            karyabiType: karyabiType,
-        };
+                        const payload = {
+                            idMoteghazi: savedView,
+                            fileName: values.file,
+                            uploadTypeCo: values.uploadType,
+                            karyabiType: karyabiType,
+                        };
 
-        const res = await axiosReq(
-            "file/UploadFileRequset",
-            "post",
-            payload
-        );
+                        const res = await axiosReq(
+                            "file/UploadFileRequset",
+                            "post",
+                            payload
+                        );
 
-        if (res?.status === 200 || res?.status === 204) {
+                        if (res?.status === 200 || res?.status === 204) {
 
-            // بدون reload
-            await getFileList();
+                            // بدون reload
+                            await getFileList();
 
-            resetForm();
+                            resetForm();
 
-        }
+                        }
 
-    } catch (err) {
-        console.error("❌ Error submitting form:", err);
-    }
-}}
+                    } catch (err) {
+                        console.error("❌ Error submitting form:", err);
+                    }
+                }}
 
                 enableReinitialize
                 innerRef={mainListFormikRef}
@@ -432,12 +432,12 @@ const handleDownload = async (item) => {
 
                     return (
                         <div className="w-full pb-[40px] pt-[40px] px-[100px] z940:px-[25px]">
-                            {!protest &&  editable && <p className="w-full text-[18px] font-IRANYekanExtra mb-[35px]">با توجه به نوع درخواست شما بارگزاری تمامی مدارک داخل لیست زیر اجباری است. ابتدا نوع فایل را  انتخاب کرده سپس فایل خود را آپلود کنید و بعد از هر آپلود دکمه ثبت را بزنید.</p>}
-                            {protest && <div className='w-full bg-darkRed rounded-[10px] shadow-mainBlueButtonShadow p-[14px]'><p className="text-[15px] font-IRANYekanBold text-white">عکس پرسنلی بارگزاری شده وضوح و کیفیت کافی را ندارد لطفا آن را مجددا بارگزاری نمایید .</p></div>}
-                            
-                             
+                            {!protest && editable && <p className="w-full text-[18px] font-IRANYekanExtra mb-[35px]">با توجه به نوع درخواست شما بارگذاری تمامی مدارک داخل لیست زیر اجباری است. ابتدا نوع فایل را  انتخاب کرده سپس فایل خود را آپلود کنید و بعد از هر آپلود دکمه ثبت را بزنید.</p>}
+                            {protest && <div className='w-full bg-darkRed rounded-[10px] shadow-mainBlueButtonShadow p-[14px]'><p className="text-[15px] font-IRANYekanBold text-white">عکس پرسنلی بارگذاری شده وضوح و کیفیت کافی را ندارد لطفا آن را مجددا بارگذاری نمایید .</p></div>}
+
+
                             <div className="w-[80%] mx-auto px-[50px] d1690:px-0 d1690:w-[100%]">
-                                {!protest  &&  editable&& <div className="w-[80%] md:w-full mb-[25px]">
+                                {!protest && editable && <div className="w-[80%] md:w-full mb-[25px]">
                                     <MainInput2
                                         value={fileResData?.find(c => c?.id == values?.uploadType) || null}
                                         onChange={val => setFieldValue("uploadType", val.id)}
@@ -451,7 +451,7 @@ const handleDownload = async (item) => {
                                     />
                                 </div>
                                 }
-                                {!protest &&  editable && <div className='w-full flex xs:flex-col md:justify-between items-center mb-[45px]'>
+                                {!protest && editable && <div className='w-full flex xs:flex-col md:justify-between items-center mb-[45px]'>
                                     <div className='md:w-full'>
                                         <UploadFile
                                             setFile={(f) => {
@@ -467,7 +467,7 @@ const handleDownload = async (item) => {
                                 }
                                 {isFile &&
                                     <div className="col-span-3 mt-[50px] ">
-                                        <p className="text-[18px] font-IRANYekanExtra mb-[11px] px-[28px]">مدارک و مستندات بارگزاری شده</p>
+                                        <p className="text-[18px] font-IRANYekanExtra mb-[11px] px-[28px]">مدارک و مستندات بارگذاری شده</p>
                                         <div className="w-full px-[28px]"><DashboardTable1 data={tableData1} columns={tableColumns1} /></div>
                                         {!protest && <div className='w-full mt-10 flex justify-end items-center'>
                                             <button onClick={() => navigate("/user/requestInformation/employment")} className='h-[48px] px-[26px] rounded-[5px] bg-lightBlue shadow-mainBlueButtonShadow ml-2'>
@@ -490,12 +490,12 @@ const handleDownload = async (item) => {
                                 {!isFile && !protest &&
                                     <div className='w-full flex flex-col items-center'>
                                         <div><NoData /></div>
-                                        <p className='text-[20px] text-mainOrange font-IRANYekanExtra mt-4'>تاکنون هیچ فایلی بارگزاری نشده است !</p>
+                                        <p className='text-[20px] text-mainOrange font-IRANYekanExtra mt-4'>تاکنون هیچ فایلی بارگذاری نشده است !</p>
                                     </div>
                                 }
 
                             </div>
-                            
+
 
                             {showSuccessModal && (
 
@@ -531,8 +531,8 @@ const handleDownload = async (item) => {
                                     text={
 
                                         <div className='flex flex-col w-full'>
-                                            <p className='text-[15px] font-IRANYekanMedium'>عکس پرسنلی وضوح و کیفیت لازم را ندارد.مجددا بارگزاری کنید.</p>
-                                            <p className='text-[15px] font-IRANYekanBold mt-[20px] mb-2'>بارگزاری فایل</p>
+                                            <p className='text-[15px] font-IRANYekanMedium'>عکس پرسنلی وضوح و کیفیت لازم را ندارد.مجددا بارگذاری کنید.</p>
+                                            <p className='text-[15px] font-IRANYekanBold mt-[20px] mb-2'>بارگذاری فایل</p>
                                             <div className='w-full'><UploadFile /></div>
                                             <div className='w-full flex justify-center'>
                                                 <button onClick={() => setShowRejectReasonModal(false)} className='w-[145px] h-[48px] mt-12 bg-mainBlue rounded-[5px] shadow-mainBlueButtonShadow flex justify-center items-center'>
@@ -546,33 +546,33 @@ const handleDownload = async (item) => {
                                 />
                             )
                             }
-{showPicModal && (
+                            {showPicModal && (
 
-        <MainModal
-          big={true}
-          setShowModal={setShowPicModal}
-          text={
+                                <MainModal
+                                    big={true}
+                                    setShowModal={setShowPicModal}
+                                    text={
 
-            <div className='flex flex-col items-center'>
-              {signPreview ? (
-                <img
-                  src={signPreview}
-                  alt="فایل"
-                  className="max-h-[200px] max-w-full object-contain border border-borderColor rounded-md p-2 bg-[#fafafa]"
-                />
-              ) : (
-                <div className="w-[260px] h-[120px] flex items-center justify-center border border-dashed border-borderColor rounded-md bg-[#fafafa]">
-                  <span className="text-[13px] font-IRANYekanMedium text-[#777]">
-                    فایل ثبت نشده است.
-                  </span>
-                </div>
-              )}
-            </div>
-          }
+                                        <div className='flex flex-col items-center'>
+                                            {signPreview ? (
+                                                <img
+                                                    src={signPreview}
+                                                    alt="فایل"
+                                                    className="max-h-[200px] max-w-full object-contain border border-borderColor rounded-md p-2 bg-[#fafafa]"
+                                                />
+                                            ) : (
+                                                <div className="w-[260px] h-[120px] flex items-center justify-center border border-dashed border-borderColor rounded-md bg-[#fafafa]">
+                                                    <span className="text-[13px] font-IRANYekanMedium text-[#777]">
+                                                        فایل ثبت نشده است.
+                                                    </span>
+                                                </div>
+                                            )}
+                                        </div>
+                                    }
 
-        />
-      )
-      }
+                                />
+                            )
+                            }
                         </div>
                     );
                 }}

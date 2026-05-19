@@ -312,7 +312,7 @@ const InitialReview = ({ level, handleApprove, handleReject, data, approveDate, 
       <p className="text-[16px] font-IRANYekanExtra mb-3 px-1">
         بررسی مدارک و مستندات بارگذاری شده
       </p>
-      {level === 2 ?
+      {level === 4 ? null : level === 2 ?
         <MainTable2
           data={tableData2}
           columns={docsTableColumns}
@@ -367,7 +367,7 @@ const InitialReview = ({ level, handleApprove, handleReject, data, approveDate, 
       {/* اگر تایید شد → اینپوت تاریخ */}
       {decision === "approved" && (
         <div className="mt-4 max-w-[50%] flex items-end gap-2">
-          {level === 2 || level === 3 ? null :
+          {level === 2 || level === 3 || level === 4 ? null :
             <MainInput2
               label={"تاریخ  "}
               date={true}
@@ -376,7 +376,7 @@ const InitialReview = ({ level, handleApprove, handleReject, data, approveDate, 
               onChange={setApproveDate}
             />
           }
-          {level === 2 || level === 3 ? null :
+          {level === 2 || level === 3 || level === 4 ? null :
             <MainInput2
               label={"ساعت  "}
               time={true}
@@ -385,7 +385,7 @@ const InitialReview = ({ level, handleApprove, handleReject, data, approveDate, 
               onChange={setApproveTime}
             />
           }
-          {level === 2 || level === 3 ?
+          {level === 2 || level === 3 || level === 4 ?
             <div>
               <MainButton onClick={() => handleApprove()} label={'تایید'} bgColor="bg-mainOrange" className="mr-5" />
             </div>

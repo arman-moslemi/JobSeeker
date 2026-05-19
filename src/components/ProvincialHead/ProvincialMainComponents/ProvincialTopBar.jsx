@@ -7,7 +7,7 @@ import More from "../../../assets/icons/UserIcon/More";
 
 const internalRequestTitles = {
   initialReview:
-    "درخواست‌های در انتظار بررسی اولیه و بارگزاری گزارش ارزیابی و تعیین زمان جلسه و ارسال دعوتنامه",
+    "درخواست‌های در انتظار بررسی اولیه و بارگذاری گزارش ارزیابی و تعیین زمان جلسه و ارسال دعوتنامه",
   defectReReview:
     "درخواست‌های رفع نقص شده و نیاز به بررسی مجدد و تعیین زمان جلسه",
   sessionMinutesUpload:

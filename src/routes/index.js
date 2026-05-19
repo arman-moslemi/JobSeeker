@@ -206,10 +206,10 @@ export const router = createBrowserRouter([
         children: [
 
             { path: 'dashboard', element: <ProvincialHeadDashboard mainRole={"security"} /> },
-            { path: 'internal/dashboard', element: <ProvincialInternalRecruitmentDashboard isDakheli={true} /> },
-            { path: 'external/dashboard', element: <ProvincialInternalRecruitmentDashboard isDakheli={false} /> },
-            { path: 'request/:requestType', element: <ProvencialInternalInitialReview /> },
-            { path: 'request/:requestType/:requestId', element: <ProvencialInternalInitialReviewDetail /> },
+            { path: 'internal/dashboard', element: <ProvincialInternalRecruitmentDashboard isDakheli={true} mainRole={"security"} /> },
+            { path: 'external/dashboard', element: <ProvincialInternalRecruitmentDashboard isDakheli={false} mainRole={"security"} /> },
+            { path: 'request/:requestType', element: <ProvencialInternalInitialReview mainRole={"security"} /> },
+            { path: 'request/:requestType/:requestId', element: <ProvencialInternalInitialReviewDetail mainRole={"security"} /> },
             { path: 'internalRequest', element: <SecurityInternalRequests /> },
             { path: 'internalRequest/detail', element: <SecurityInternalRequestDetail /> },
             { path: 'requestsHistory', element: <SecurityRequestsHistory /> },

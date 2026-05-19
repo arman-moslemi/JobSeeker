@@ -2,10 +2,10 @@
 import { Link } from "react-router-dom";
 import Analysis from "../../../assets/icons/UserIcon/Analysis";
 
-const RequestTypeCard = ({ statusTitle, total, statusCode }) => {
+const RequestTypeCard = ({ mainRole, statusTitle, total, statusCode }) => {
   return (
     <Link
-      to={`/provincial/request/${statusCode}`}
+      to={mainRole === "security" ? `/security/request/${statusCode}` : `/provincial/request/${statusCode}`}
       state={{ statusTitle }}
       className="block bg-[#F8F8F8] rounded-[16px] px-6 py-4 shadow-sm hover:shadow-md transition-all"
     >

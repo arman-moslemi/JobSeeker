@@ -115,7 +115,7 @@ const RequestInformationTopBar = ({ isDakheli, activeTab, onTabChange }) => {
                 : "text-mainBlue"
                 } font-IRANYekanExtra`}
             >
-              بارگزاری مدارک
+              بارگذاری مدارک
             </p>
           </button>
         </li>

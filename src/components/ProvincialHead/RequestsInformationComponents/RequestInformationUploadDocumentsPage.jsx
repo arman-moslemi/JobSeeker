@@ -111,7 +111,7 @@ const RequestInformationUploadDocumentsPage = ({ data }) => {
     //         type: <> {protest ? <p className="text-[14px] text-mainOrange font-IRANYekanMedium">عکس پرسنلی 4*3</p>
     //             : <p className="text-[14px] font-IRANYekanMedium">عکس پرسنلی 4*3</p>
     //         } </>,
-    //         Operation: <> {protest ? <div className='flex justify-end items-center'><button onClick={() => setShowRejectReasonModal(true)} className='px-[7px] h-[26px] bg-mainOrange rounded-[5px] flex justify-center items-center'><p className='text-[14px] text-white font-IRANYekanMedium'>مشاهده علت و بارگزاری مجدد</p></button></div>
+    //         Operation: <> {protest ? <div className='flex justify-end items-center'><button onClick={() => setShowRejectReasonModal(true)} className='px-[7px] h-[26px] bg-mainOrange rounded-[5px] flex justify-center items-center'><p className='text-[14px] text-white font-IRANYekanMedium'>مشاهده علت و بارگذاری مجدد</p></button></div>
     //             : <div className='flex justify-end items-center pl-[46px]'><button className='w-[30px] h-[30px] rounded-full bg-lightBlue flex justify-center items-center ml-[6px]'><Download /></button><button className='w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center'><Eye color={'#F6AE2D'} /></button></div>
     //         }</>,
     //     },
@@ -181,7 +181,7 @@ const RequestInformationUploadDocumentsPage = ({ data }) => {
 
                     {isFile &&
                         <div className="col-span-3 mt-[50px] ">
-                            <p className="text-[18px] font-IRANYekanExtra mb-[11px] px-[28px]">مدارک و مستندات بارگزاری شده</p>
+                            <p className="text-[18px] font-IRANYekanExtra mb-[11px] px-[28px]">مدارک و مستندات بارگذاری شده</p>
                             <div className="w-full px-[28px]"><DashboardTable1 data={tableData1} columns={tableColumns1} /></div>
 
                         </div>
@@ -189,7 +189,7 @@ const RequestInformationUploadDocumentsPage = ({ data }) => {
                     {!isFile && !protest &&
                         <div className='w-full flex flex-col items-center'>
                             <div><NoData /></div>
-                            <p className='text-[20px] text-mainOrange font-IRANYekanExtra mt-4'>تاکنون هیچ فایلی بارگزاری نشده است !</p>
+                            <p className='text-[20px] text-mainOrange font-IRANYekanExtra mt-4'>تاکنون هیچ فایلی بارگذاری نشده است !</p>
                         </div>
                     }
                 </div>
