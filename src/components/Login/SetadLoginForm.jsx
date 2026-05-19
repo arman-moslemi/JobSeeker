@@ -170,6 +170,7 @@ const SetadLoginForm = ({ onForgotPassword }) => {
                 label="نام کاربری"
                 holder="مثلاً username123"
                 value={values.username}
+                 max={20}
                 onChange={(e) =>
                   setFieldValue("username", (e.target.value || "").trim())
                 }
@@ -180,8 +181,9 @@ const SetadLoginForm = ({ onForgotPassword }) => {
               <MainInput2
                 label="رمز عبور"
                 holder="********"
-                type="password"
+                password={true}
                 value={values.password}
+                min={8} max={12}
                 onChange={(e) =>
                   setFieldValue("password", (e.target.value || "").trim())
                 }
@@ -193,6 +195,18 @@ const SetadLoginForm = ({ onForgotPassword }) => {
                 <div className="w-full flex p365:flex-col-reverse items-end justify-center gap-1">
                   <div className="flex-1 p365:w-full">
                     <MainInput2
+                     max={4}
+                      onKeyPress={(event) => {
+                               
+                                if (/[a-z]/.test(event.key)) {
+                                    event.preventDefault();
+                                }
+                                if (/[A-Z]/.test(event.key)) {
+                                    event.preventDefault();
+                                }
+                                if (event.key === " ") event.preventDefault();
+                               
+                            }}
                       label={
                         <div className="flex items-center">
                           <p className="font-IRANYekanBold text-black text-[16px]">
@@ -205,9 +219,7 @@ const SetadLoginForm = ({ onForgotPassword }) => {
                       }
                       holder="مثلاً *****"
                       value={values.captchaInput}
-                      onKeyPress={(e) => {
-                        if (e.key === " ") e.preventDefault();
-                      }}
+
                       onChange={(e) =>
                         setFieldValue("captchaInput", e.target.value)
                       }
