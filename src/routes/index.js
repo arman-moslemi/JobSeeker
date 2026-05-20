@@ -252,7 +252,7 @@ export const router = createBrowserRouter([
         ),
         children: [
 
-            { path: 'dashboard', element: <AdminDashboardPage /> },
+            { path: 'dashboard', element: <ProvincialHeadDashboard mainRole={"setad"} /> },
             { path: 'usersList', element: <AdminUsersList /> },
             { path: 'increaseTime', element: <AdminIncreaseTime /> }
 
