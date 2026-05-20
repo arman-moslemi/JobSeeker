@@ -2,6 +2,8 @@ import React, { useMemo, useState ,useEffect} from "react";
 import { MainButton, MainInput2, MainTable2 } from "../..";
 import Analysis from "../../../assets/icons/UserIcon/Analysis";
 import { axiosReq } from "../../../commons/axiosReq";
+import ExportExcel from "../ExcelExportModal";
+import { apiUrl } from "../../../commons/inFormTypes";
 
 // نوع کاریابی
 const jobTypeOptions = [
@@ -83,6 +85,7 @@ const DetailBox1 = ({ provinceKey, provinceName }) => {
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
   // const [provinceName, setProvinceName] = useState("");
+const [excelOpen, setExcelOpen] = useState(false);
 
   const [page, setPage] = useState(1);
   const [row, setRow] = useState(10);
@@ -91,6 +94,7 @@ const DetailBox1 = ({ provinceKey, provinceName }) => {
   const [rows, setRows] = useState([]);
   const [count, setCount] = useState(0);
   const [loading, setLoading] = useState(false);
+
 
   // داده‌ی پایه بر اساس تب
   const baseRows = useMemo(
@@ -258,17 +262,17 @@ const DetailBox1 = ({ provinceKey, provinceName }) => {
     ),
   }));
 
-  const handleDownloadExcel = () => {
-    console.log("Download Excel with filters:", {
-      tab: activeTab,
-      jobType: selectedJobType,
-      licenseType: selectedLicenseType,
-      fromDate,
-      toDate,
-      provinceKey,
-      provinceName,
-    });
-  };
+  // const handleDownloadExcel = () => {
+  //   console.log("Download Excel with filters:", {
+  //     tab: activeTab,
+  //     jobType: selectedJobType,
+  //     licenseType: selectedLicenseType,
+  //     fromDate,
+  //     toDate,
+  //     provinceKey,
+  //     provinceName,
+  //   });
+  // };
 // ----- تابع گرفتن دیتا از API -----
   const getList = async () => {
     setLoading(true);
@@ -285,7 +289,6 @@ const DetailBox1 = ({ provinceKey, provinceName }) => {
         "&endDate=" + (toDate || "") +
         "&pageNumber=" + page +
         "&pageSize=" + row;
-
       const res = await axiosReq(url, "get");
       const apiData = res?.data?.data?.data || [];
 
@@ -317,6 +320,27 @@ const DetailBox1 = ({ provinceKey, provinceName }) => {
   useEffect(() => {
     getList();
   }, [provinceKey, searchText, selectedJobType, selectedLicenseType, fromDate, toDate, page, row,activeTab]);
+const exportUrl = useMemo(() => {
+  return (
+    apiUrl+"setad/GetIssuedLicenseByTakhasos" +
+    "?ostanCode=" + (provinceKey || "") +
+    "&search=" + (searchText || "") +
+    "&karyabiTypeId=" + (selectedJobType?.id || 0) +
+    "&requestTypeId=" + (selectedLicenseType?.id || 0) +
+    "&noeShakhsCo=" + (activeTab == "legal" ? 1 : activeTab == "real" ? 2 : 0) +
+    "&startDate=" + (fromDate || "") +
+    "&endDate=" + (toDate || "") +
+    "&pageNumber=1&pageSize=100000"
+  );
+}, [
+  provinceKey,
+  searchText,
+  selectedJobType,
+  selectedLicenseType,
+  fromDate,
+  toDate,
+  activeTab
+]);
 
   return (
     <div className="w-full pt-[32px] pb-[40px] border-t mt-10 border-dGray">
@@ -407,7 +431,7 @@ const DetailBox1 = ({ provinceKey, provinceName }) => {
               icon={<Analysis />}
              
              
-              onClick={handleDownloadExcel}
+  onClick={() => setExcelOpen(true)} // ✅ باز کردن modal
             />
           </div>
         </div>
@@ -423,6 +447,28 @@ const DetailBox1 = ({ provinceKey, provinceName }) => {
           setRow={setRow}
         />
       </div>
+    {excelOpen && (
+  <ExportExcel
+    apiUrl={exportUrl}
+    columns={columns}
+    fileName="گزارش مجوزها.xlsx"
+    onClose={() => setExcelOpen(false)} 
+     mapData={(apiData) =>
+      apiData.map((x, idx) => ({
+        row: idx + 1,
+        id: x.row ?? idx,
+        city: x.ostan,
+        fullName: x.fullName,
+        nationalId: x.nationalCode,
+        agencyName: x.karyabiName,
+        jobType: x.karyabiType,
+        licenseType: x.requestType,
+        mobile: x.mobile,
+        specialty: x.takhasos,
+      }))
+    } 
+  />
+)}
     </div>
   );
 };
