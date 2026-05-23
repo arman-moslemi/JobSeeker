@@ -39,7 +39,8 @@ import {
     SetadDashboardPage, SetadChangePassPage, SignListPage, SetadStatisticalReportsPage, SetadForgetPass,
     SecurityDashboardPage, SecurityInternalRequests, CentralDashboardPage, CentralSubmittedAppeals,
     CentralSubmittedAppealsDetail, ProvincialMemberNewRequest, ProvincialMemberRequestDetail, ProvincialMemberRequestHistory,
-    SetadMessageDetail, SetadMessageList, KaryabiList, UserNewTicketPage, ProvincialHeadViewRequestsStepsPage, UserRequestInformationForeign
+    SetadMessageDetail, SetadMessageList, KaryabiList, UserNewTicketPage, ProvincialHeadViewRequestsStepsPage, UserRequestInformationForeign,
+    AdminOnlyUsers, AdminProvinceUsers, AdminSetadUsers
 } from "../pages";
 import AdminLayout from "../layouts/AdminLayout";
 
@@ -253,6 +254,12 @@ export const router = createBrowserRouter([
         children: [
 
             { path: 'dashboard', element: <ProvincialHeadDashboard mainRole={"setad"} /> },
+            { path: 'report', element: <ProvincialReport mainRole={"setad"} /> },
+            { path: 'changePassword', element: <SetadChangePassPage mainRole={"admin"} /> },
+            { path: 'users', element: <AdminOnlyUsers /> },
+            { path: 'provinceUsers', element: <AdminProvinceUsers /> },
+            { path: 'setadUsers', element: <AdminSetadUsers /> },
+            { path: 'usersList/add', element: <ProvincialAddUser mainRole={"admin"} /> },
             { path: 'usersList', element: <AdminUsersList /> },
             { path: 'increaseTime', element: <AdminIncreaseTime /> }
 
