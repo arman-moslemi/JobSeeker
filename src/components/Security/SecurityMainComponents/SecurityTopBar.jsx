@@ -5,6 +5,7 @@ import Bell from "../../../assets/icons/UserIcon/Bell";
 import Person from "../../../assets/icons/UserIcon/Person";
 import Down from "../../../assets/icons/UserIcon/Down";
 import More from "../../../assets/icons/UserIcon/More";
+
 const SecurityTopBar = ({ setIsOpen }) => {
 
     const [currentTime, setCurrentTime] = useState("");

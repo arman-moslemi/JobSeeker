@@ -100,4 +100,7 @@ export { default as ContactUs } from "./MainPages/ContactUs";
 //**************************************Admin **************************/
 export { default as AdminDashboardPage } from "./Admin/AdminDashboardPage";
 export { default as AdminUsersList } from "./Admin/AdminUsersList";
-export { default as AdminIncreaseTime } from "./Admin/AdminIncreaseTime"
+export { default as AdminIncreaseTime } from "./Admin/AdminIncreaseTime";
+export { default as AdminSetadUsers } from "./Admin/AdminSetadUsers";
+export { default as AdminOnlyUsers } from "./Admin/AdminOnlyUsers";
+export { default as AdminProvinceUsers } from "./Admin/AdminProvinceUsers";
