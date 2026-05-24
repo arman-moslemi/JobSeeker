@@ -1,6 +1,6 @@
 
 import { Outlet } from "react-router-dom";
-import { AdminSideBar, AdminTopBar } from "../components";
+import { AdminSideBar, AdminTopBar, BottomBox } from "../components";
 import { useState, useRef, useEffect } from "react";
 const AdminLayout = () => {
 
@@ -28,9 +28,13 @@ const AdminLayout = () => {
                 <div ref={sidebarRef}>
                     <AdminSideBar setIsOpen={setIsOpen} isOpen={isOpen} />
                 </div>
-                <div className="w-full pb-28">
+                <div className="w-full  flex flex-col min-h-screen">
                     <div className="w-full"><AdminTopBar setIsOpen={setIsOpen} /></div>
-                    <Outlet />
+                    <div className="flex-grow pb-10">
+                        <Outlet />
+                    </div>
+
+                    <BottomBox mode={true} />
                 </div>
             </div>
         </>

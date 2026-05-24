@@ -1,5 +1,5 @@
 import { Outlet } from "react-router-dom";
-import { UserSideBar, UserTopBar } from "../components";
+import { BottomBox, UserSideBar, UserTopBar } from "../components";
 import { useState, useRef, useEffect } from "react";
 
 const UserLayout = () => {
@@ -27,9 +27,14 @@ const UserLayout = () => {
                 <UserSideBar setIsOpen={setIsOpen} isOpen={isOpen} />
             </div>
 
-            <div className="w-full pb-28">
+            <div className="w-full  flex flex-col min-h-screen">
                 <UserTopBar setIsOpen={setIsOpen} />
-                <Outlet />
+                <div className="flex-grow pb-10">
+                    <Outlet />
+                </div>
+
+                <BottomBox mode={true} />
+
             </div>
         </div>
     );
