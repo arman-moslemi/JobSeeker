@@ -167,13 +167,13 @@ const Box2 = ({ provinceKey, provinceName }) => {
 
           </div>
 
-          <div className="w-[220px]">
+          {/* <div className="w-[220px]">
             <MainButton
               label="دانلود خروجی اکسل"
               icon={<Analysis />}
               onClick={handleDownloadExcel}
             />
-          </div>
+          </div> */}
 
         </div>
 

@@ -186,9 +186,9 @@ export default function ExportExcel({
   };
 
   return (
-    <div style={styles.backdrop}>
-      <div style={styles.modal}>
-        <h3 style={styles.title}>انتخاب ستون‌های خروجی اکسل</h3>
+    
+      <div >
+  
 
         <div style={styles.actionsTop}>
           <button type="button" onClick={handleSelectAll} style={styles.lightBtn}>
@@ -212,25 +212,22 @@ export default function ExportExcel({
           ))}
         </div>
 
-        <div style={styles.footer}>
-          <button type="button" onClick={onClose} style={styles.cancelBtn}>
+        <div className="w-full flex justify-center">
+          <button type="button" onClick={onClose} className="ml-3">
             انصراف
           </button>
           <button
             type="button"
+            className="bg-mainOrange flex justify-center items-center px-3 py-2 text-white rounded-md"
             onClick={handleExport}
             disabled={loading || !selected.length}
-            style={{
-              ...styles.submitBtn,
-              opacity: loading || !selected.length ? 0.6 : 1,
-              cursor: loading || !selected.length ? "not-allowed" : "pointer",
-            }}
+            
           >
             {loading ? "در حال دریافت..." : "گزارش‌گیری"}
           </button>
         </div>
       </div>
-    </div>
+    
   );
 }
 

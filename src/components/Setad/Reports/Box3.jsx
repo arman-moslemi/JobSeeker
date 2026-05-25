@@ -163,7 +163,7 @@ const Box3 = ({ provinceKey, provinceName }) => {
             </div>
           </div>
 
-          <div className="w-[220px]">
+          {/* <div className="w-[220px]">
             <MainButton
               label="دانلود خروجی اکسل"
               icon={<Analysis />}
@@ -171,7 +171,7 @@ const Box3 = ({ provinceKey, provinceName }) => {
              
               onClick={handleDownloadExcel}
             />
-          </div>
+          </div> */}
         </div>
 
         {/* TABLE */}

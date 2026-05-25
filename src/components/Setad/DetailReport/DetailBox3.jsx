@@ -1,10 +1,12 @@
-import React, { useState, useEffect } from "react";
-import { MainButton, MainInput2, MainTable2 } from "../..";
+import React, { useState, useEffect, useMemo } from "react";
+import { MainButton, MainInput2, MainModal, MainTable2 } from "../..";
 import Analysis from "../../../assets/icons/UserIcon/Analysis";
 import Eye from "../../../assets/icons/UserIcon/Eye";
 import Ok from "../../../assets/icons/UserIcon/Ok";
 import Cross from "../../../assets/icons/UserIcon/Cross";
 import { axiosReq } from "../../../commons/axiosReq";
+import ExportExcel from "../ExcelExportModal";
+import { apiUrl } from "../../../commons/inFormTypes";
 
 // نوع کاریابی
 const jobTypeOptions = [
@@ -28,6 +30,7 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
   const [searchText, setSearchText] = useState("");
   const [fromDate, setFromDate] = useState(null); // تاریخ شروع (جلالی string)
   const [toDate, setToDate] = useState(null);     // تاریخ پایان (جلالی string)
+  const [excelOpen, setExcelOpen] = useState(false);
 
   const [page, setPage] = useState(1);
   const [row, setRow] = useState(10);
@@ -37,7 +40,7 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("real");
 
-  
+
 
   // 🟦 فراخوانی API
   const getList = async () => {
@@ -50,20 +53,20 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
     setLoading(true);
     try {
       // اگر API تو POST است:
-    const url =
+      const url =
         "setad/AllMoteghazis" +
         "?ostanCode=" + (provinceKey || "") +
         "&search=" + (searchText || "") +
         "&karyabiType=" + (selectedJobType?.id || 0) +
         "&requestTypeId=" + (selectedLicenseType?.id || 0) +
-        "&noeShakhsCo=" + (activeTab=="legal"?1 :activeTab=="real"?2:0) +
+        "&noeShakhsCo=" + (activeTab == "legal" ? 1 : activeTab == "real" ? 2 : 0) +
         "&startDate=" + (fromDate || "") +
         "&endDate=" + (toDate || "") +
         "&pageNumber=" + page +
         "&pageSize=" + row;
 
       const res = await axiosReq(url, "get");
-    
+
 
       const data = res?.data?.data?.data || res?.data?.data || [];
       const total = res?.data?.data?.count ?? res?.data?.count ?? 0;
@@ -166,7 +169,7 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
   useEffect(() => {
     getList();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [provinceKey,activeTab, searchText, selectedJobType, selectedLicenseType, fromDate, toDate, page, row]);
+  }, [provinceKey, activeTab, searchText, selectedJobType, selectedLicenseType, fromDate, toDate, page, row]);
 
   // ستون‌ها
   const columns = [
@@ -295,31 +298,44 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
     });
     // بعداً می‌توانی یک endpoint برای خروجی اکسل بسازی و همین payload را به آن بدهی
   };
-
+  const exportUrl = useMemo(() => {
+    return (
+      apiUrl + "setad/AllMoteghazis" +
+        "?ostanCode=" + (provinceKey || "") +
+        "&search=" + (searchText || "") +
+        "&karyabiType=" + (selectedJobType?.id || 0) +
+        "&requestTypeId=" + (selectedLicenseType?.id || 0) +
+        "&noeShakhsCo=" + (activeTab == "legal" ? 1 : activeTab == "real" ? 2 : 0) +
+        "&startDate=" + (fromDate || "") +
+        "&endDate=" + (toDate || "") +
+        "&pageNumber=" + page +
+        "&pageSize=" + 100000
+    );
+  }, [
+ provinceKey, activeTab, searchText, selectedJobType, selectedLicenseType, fromDate, toDate, page, row
+  ]);
   return (
     <div className="w-full pt-[32px] pb-[40px] border-t mt-10 border-dGray">
       <div className="w-full bg-white rounded-[15px] pt-[24px] pb-[32px] px-[24px]">
-          {/* تب‌ها */}
+        {/* تب‌ها */}
         <div className="w-full flex justify-center mb-8 gap-2">
           <button
             type="button"
             onClick={() => setActiveTab("real")}
-            className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra text-[15px] transition-colors ${
-              activeTab === "real"
+            className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra text-[15px] transition-colors ${activeTab === "real"
                 ? "bg-mainBlue text-white"
                 : "bg-[#E5E5E5] text-black"
-            }`}
+              }`}
           >
             شخص حقیقی
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("legal")}
-            className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra text-[15px] transition-colors ${
-              activeTab === "legal"
+            className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra text-[15px] transition-colors ${activeTab === "legal"
                 ? "bg-mainBlue text-white"
                 : "bg-[#E5E5E5] text-black"
-            }`}
+              }`}
           >
             شخص حقوقی
           </button>
@@ -397,8 +413,7 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
             <MainButton
               label="دانلود خروجی اکسل"
               icon={<Analysis />}
-              onClick={handleDownloadExcel}
-            />
+              onClick={() => setExcelOpen(true)} />
           </div>
         </div>
 
@@ -414,6 +429,45 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
           loading={loading}
         />
       </div>
+      {excelOpen && (
+        <MainModal
+          mid
+          setShowModal={setExcelOpen}
+          title="انتخاب ستون‌های خروجی اکسل"
+          text={
+            <ExportExcel
+              apiUrl={exportUrl}
+              columns={columns}
+              fileName="گزارش کل متقاضیان.xlsx"
+              onClose={() => setExcelOpen(false)}
+              mapData={(apiData) =>
+                apiData.map((x, idx) => ({
+                  row: idx + 1,
+                  id: x.row ?? idx,
+                  city: x.city,
+                  fullName: x.fullName,
+                  nationalId: x.nationalCode,
+                  agencyName: x.karyabiName,
+                  jobType: x.karyabiType,
+                  licenseType: x.requestType
+                  ,
+                  regDateApplicant: x.applicantDate,
+                  regDateLastStatus: x.lastStatusDate,
+                  status: x.status
+                  ,
+                  docsDeadline: x.docsDeadline
+                  ,
+                  judgeDeadline: x.judgeDeadline
+                  ,
+                  oldAgency: x.oldAgency
+
+                }))
+              }
+            />
+          }
+        />
+
+      )}
     </div>
   );
 };

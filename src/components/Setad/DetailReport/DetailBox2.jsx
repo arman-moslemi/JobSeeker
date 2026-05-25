@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from "react";
-import { MainButton, MainInput2, MainTable2 } from "../..";
+import React, { useState, useEffect, useMemo } from "react";
+import { MainButton, MainInput2, MainModal, MainTable2 } from "../..";
 import Analysis from "../../../assets/icons/UserIcon/Analysis";
 import { axiosReq } from "../../../commons/axiosReq";
+import { apiUrl } from "../../../commons/inFormTypes";
+import ExportExcel from "../ExcelExportModal";
 
 // نوع کاریابی
 const jobTypeOptions = [
@@ -40,6 +42,7 @@ const DetailBox2 = ({ provinceKey, provinceName }) => {
   const [rows, setRows] = useState([]);
   const [count, setCount] = useState(0);
   const [loading, setLoading] = useState(false);
+const [excelOpen, setExcelOpen] = useState(false);
 
   // ✅ API CALL
   const getList = async () => {
@@ -141,7 +144,30 @@ const DetailBox2 = ({ provinceKey, provinceName }) => {
     row,
     activeTab,
   ]);
-
+const exportUrl = useMemo(() => {
+  return (
+    apiUrl+"setad/GetIssuedLicenseByMoarefiname" +
+        "?ostanCode=" + (provinceKey || "") +
+        "&search=" + (searchText || "") +
+        "&karyabiTypeId=" + (selectedJobType?.id || 0) +
+        "&requestTypeId=" + (selectedLicenseType?.id || 0) +
+        "&noeShakhsCo=" + (activeTab=="legal"?1 :activeTab=="real"?2:0) +
+        "&startDate=" + (fromDate || "") +
+        "&endDate=" + (toDate || "") +
+        "&pageNumber=" + page +
+        "&pageSize=" + 10000
+  );
+}, [
+    provinceKey,
+    searchText,
+    selectedJobType,
+    selectedLicenseType,
+    fromDate,
+    toDate,
+    page,
+    row,
+    activeTab,
+]);
   const identityLabel =
     activeTab === "real" ? "کد ملی" : "شناسه ملی / شماره ثبت";
 
@@ -259,7 +285,7 @@ const DetailBox2 = ({ provinceKey, provinceName }) => {
               icon={<Analysis />}
              
              
-              onClick={handleDownloadExcel}
+              onClick={() => setExcelOpen(true)}
             />
           </div>
         </div>
@@ -276,6 +302,41 @@ const DetailBox2 = ({ provinceKey, provinceName }) => {
           loading={loading}
         />
       </div>
+       {excelOpen && (
+      <MainModal
+          mid
+          setShowModal={setExcelOpen}
+          title="انتخاب ستون‌های خروجی اکسل"
+          text={
+            <ExportExcel
+    apiUrl={exportUrl}
+    columns={columns}
+    fileName="گزارش مجوزهای صادره به تفکیک معرفی‌نامه.xlsx"
+    onClose={() => setExcelOpen(false)} 
+     mapData={(apiData) =>
+      apiData.map((x, idx) => ({
+        row: idx + 1,
+        id: x.row ?? idx,
+        city: x.ostan,
+
+        fullName:x.fullName,
+        nationalId: x.nationalCode,
+        agencyName:x.karyabiName
+        ,
+        jobType:x.karyabiType,
+        licenseType: x.requestType
+        ,
+        mobile: x.mobile
+        ,
+        specialty:x.takhasos,
+        referredBy: x.moarefiTitle,
+      }))
+    } 
+  />
+          }
+        />
+  
+)}
     </div>
   );
 };
