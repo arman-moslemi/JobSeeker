@@ -457,7 +457,7 @@ const ProvencialInternalInitialReview = ({ isDakheli, mainRole }) => {
         <button
           onClick={() =>
             navigate(
-              `${mainRole === "security" ? "/security" : "/provincial"}/request/${requestType}/${row.operation}`
+              `${mainRole === "security" ? "/security" : mainRole === "daryayi" ? "/daryayi" : mainRole === "admin" ? "/admin" : "/provincial"}/request/${requestType}/${row.operation}`
             )
           }
           className="w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center"

@@ -1,9 +1,9 @@
 
 
-const BottomBox = () => {
+const BottomBox = ({ mode }) => {
 
     return (
-        <div className="bg-[#15367B] h-[65px] px-[100px] py-[25px] grid  grid-cols-5 sticky bottom-0">
+        <div className={`${mode ? "bg-mainBlue" : "bg-[#15367B]"} h-[65px] px-[100px] py-[25px] grid  grid-cols-5 sticky bottom-0`}>
             <span className="text-white text-[14px] font-IRANYekanMedium">
                 بازدید کل : 1256903
             </span>

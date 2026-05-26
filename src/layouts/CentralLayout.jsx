@@ -1,6 +1,6 @@
 
 import { Outlet } from "react-router-dom";
-import { CentralSideBar, CentralTopBar } from "../components";
+import { CentralSideBar, CentralTopBar, BottomBox } from "../components";
 import { useState, useRef, useEffect } from "react";
 
 const CentralLayout = () => {
@@ -29,9 +29,13 @@ const CentralLayout = () => {
                 <div ref={sidebarRef}>
                     <CentralSideBar setIsOpen={setIsOpen} isOpen={isOpen} />
                 </div>
-                <div className="w-full pb-28">
+                <div className="w-full  flex flex-col min-h-screen">
                     <div className="w-full"><CentralTopBar setIsOpen={setIsOpen} /></div>
-                    <Outlet />
+                    <div className="flex-grow pb-10">
+                        <Outlet />
+                    </div>
+
+                    <BottomBox mode={true} />
                 </div>
             </div>
         </>

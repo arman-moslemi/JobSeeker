@@ -13,7 +13,7 @@ import SupportIcon from "../../../assets/icons/UserIcon/Message";
 import BlueDown from "../../../assets/icons/UserIcon/BlueDown";
 import X from "../../../assets/icons/UserIcon/X";
 import { useState } from "react";
-const SecuritySideBar = ({ setIsOpen, isOpen }) => {
+const SecuritySideBar = ({ setIsOpen, isOpen, mainRole }) => {
 
     const location = useLocation();
     const isActive = (path) => location.pathname === path;
@@ -34,13 +34,13 @@ const SecuritySideBar = ({ setIsOpen, isOpen }) => {
             </div>
             <ul className="px-[20px]">
                 <li onClick={() => setIsOpen(false)} className="w-full h-[56px] mb-2">
-                    {isActive("/security/dashboard") ?
-                        <Link to="/security/dashboard" className="w-full h-full flex justify-start items-center px-3 bg-lightBlue rounded-[15px]">
+                    {isActive(mainRole === "daryayi" ? "/daryayi/dashboard" : "/security/dashboard") ?
+                        <Link to={mainRole === "daryayi" ? "/daryayi/dashboard" : "/security/dashboard"} className="w-full h-full flex justify-start items-center px-3 bg-lightBlue rounded-[15px]">
                             <DashboardIcon color={"#33658A"} />
                             <p className="mr-[15px] text-[16px] text-mainBlue font-IRANYekanExtra hover:text-darkBlue">داشبورد</p>
                         </Link>
                         :
-                        <Link to="/security/dashboard" className="w-full h-full flex justify-start items-center px-3 bg-none rounded-[15px]">
+                        <Link to={mainRole === "daryayi" ? "/daryayi/dashboard" : "/security/dashboard"} className="w-full h-full flex justify-start items-center px-3 bg-none rounded-[15px]">
                             <DashboardIcon />
                             <p className="mr-[15px] text-[16px] text-white font-IRANYekanMedium hover:text-lightBlue">داشبورد</p>
                         </Link>
@@ -76,9 +76,9 @@ const SecuritySideBar = ({ setIsOpen, isOpen }) => {
                         <ul className="mt-2 mr-10 flex flex-col pr-[30px] gap-1 transition-all">
                             <li onClick={() => setIsOpen(false)}>
                                 <Link
-                                    to="/security/internal/dashboard"
+                                    to={mainRole === "daryayi" ? "/daryayi/internal/dashboard" : "/security/internal/dashboard"}
                                     className={`text-[14px] font-IRANYekanMedium flex py-1 
-                                        ${isActive("/security/internal/dashboard")
+                                        ${isActive(mainRole === "daryayi" ? "/daryayi/internal/dashboard" : "/security/internal/dashboard")
                                             ? "text-lightBlue"
                                             : "text-white hover:text-lightBlue"
                                         }`}
@@ -88,9 +88,9 @@ const SecuritySideBar = ({ setIsOpen, isOpen }) => {
                             </li>
                             <li onClick={() => setIsOpen(false)}>
                                 <Link
-                                    to="/security/external/dashboard"
+                                    to={mainRole === "daryayi" ? "/daryayi/external/dashboard" : "/security/external/dashboard"}
                                     className={`text-[14px] font-IRANYekanMedium flex py-1 
-                                        ${isActive("/security/external/dashboard")
+                                        ${isActive(mainRole === "daryayi" ? "/daryayi/external/dashboard" : "/security/external/dashboard")
                                             ? "text-lightBlue"
                                             : "text-white hover:text-lightBlue"
                                         }`}

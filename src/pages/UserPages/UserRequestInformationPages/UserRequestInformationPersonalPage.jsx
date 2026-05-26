@@ -126,6 +126,8 @@ const UserRequestInformationPersonalPage = () => {
     const [degrees, setDegrees] = useState([]);
     const [techDegrees, setTechDegrees] = useState([]);
     const [searchParams] = useSearchParams();
+    const [backError, setBackError] = useState(null);
+
 
     const userFormikRef = React.useRef(null);
     const techFormikRef = React.useRef(null);
@@ -891,7 +893,12 @@ const UserRequestInformationPersonalPage = () => {
             if (res?.status === 200 || res?.status === 201) {
                 navigate("/user/requestInformation/additional");
             } else {
-                alert("خطا در ثبت اطلاعات");
+                if (res?.status === 400) {
+                    setBackError(res.data.error);
+                }
+                else {
+                    alert("خطا در ثبت اطلاعات");
+                }
             }
         } catch (error) {
             console.error(error);
@@ -971,7 +978,7 @@ const UserRequestInformationPersonalPage = () => {
                                     holder={'مثلا 183'} />
                             </div>
                             <div className="col-span-1 mt-[25px]"><MainInput2 label={'نام پدر'} value={resData?.fatherName} disable={true} /></div>
-                            <div className="col-span-1 mt-[25px]"><MainInput2 label={'تاریخ تولد'} value={toShamsi(resData?.birthDay)} disable={true} /></div>
+                            <div className="col-span-1 mt-[25px]"><MainInput2 label={'تاریخ تولد'} value={resData?.birthDate} disable={true} /></div>
                             <div className="col-span-1 mt-[25px]"><MainInput2 label={'جنسیت'} value={getGender(resData?.gender)} disable={true} /></div>
                             <div className="col-span-1 mt-[25px]">
                                 <MainRadioInput
@@ -1071,7 +1078,7 @@ const UserRequestInformationPersonalPage = () => {
                 }}
             </Formik>
             {technicalRepresentative && <div className='w-full border-t-[1px] border-borderColor pt-3'>
-                {!technicalRepresentativeDefinition && <div className='w-full p-5 flex e1440:flex-col justify-start items-center'>
+                {(!technicalRepresentativeDefinition && needModir) && <div className='w-full p-5 flex e1440:flex-col justify-start items-center'>
                     <p className='text-[15px] font-IRANYekanBold'>اطلاعاتی که در قسمت بالا ثبت شده اطلاعات مدیرعامل است،در صورت نیاز می‌توانید یک نفر به عنوان مدیر فنی تعریف کنید.</p>
                     <div className='e1440:flex e1440:w-full e1440:justify-end e1440:mt-3'>
                         <button onClick={() => setTechnicalRepresentativeDefinition(prev => !prev)} className='py-[7px] px-[11px] rounded-[5px] bg-mainOrange shadow-mainBlueButtonShadow flex justify-center items-center mr-4'>
@@ -1129,8 +1136,9 @@ const UserRequestInformationPersonalPage = () => {
                                     </div>
                                     <div className="col-span-1 mt-[25px]">
                                         <MainInput2
-                                            label={'تاریخ تولد'}
+                                            label={'تاریخ تولد *'}
                                             value={values.birthDay}
+                                            defaultVal={values.birthDay}
                                             onChange={e => setFieldValue("birthDay", e)}
                                             error={touched.birthDay && errors.birthDay}
                                             date={true}
@@ -1261,9 +1269,13 @@ const UserRequestInformationPersonalPage = () => {
 
                 </div>}
                 <div className="mt-[22px] pl-8 w-full flex justify-end">
-                    {((technicalRepresentativeDefinition && needModir) || !needModir) && <button onClick={submitAll} className="h-[48px] py-[9px] px-[22px] flex justify-center items-center rounded-[5px] shadow-mainBlueButtonShadow bg-mainBlue">
-                        <p className="text-[18px] text-white font-IRANYekanExtra">ثبت و رفتن به گام بعدی</p>
-                    </button>}
+                    <div>
+                        {((technicalRepresentativeDefinition && needModir) || !needModir) && <button onClick={submitAll} className="h-[48px] py-[9px] px-[22px] flex justify-center items-center rounded-[5px] shadow-mainBlueButtonShadow bg-mainBlue">
+                            <p className="text-[18px] text-white font-IRANYekanExtra">ثبت و رفتن به گام بعدی</p>
+                        </button>}
+                        <p className='text-darkRed font-IRANYekanBold pt-2'>{backError}</p>
+                    </div>
+
                 </div>
 
             </div>}

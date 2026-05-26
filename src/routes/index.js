@@ -216,7 +216,27 @@ export const router = createBrowserRouter([
             { path: 'requestsHistory', element: <SecurityRequestsHistory /> },
 
         ],
-    }, {
+    },
+    {
+        element: <SecurityLayout mainRole={"daryayi"} />,
+        path: '/daryayi',
+        errorElement: (
+            <h3 className="text-center">Nothing !</h3>
+        ),
+        children: [
+
+            { path: 'dashboard', element: <ProvincialHeadDashboard mainRole={"daryayi"} /> },
+            { path: 'internal/dashboard', element: <ProvincialInternalRecruitmentDashboard isDakheli={true} mainRole={"daryayi"} /> },
+            { path: 'external/dashboard', element: <ProvincialInternalRecruitmentDashboard isDakheli={false} mainRole={"daryayi"} /> },
+            { path: 'request/:requestType', element: <ProvencialInternalInitialReview mainRole={"security"} /> },
+            { path: 'request/:requestType/:requestId', element: <ProvencialInternalInitialReviewDetail mainRole={"daryayi"} /> },
+            // { path: 'internalRequest', element: <SecurityInternalRequests /> },
+            // { path: 'internalRequest/detail', element: <SecurityInternalRequestDetail /> },
+            // { path: 'requestsHistory', element: <SecurityRequestsHistory /> },
+        ],
+    },
+
+    {
         element: <CentralLayout />,
         path: '/central',
         errorElement: (
@@ -260,6 +280,10 @@ export const router = createBrowserRouter([
             { path: 'provinceUsers', element: <AdminProvinceUsers /> },
             { path: 'setadUsers', element: <AdminSetadUsers /> },
             { path: 'usersList/add', element: <ProvincialAddUser mainRole={"admin"} /> },
+            { path: 'internal/dashboard', element: <ProvincialInternalRecruitmentDashboard isDakheli={true} mainRole={"admin"} /> },
+            { path: 'external/dashboard', element: <ProvincialInternalRecruitmentDashboard isDakheli={false} mainRole={"admin"} /> },
+            { path: 'request/:requestType', element: <ProvencialInternalInitialReview mainRole={"admin"} /> },
+            { path: 'request/:requestType/:requestId', element: <ProvencialInternalInitialReviewDetail mainRole={"admin"} /> },
             { path: 'usersList', element: <AdminUsersList /> },
             { path: 'increaseTime', element: <AdminIncreaseTime /> }
 

@@ -5,6 +5,7 @@ import Pen from "../../../assets/icons/UserIcon/Pen";
 import { axiosReq } from "../../../commons/axiosReq";
 import * as Yup from "yup";
 import { Formik, useFormik, validateYupSchema } from "formik";
+import Cookies from "universal-cookie";
 
 const provinceOptions = [
   { id: 1, name: "تهران" },
@@ -68,11 +69,17 @@ const UserRequestInformationEmploymentPage = () => {
   const [employmentTypeResData, setEmploymentTypeResData] = useState(null);
   const [proEmploymentTypeResData, setProEmploymentTypeResData] = useState(null);
   const searchTimeout = useRef(null);
+  const [userKaryabiType, setUserKaryabiType] = useState("");
 
   const [selectedJobType, setSelectedJobType] = useState(null);
   const [customJobTypeTitle, setCustomJobTypeTitle] = useState("");
 
   const mainListFormikRef = React.useRef(null);
+
+  useEffect(() => {
+    const cookies = new Cookies();
+    setUserKaryabiType(cookies.get("userKaryabiType"));
+  }, []);
 
   const getCookie = (name) => {
     const value = `; ${document.cookie}`;
@@ -84,37 +91,52 @@ const UserRequestInformationEmploymentPage = () => {
   const mainListSchema = Yup.object({
     province: Yup.number().required("این فیلد الزامی است"),
     city: Yup.number().required("این فیلد الزامی است"),
+
+    // ۱. منطق جدید برای نام انگلیسی
     employmentEngName: Yup.string()
-      .required("این فیلد الزامی است")
-      .matches(/^[A-Za-z0-9\s]+$/, "فقط حروف و اعداد انگلیسی مجاز است"),
+      .matches(/^[A-Za-z0-9\s]+$/, "فقط حروف و اعداد انگلیسی مجاز است")
+      .when([], {
+        is: () => userKaryabiType === 2,
+        then: (schema) => schema.required("این فیلد الزامی است"),
+        otherwise: (schema) => schema.notRequired(),
+      }),
+
     employmentName: Yup.string()
       .required("این فیلد الزامی است")
-      .test(
-        "agency-exists",
-        "نام مشابه موجود است",
-        function () {
-          if (agencySuggestions && agencySuggestions.length > 0) {
-            return false;
-          }
-          return true;
+      .test("agency-exists", "نام مشابه موجود است", function () {
+        if (agencySuggestions && agencySuggestions.length > 0) {
+          return false;
         }
-      ),
-    // employmentEnglishName: Yup.string().required("این فیلد الزامی است"),
-    activityType: Yup.number().required("این فیلد الزامی است"),
+        return true;
+      }),
+
+    // ۲. منطق جدید برای نوع فعالیت (اگر ۲ بود اجباری نباشد)
+    activityType: Yup.number().when([], {
+      is: () => userKaryabiType === 2,
+      then: (schema) => schema.notRequired(),
+      otherwise: (schema) => schema.required("این فیلد الزامی است"),
+    }),
+
     specializedEmploymentType: Yup.number().required("این فیلد الزامی است"),
-    // specializedEmploymentTypeOther: Yup.string().required("این فیلد الزامی است"),
-    karyabiActionTypeNameDesc: Yup.string().when("activityType", {
-      is: (val) => {
-        const item = employmentTypeResData?.find(i => i.id === val);
+
+    // ۳. منطق جدید برای توضیحات نوع فعالیت
+    karyabiActionTypeNameDesc: Yup.string().when(["activityType"], {
+      is: (activityTypeValue) => {
+        // اگر نوع ۲ بود کلاً اجباری نباشد
+        if (userKaryabiType === 2) return false;
+
+        // در غیر این صورت طبق منطق قبلی "سایر" چک شود
+        const item = employmentTypeResData?.find((i) => i.id === activityTypeValue);
         return item?.name === "سایر";
       },
       then: (schema) => schema.required("این فیلد الزامی است"),
       otherwise: (schema) => schema.notRequired(),
     }),
+
     siteAddress: Yup.string()
       .trim()
       .when([], {
-        is: () => Number(resData?.karyabiTypeCo) === 3,
+        is: () => userKaryabiType === 3,
         then: (schema) =>
           schema
             .required("این فیلد الزامی است")
@@ -124,8 +146,15 @@ const UserRequestInformationEmploymentPage = () => {
             ),
         otherwise: (schema) => schema.notRequired(),
       }),
-    phone: Yup.string().required("این فیلد الزامی است").matches(/^\d+$/, "فقط عدد مجاز است").max(11, "حداکثر ۱۱ رقم مجاز است"),
-    postCode: Yup.string().required("این فیلد الزامی است").matches(/^\d+$/, "فقط عدد مجاز است").max(10, "حداکثر ۱۰ رقم مجاز است"),
+
+    phone: Yup.string()
+      .required("این فیلد الزامی است")
+      .matches(/^\d+$/, "فقط عدد مجاز است")
+      .max(11, "حداکثر ۱۱ رقم مجاز است"),
+    postCode: Yup.string()
+      .required("این فیلد الزامی است")
+      .matches(/^\d+$/, "فقط عدد مجاز است")
+      .max(10, "حداکثر ۱۰ رقم مجاز است"),
     adress: Yup.string().required("این فیلد الزامی است"),
   });
   const [mainListForm, setMainListForm] = useState({
@@ -472,6 +501,7 @@ const UserRequestInformationEmploymentPage = () => {
               <MainInput2
 
                 label={"استان محل فعالیت"}
+                necessary
                 onClick={getProvincesList}
                 listBox={true}
                 value={provincesResData?.find(c => c?.id == values.province) || null}
@@ -493,6 +523,7 @@ const UserRequestInformationEmploymentPage = () => {
               <MainInput2
                 disable={!values?.province}
                 label={"شهرستان محل فعالیت"}
+                necessary
                 onClick={getProvincesList}
                 listBox={true}
                 value={cityResData?.find(c => c?.id == values?.city) || null}
@@ -507,15 +538,19 @@ const UserRequestInformationEmploymentPage = () => {
             </div>
 
             {/* <div className="col-span-1 mt-[25px] minxl:hidden" /> */}
-            <div className="col-span-1 mt-[25px]">
-              <MainInput2
-                label={"نام کاریابی (خارجی)"}
-                value={values.employmentEngName}
-                onChange={e => setFieldValue("employmentEngName", e.target.value)}
-                onBlur={() => setFieldTouched("employmentEngName", true)}
-                error={touched.employmentEngName && errors.employmentEngName}
-                holder={"Name in English"} />
-            </div>
+            {
+              userKaryabiType === 2 ?
+                <div className="col-span-1 mt-[25px]">
+                  <MainInput2
+                    label={"نام کاریابی (خارجی)"}
+                    necessary
+                    value={values.employmentEngName}
+                    onChange={e => setFieldValue("employmentEngName", e.target.value)}
+                    onBlur={() => setFieldTouched("employmentEngName", true)}
+                    error={touched.employmentEngName && errors.employmentEngName}
+                    holder={"Name in English"} />
+                </div>
+                : null}
             <div className="col-span-1 mt-[25px]">
               {/* <MainInput2
                   disable={!values?.province}
@@ -533,6 +568,7 @@ const UserRequestInformationEmploymentPage = () => {
               <MainInput2
                 disable={!values?.province}
                 label={"نام کاریابی"}
+                necessary
                 holder={"مثلا کاریابی نوین "}
                 info={true}
                 infoText={
@@ -586,20 +622,23 @@ const UserRequestInformationEmploymentPage = () => {
             </div>
 
 
-
-            <div className="col-span-1 mt-[25px]">
-              <MainInput2
-                onClick={getEmploymentTypeList}
-                listBox={true}
-                value={employmentTypeResData?.find(c => c?.id == values?.activityType) || null}
-                onChange={val => setFieldValue("activityType", val.id)}
-                defaultVal={values?.activityType}
-                // onBlur={() => mainListFormik.setFieldTouched("specializedEmploymentType", true)}
-                listItems={employmentTypeResData}
-                listBoxHolder={"انتخاب کنید"}
-                label={"نوع فعالیت"}
-                error={touched.activityType && errors.activityType} />
-            </div>
+            {
+              userKaryabiType === 2 ? null :
+                <div className="col-span-1 mt-[25px]">
+                  <MainInput2
+                    onClick={getEmploymentTypeList}
+                    listBox={true}
+                    necessary
+                    value={employmentTypeResData?.find(c => c?.id == values?.activityType) || null}
+                    onChange={val => setFieldValue("activityType", val.id)}
+                    defaultVal={values?.activityType}
+                    // onBlur={() => mainListFormik.setFieldTouched("specializedEmploymentType", true)}
+                    listItems={employmentTypeResData}
+                    listBoxHolder={"انتخاب کنید"}
+                    label={"نوع فعالیت"}
+                    error={touched.activityType && errors.activityType} />
+                </div>
+            }
 
             {/* {selectedJobType?.name === "سایر" && (
               <div className="mt-[25px] col-span-1">
@@ -612,10 +651,11 @@ const UserRequestInformationEmploymentPage = () => {
               </div>
             )} */}
 
-            {isOtherActivity && (
+            {(isOtherActivity && userKaryabiType !== 2) && (
               <div className="mt-[25px] col-span-1">
                 <MainInput2
-                  label={"عنوان نوع کاریابی (سایر)"}
+                  label={"عنوان نوع فعالیت (سایر)"}
+                  necessary
                   holder={"عنوان مورد نظر خود را وارد کنید"}
                   value={values.karyabiActionTypeNameDesc}
                   onChange={(e) =>
@@ -670,7 +710,8 @@ const UserRequestInformationEmploymentPage = () => {
 
             <div className="col-span-1 mt-[25px]">
               <MainInput2
-                label={"نوع کاریابی تخصصی"}
+                label={"نوع کاریابی"}
+                necessary
                 onClick={getProEmploymentTypeList}
                 // listBox={true}
                 disable={true}
@@ -689,6 +730,7 @@ const UserRequestInformationEmploymentPage = () => {
             <div className="col-span-1 mt-[25px]">
               <MainInput2
                 label={"آدرس سایت"}
+                necessary={userKaryabiType === 3}
                 value={values.siteAddress}
                 onChange={e => setFieldValue("siteAddress", e.target.value)}
                 onBlur={() => setFieldTouched("siteAddress", true)}
@@ -711,6 +753,7 @@ const UserRequestInformationEmploymentPage = () => {
             <div className="col-span-1 mt-[25px]">
               <MainInput2
                 label={"کد پستی محل کاریابی "}
+                necessary
                 value={values.postCode}
                 onChange={e => setFieldValue("postCode", e.target.value)}
                 onBlur={() => setFieldTouched("postCode", true)}
@@ -737,7 +780,7 @@ const UserRequestInformationEmploymentPage = () => {
               <div className="col-span-3 minxl:col-span-2 sm:col-span-1 mt-[25px]">
                 <div className="w-full">
                   <p className="text-[15px] font-IRANYekanBold mb-1">
-                    آدرس استعلام گرفته شده (در صورت نیاز می‌توانید این آدرس را
+                    آدرس استعلام گرفته شده * (در صورت نیاز می‌توانید این آدرس را
                     ویرایش کنید)
                   </p>
                   <div className="w-full flex">

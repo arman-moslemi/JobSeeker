@@ -69,6 +69,9 @@ const ProvincialTopBar = ({ setIsOpen }) => {
         {isActive("/provincial/internal/dashboard") && (
           <p className="text-[18px] font-IRANYekanExtra">کاریابی داخلی</p>
         )}
+        {isActive("/provincial/external/dashboard") && (
+          <p className="text-[18px] font-IRANYekanExtra">کاریابی خارجی</p>
+        )}
 
         {segments[1] === "provincial" &&
           segments[2] === "internal" &&
