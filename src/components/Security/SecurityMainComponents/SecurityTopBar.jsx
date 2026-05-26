@@ -6,7 +6,7 @@ import Person from "../../../assets/icons/UserIcon/Person";
 import Down from "../../../assets/icons/UserIcon/Down";
 import More from "../../../assets/icons/UserIcon/More";
 
-const SecurityTopBar = ({ setIsOpen }) => {
+const SecurityTopBar = ({ setIsOpen, mainRole }) => {
 
     const [currentTime, setCurrentTime] = useState("");
     const [currentDate, setCurrentDate] = useState("");
@@ -52,6 +52,15 @@ const SecurityTopBar = ({ setIsOpen }) => {
                 {isActive("/security/internalRequest") && (<p className="text-[18px] font-IRANYekanExtra">کاریابی داخلی</p>)}
                 {isActive("/security/internalRequest/detail") && (<p className="text-[18px] font-IRANYekanExtra">مشاهده درخواست</p>)}
                 {isActive("/security/requestsHistory") && (<p className="text-[18px] font-IRANYekanExtra">تاریخچه درخواست‌ها</p>)}
+                {isActive("/security/internal/dashboard") && (<p className="text-[18px] font-IRANYekanExtra">کاریابی داخلی</p>)}
+                {isActive("/security/external/dashboard") && (<p className="text-[18px] font-IRANYekanExtra">کاریابی خارجی</p>)}
+
+                {isActive("/daryayi/dashboard") && (<p className="text-[18px] font-IRANYekanExtra">داشبورد</p>)}
+                {isActive("/daryayi/internalRequest") && (<p className="text-[18px] font-IRANYekanExtra">کاریابی داخلی</p>)}
+                {isActive("/daryayi/internalRequest/detail") && (<p className="text-[18px] font-IRANYekanExtra">مشاهده درخواست</p>)}
+                {isActive("/daryayi/requestsHistory") && (<p className="text-[18px] font-IRANYekanExtra">تاریخچه درخواست‌ها</p>)}
+                {isActive("/daryayi/internal/dashboard") && (<p className="text-[18px] font-IRANYekanExtra">کاریابی داخلی</p>)}
+                {isActive("/daryayi/external/dashboard") && (<p className="text-[18px] font-IRANYekanExtra">کاریابی خارجی</p>)}
             </div>
 
 
@@ -60,9 +69,15 @@ const SecurityTopBar = ({ setIsOpen }) => {
                 <div className="ml-3 z940:ml-0 z940:mt-2 max-w-[220px]">
                     <p className="text-[15px] font-IRANYekanBold text-[#444] truncate">
                         کاربر{" "}
-                        <span className="font-IRANYekanExtra text-mainBlue">
-                            حراست
-                        </span>
+                        {mainRole === "daryayi" ?
+                            <span className="font-IRANYekanExtra text-mainBlue">
+                                کاریابی دریایی
+                            </span>
+                            :
+                            <span className="font-IRANYekanExtra text-mainBlue">
+                                حراست
+                            </span>
+                        }
                         ، خوش آمدید!
                     </p>
                 </div>

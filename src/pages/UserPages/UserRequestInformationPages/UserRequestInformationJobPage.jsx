@@ -126,6 +126,7 @@ const UserRequestInformationJobPage = () => {
                 <div className="col-span-7 minxl:col-span-2 sm:col-span-3 mt-[25px]">
                     <MainInput2
                         label={'عنوان و سمت شغل قبلی'}
+                        necessary
                         value={mainListFormik.values.jobTitle}
                         onChange={e => mainListFormik.setFieldValue("jobTitle", e.target.value)}
                         onBlur={() => mainListFormik.setFieldTouched("jobTitle", true)}
@@ -146,6 +147,7 @@ const UserRequestInformationJobPage = () => {
                 <div className="col-span-4 minxl:col-span-2 sm:col-span-3 mt-[25px]">
                     <MainInput2
                         label={'نام محل خدمت'}
+                        necessary
                         value={mainListFormik.values.servicePlace}
                         onChange={e => mainListFormik.setFieldValue("servicePlace", e.target.value)}
                         onBlur={() => mainListFormik.setFieldTouched("servicePlace", true)}
@@ -182,7 +184,7 @@ const UserRequestInformationJobPage = () => {
                 <div className="col-span-3 sh1570:col-span-11 mt-[25px]">
                     <MainRadioInput
                         radioName={'servicePlaceType'}
-                        title={'نوع محل خدمت'}
+                        title={'نوع محل خدمت *'}
                         text1={'خصوصی'}
                         text2={'تعاونی'}
                         value1={"2"}
@@ -197,6 +199,7 @@ const UserRequestInformationJobPage = () => {
                 <div className="col-span-3 sh1570:col-span-4  sm:col-span-3 mt-[25px]">
                     <MainInput2
                         date={true}
+                        necessary
                         leftIcon={<Date />}
                         value={mainListFormik.values.startDate}
                         defaultVal={mainListFormik.values.startDate}
@@ -210,6 +213,7 @@ const UserRequestInformationJobPage = () => {
                         <MainInput2
                             date={true}
                             leftIcon={<Date />}
+                            necessary={!mainListFormik.values.busyWorking}
                             value={mainListFormik.values.endDate}
                             // defaultVal={mainListFormik.values.endDate}
                             defaultVal={mainListFormik.values ? mainListFormik.values.endDate : ""}

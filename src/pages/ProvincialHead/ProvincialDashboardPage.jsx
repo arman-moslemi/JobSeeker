@@ -107,9 +107,9 @@ const ProvincialDashboardPage = ({ mainRole }) => {
         try {
             var noe = filters.noeShakhsCo ? filters.noeShakhsCo : "";
             if (mainRole === "setad") {
-                  var ostan=filters.city?filters.city:"9800000000";
+                var ostan = filters.city ? filters.city : "9800000000";
                 // const response = await axiosReq("setad/GetSetadDashboardChart?ostan=" + ostan + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate, "get");
-              
+
                 const response = await axiosReq("setad/GetSetadDashboardChart?ostan=" + ostan + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate, "get");
                 console.log("Response from getTableData API:");
                 console.log(response?.data?.data)
@@ -311,30 +311,7 @@ const ProvincialDashboardPage = ({ mainRole }) => {
                     } />}
                     mainComponent={< ProvincialDashboardChart mainRole={mainRole} updateFilter={updateFilter} provincesResData={provincesResData} filterss={filters} data={data} />} /></div>
             }
-            {mainRole === "setad" ? null : mainRole === "security" ?
-                <div className="grid grid-cols-2 h800:grid-cols-1 gap-5 mt-5">
-                    <div className="col-span-1">
-                        {dashboardCountData?.dakheli && dashboardCountData?.khareji ? <MainRequestCard
-                            title="تعداد درخواست کاریابی داخلی"
-                            subtitle={"تعداد پرونده :  " + dashboardCountData?.dakheli + "عدد"}
-                            icon={< SheetOk />}
-                            circleColor="bg-mainOrange"
-                            buttonLabel="مدیریت درخواست‌ها"
-                            buttonHref="/security/internal/dashboard" />
-                            : null}
-
-                    </div>
-                    <div className="col-span-1">
-                        {dashboardCountData?.dakheli && dashboardCountData?.khareji ? <MainRequestCard
-                            title="تعداد درخواست کاریابی خارجی"
-                            subtitle={"تعداد پرونده :  " + dashboardCountData?.khareji + "عدد"}
-                            icon={< SheetOk />}
-                            circleColor="bg-mainYellow"
-                            buttonLabel="مدیریت درخواست‌ها"
-                            buttonHref="/security/external/dashboard" />
-                            : null}
-                    </div>
-                </div>
+            {mainRole === "setad" ? null
                 :
                 <div className="grid grid-cols-2 h800:grid-cols-1 gap-5 mt-5">
                     <div className="col-span-1">
@@ -344,7 +321,8 @@ const ProvincialDashboardPage = ({ mainRole }) => {
                             icon={< SheetOk />}
                             circleColor="bg-mainOrange"
                             buttonLabel="مدیریت درخواست‌ها"
-                            buttonHref="/provincial/internal/dashboard" />
+                            buttonHref={mainRole === "security" ? "/security/internal/dashboard" : mainRole === "daryayi" ? "/daryayi/internal/dashboard" : "/provincial/internal/dashboard"}
+                        />
                             : null}
 
                     </div>
@@ -355,7 +333,8 @@ const ProvincialDashboardPage = ({ mainRole }) => {
                             icon={< SheetOk />}
                             circleColor="bg-mainYellow"
                             buttonLabel="مدیریت درخواست‌ها"
-                            buttonHref="/provincial/external/dashboard" />
+                            buttonHref={mainRole === "security" ? "/security/external/dashboard" : mainRole === "daryayi" ? "/daryayi/external/dashboard" : "/provincial/external/dashboard"}
+                        />
                             : null}
                     </div>
                 </div>

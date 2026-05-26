@@ -21,6 +21,7 @@ const AdminSideBar = ({ setIsOpen, isOpen }) => {
         "/provincial/internalDashboard",
     ]
     const [openRequests, setOpenRequests] = useState(false);
+    const [openRequests2, setOpenRequests2] = useState(false);
     const [openOldRequests, setOpenOldRequests] = useState(false);
     const isRequestsActive = requestsPaths.includes(location.pathname);
 
@@ -106,6 +107,61 @@ const AdminSideBar = ({ setIsOpen, isOpen }) => {
                                         }`}
                                 >
                                     متقاضیان
+                                </Link>
+                            </li>
+                        </ul>
+                    )}
+                </li>
+
+                <li className="w-full mb-2">
+                    <button
+                        onClick={() => setOpenRequests2(!openRequests2)}
+                        className={`w-full h-[56px] flex items-center justify-between px-3 rounded-[15px] 
+                        ${(openRequests2 || isRequestsActive) ? "bg-lightBlue" : ""}`}
+                    >
+                        <div className="flex items-center">
+                            <LicensesIcon color={(openRequests2 || isRequestsActive) ? "#33658A" : "#86BBD8"} />
+                            <p
+                                className={`mr-[15px] text-[16px] hover:text-white 
+                                ${(openRequests2 || isRequestsActive)
+                                        ? "text-mainBlue font-IRANYekanExtra"
+                                        : "text-white font-IRANYekanMedium"
+                                    }`}
+                            >
+                                درخواست‌های جدید
+                            </p>
+                        </div>
+
+                        <BlueDown
+                            className={`w-4 h-4 duration-300 ${(openRequests2 || isRequestsActive) ? "rotate-180" : ""}`}
+                            color={`${(openRequests2 || isRequestsActive) ? "#2F4858 " : "#86BBD8"}`}
+                        />
+                    </button>
+
+                    {(openRequests2 || isRequestsActive) && (
+                        <ul className="mt-2 mr-10 flex flex-col pr-[30px] gap-1 transition-all">
+                            <li onClick={() => setIsOpen(false)}>
+                                <Link
+                                    to="/admin/internal/dashboard"
+                                    className={`text-[14px] font-IRANYekanMedium flex py-1 
+                                        ${isActive("/admin/internal/dashboard")
+                                            ? "text-lightBlue"
+                                            : "text-white hover:text-lightBlue"
+                                        }`}
+                                >
+                                    کاریابی داخلی
+                                </Link>
+                            </li>
+                            <li onClick={() => setIsOpen(false)}>
+                                <Link
+                                    to="/admin/external/dashboard"
+                                    className={`text-[14px] font-IRANYekanMedium flex py-1 
+                                        ${isActive("/admin/external/dashboard")
+                                            ? "text-lightBlue"
+                                            : "text-white hover:text-lightBlue"
+                                        }`}
+                                >
+                                    کاریابی خارجی
                                 </Link>
                             </li>
                         </ul>

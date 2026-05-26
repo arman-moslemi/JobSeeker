@@ -325,6 +325,7 @@ const UserRequestInformationAdditionalPage = () => {
                         <div className="col-span-1 mt-[25px]">
                             <MainInput2
                                 onClick={getProvincesList}
+                                necessary
                                 label={'استان محل سکونت متقاضی'}
                                 listBox={true}
                                 value={provincesResData?.find(c => c?.id == values.province) || null}
@@ -345,6 +346,7 @@ const UserRequestInformationAdditionalPage = () => {
                             <MainInput2
                                 disable={!values?.province}
                                 onClick={getProvincesList}
+                                necessary
                                 label={'شهرستان محل سکونت متقاضی'}
                                 listBox={true}
                                 value={cityResData?.find(c => c?.id == values?.city) || null}
@@ -360,6 +362,7 @@ const UserRequestInformationAdditionalPage = () => {
                             <MainInput2
                                 label={'تلفن ثابت متقاضی'}
                                 value={values.phone}
+                                necessary
                                 onChange={e => setFieldValue("phone", e.target.value)}
                                 onBlur={() => setFieldTouched("phone", true)}
                                 error={touched.phone && errors.phone}
@@ -370,6 +373,7 @@ const UserRequestInformationAdditionalPage = () => {
                             <MainInput2
                                 label={'کد پستی محل اقامت متقاضی'}
                                 value={values.postCode}
+                                necessary
                                 onChange={e => setFieldValue("postCode", e.target.value)}
                                 onBlur={() => setFieldTouched("postCode", true)}
                                 error={touched.postCode && errors.postCode}
@@ -383,7 +387,7 @@ const UserRequestInformationAdditionalPage = () => {
                         </div>}
                         {postalCodeInquiry && <div className='col-span-3 minxl:col-span-2 h800:col-span-1 mt-[25px]'>
                             <div className='w-full'>
-                                <p className='text-[15px] font-IRANYekanBold mb-1'>آدرس استعلام گرفته شده (در صورت نیاز می‌توانید این آدرس را ویرایش کنید)</p>
+                                <p className='text-[15px] font-IRANYekanBold mb-1'>آدرس استعلام گرفته شده * (در صورت نیاز می‌توانید این آدرس را ویرایش کنید)</p>
                                 <div className='w-full flex'>
                                     {!normalAdressInput && <div className='w-full'><MainInput2 longText={true} disable={true} value={values.adress} /></div>}
                                     {normalAdressInput && <div className='w-full'>

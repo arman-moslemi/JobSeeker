@@ -117,7 +117,7 @@ const UserRequestInformationForm = () => {
         <div>
           <p className="text-[15px] font-IRANYekanBold mb-2">
             1. هدف شما از تاسیس دفتر مشاوره شغلی و کاریابی غیردولتی خارجی چیست؟
-            به طور خلاصه بیان کنید.
+            به طور خلاصه بیان کنید.*
           </p>
           <MainInput2
             longText={true}
@@ -133,7 +133,7 @@ const UserRequestInformationForm = () => {
         <div>
           <p className="text-[15px] font-IRANYekanBold mb-2">
             2. کشور هدف شما برای اعزام نیروی کار کدام است؟ دلایل انتخاب خود را
-            بیان نمایید.
+            بیان نمایید.*
           </p>
           <MainInput2
             longText={true}
@@ -149,7 +149,7 @@ const UserRequestInformationForm = () => {
         <div>
           <p className="text-[15px] font-IRANYekanBold mb-2">
             3. در زمینه قوانین کار، مهاجرت و ویزای کار کشور هدف توضیحات مختصری
-            ارائه نمایید.
+            ارائه نمایید.*
           </p>
           <MainInput2
             longText={true}
@@ -165,7 +165,7 @@ const UserRequestInformationForm = () => {
         <div>
           <p className="text-[15px] font-IRANYekanBold mb-2">
             4. قرارداد بین‌المللی با کارفرمای خارجی چگونه منعقد می‌گردد؟
-            دربرگیرنده چه مواردی می‌باشد؟
+            دربرگیرنده چه مواردی می‌باشد؟ *
           </p>
           <MainInput2
             longText={true}
@@ -181,7 +181,7 @@ const UserRequestInformationForm = () => {
         <div>
           <p className="text-[15px] font-IRANYekanBold mb-2">
             5. برنامه عملیاتی شما در زمینه شناسایی و کسب فرصت‌های شغلی،
-            بکارگماری و اعزام نیروی کار به کشور هدف چیست؟
+            بکارگماری و اعزام نیروی کار به کشور هدف چیست؟ *
           </p>
           <MainInput2
             longText={true}
@@ -197,7 +197,7 @@ const UserRequestInformationForm = () => {
         <div>
           <p className="text-[15px] font-IRANYekanBold mb-2">
             6. به نظر شما چه تفاوتی بین مهاجرت، اعزام نیروی کار و خروج نخبگان و
-            دانش‌آموختگان وجود دارد؟ توضیح دهید.
+            دانش‌آموختگان وجود دارد؟ توضیح دهید.*
           </p>
           <MainInput2
             longText={true}
@@ -213,7 +213,7 @@ const UserRequestInformationForm = () => {
         <div>
           <p className="text-[15px] font-IRANYekanBold mb-2">
             7. راهکارهای شما برای حل چالش‌های اعزام نیروی کار به خارج از کشور
-            چیست؟
+            چیست؟ *
           </p>
           <MainInput2
             longText={true}
@@ -229,7 +229,7 @@ const UserRequestInformationForm = () => {
         <div>
           <p className="text-[15px] font-IRANYekanBold mb-2">
             8. پیش‌بینی شما برای به‌کارگیری نیروی کار ایرانی در کشور هدف،
-            سالانه چند نفر است و در چه رسته‌های شغلی می‌باشد؟
+            سالانه چند نفر است و در چه رسته‌های شغلی می‌باشد؟ *
           </p>
           <MainInput2
             longText={true}
@@ -245,7 +245,7 @@ const UserRequestInformationForm = () => {
         <div style={{ direction: "ltr" }}>
           <p className="text-[15px] font-IRANYekanBold mb-2">
             9. summarize your motivation, work plans and goals for establishing
-            recruitment agencies.
+            recruitment agencies.*
           </p>
           <MainInput2
             longText={true}
@@ -261,7 +261,7 @@ const UserRequestInformationForm = () => {
         <div style={{ direction: "ltr" }}>
           <p className="text-[15px] font-IRANYekanBold mb-2">
             10. explain the rules and regulations of migration of your
-            destination country you are familiar with.
+            destination country you are familiar with.*
           </p>
           <MainInput2
             longText={true}
@@ -277,7 +277,7 @@ const UserRequestInformationForm = () => {
         <div style={{ direction: "ltr" }}>
           <p className="text-[15px] font-IRANYekanBold mb-2 text-left ">
             11.what is difference between migration and sending labour force
-            abroad?
+            abroad? *
           </p>
           <MainInput2
             longText={true}

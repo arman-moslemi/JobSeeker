@@ -5,7 +5,7 @@ import Analysis from "../../../assets/icons/UserIcon/Analysis";
 const RequestTypeCard = ({ mainRole, statusTitle, total, statusCode }) => {
   return (
     <Link
-      to={mainRole === "security" ? `/security/request/${statusCode}` : `/provincial/request/${statusCode}`}
+      to={mainRole === "security" ? `/security/request/${statusCode}` : mainRole === "daryayi" ? `/daryayi/request/${statusCode}` : mainRole === "admin" ? `/admin/request/${statusCode}` : `/provincial/request/${statusCode}`}
       state={{ statusTitle }}
       className="block bg-[#F8F8F8] rounded-[16px] px-6 py-4 shadow-sm hover:shadow-md transition-all"
     >

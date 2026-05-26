@@ -55,6 +55,8 @@ const AdminTopBar = ({ setIsOpen }) => {
             {isActive("/admin/changePassword") && (<p className="text-[18px] font-IRANYekanExtra">تغییر رمزعبور</p>)}
             {/* {isActive("/admin/increaseTime") && (<p className="text-[18px] font-IRANYekanExtra">افزایش مهلت بررسی تقاضاها</p>)} */}
             {isActive("/admin/usersList/add") && (<p className="text-[18px] font-IRANYekanExtra">مدیریت کاربران</p>)}
+            {isActive("/admin/internal/dashboard") && (<p className="text-[18px] font-IRANYekanExtra">کاریابی داخلی</p>)}
+            {isActive("/admin/external/dashboard") && (<p className="text-[18px] font-IRANYekanExtra">کاریابی خارجی</p>)}
 
 
             <div className="flex items-center">
