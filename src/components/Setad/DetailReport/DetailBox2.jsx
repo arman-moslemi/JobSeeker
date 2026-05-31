@@ -203,7 +203,7 @@ const exportUrl = useMemo(() => {
         <div className="w-full flex justify-center mb-8 gap-2">
           <button
             type="button"
-            onClick={() => setActiveTab("real")}
+            onClick={() => {setActiveTab("real");setPage(1)}}
             className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra text-[15px] transition-colors ${
               activeTab === "real"
                 ? "bg-mainBlue text-white"
@@ -214,7 +214,7 @@ const exportUrl = useMemo(() => {
           </button>
           <button
             type="button"
-            onClick={() => setActiveTab("legal")}
+            onClick={() => {setActiveTab("legal");setPage(1)}}
             className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra text-[15px] transition-colors ${
               activeTab === "legal"
                 ? "bg-mainBlue text-white"

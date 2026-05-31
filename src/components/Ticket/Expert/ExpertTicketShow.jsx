@@ -117,7 +117,7 @@ console.log(state)
 
   // ارسال پاسخ کارشناس (فقط body + files)
   const handleReply = async ({ body, files = [] }) => {
-    // TODO: اینجا API واقعی‌ات را صدا بزن (POST /agent/tickets/:id/replies)
+    // TODO: اینجا API واقعی‌ات را صدا بزن (POST /agent/ticket/:id/replies)
     await new Promise((r) => setTimeout(r, 300));
 
     const now = new Date();
@@ -168,7 +168,7 @@ console.log(state)
   
       try {
   
-        const response = await axiosReq(isReplyMode ? "Tickets/CreateSubTicket" : "Tickets/CreateTicket", "post", {
+        const response = await axiosReq(isReplyMode ? "ticket/CreateSubTicket" : "ticket/CreateTicket", "post", {
           Tittle: title, DepartmentId: department == "فنی" ? 2 : 1, Text: body, TicketFiles: payload.ticketFileNames,TicketId:state?.id
         });
         console.log(555)
@@ -191,7 +191,7 @@ console.log(state)
     };
       const getTickets = async () => {
         try {
-          const response = await axiosReq("Tickets/GetTicketDetails?ticketId=" +state?.id, "get");
+          const response = await axiosReq("ticket/GetTicketDetails?ticketId=" +state?.id, "get");
           console.log(555)
           console.log(response)
     
@@ -227,7 +227,7 @@ console.log(state)
 
    const closeTicket = async () => {
         try {
-          const response = await axiosReq("Tickets/CloseTicket?ticketId=" +state?.id, "put");
+          const response = await axiosReq("ticket/CloseTicket?ticketId=" +state?.id, "put");
           console.log(555)
           console.log(response)
     

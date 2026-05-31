@@ -233,13 +233,13 @@ const DetailBox5 = ({ provinceKey, provinceName }) => {
 
         <div className="w-full flex justify-center mb-8 gap-2">
           <button
-            onClick={() => { setActiveTab("real"); setPage(1); }}
+            onClick={() => { {setActiveTab("real");setPage(1)}; setPage(1); }}
             className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra ${activeTab === "real" ? "bg-mainBlue text-white" : "bg-[#E5E5E5]"}`}
           >
             شخص حقیقی
           </button>
           <button
-            onClick={() => { setActiveTab("legal"); setPage(1); }}
+            onClick={() => { {setActiveTab("legal");setPage(1)}; setPage(1); }}
             className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra ${activeTab === "legal" ? "bg-mainBlue text-white" : "bg-[#E5E5E5]"}`}
           >
             شخص حقوقی

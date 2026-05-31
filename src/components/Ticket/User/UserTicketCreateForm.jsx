@@ -3,6 +3,7 @@ import React, { useCallback, useMemo, useRef, useState, useEffect } from "react"
 import axios from "axios";
 import { apiUrl } from "../../../commons/inFormTypes";
 import Cookies from "universal-cookie";
+import MainButton from "../../Main/MainButton";
 
 const DEFAULT_ACCEPT = [
   "application/pdf",
@@ -89,7 +90,7 @@ const UserTicketCreateForm = ({
         const formData = new FormData();
         formData.append("FileDetails", file);
 
-        const { data, status } = await axios.post(`${apiUrl}Tickets/UploadPhoto`, formData, {
+        const { data, status } = await axios.post(`${apiUrl}ticket/UploadPhoto`, formData, {
           headers: {
                     Authorization: `Bearer ${cookies.get('token')}`,
             // let browser set Content-Type boundary
@@ -221,6 +222,7 @@ const UserTicketCreateForm = ({
 
   // submit
   const handleSubmit = async (e) => {
+    console.log(999)
     e.preventDefault();
     if (!validate()) return;
 
@@ -230,7 +232,6 @@ const UserTicketCreateForm = ({
       alert("لطفاً تا پایان آپلود فایل‌ها صبر کنید.");
       return;
     }
-
     // collect server file names (only successful ones)
     const ticketFileNames = uploads
       .filter((u) => u.status === "done" && u.serverName)
@@ -458,14 +459,20 @@ const UserTicketCreateForm = ({
       {
         status!=3?
 
-      <div className="flex items-center justify-end gap-2 pt-2">
-        <button
-          type="submit"
-          disabled={submitting}
-          className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-blue-600 text-white font-IRANYekanBold shadow hover:opacity-95 active:scale-95 disabled:opacity-60"
-        >
-          {submitting ? "در حال ارسال..." : replyMode ? "ارسال پاسخ" : "ارسال و ثبت"}
-        </button>
+      // <div className="flex items-center justify-end gap-2 pt-2">
+      //   <MainButton
+      //     type="submit"
+      //     disabled={submitting}
+      //     className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-blue-600 text-white font-IRANYekanBold shadow hover:opacity-95 active:scale-95 disabled:opacity-60"
+      //   >
+      //     {submitting ? "در حال ارسال..." : replyMode ? "ارسال پاسخ" : "ارسال و ثبت"}
+      //   </MainButton>
+      // </div>
+        <div className="flex justify-end px-4">
+      <div className="w-[180px]">
+          <MainButton type="submit" label={submitting ? "در حال ارسال..." : replyMode ? "ارسال پاسخ" : "ارسال و ثبت"}/>
+        </div>
+      
       </div>
         :
         null

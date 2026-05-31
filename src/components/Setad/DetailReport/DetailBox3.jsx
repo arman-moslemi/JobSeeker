@@ -321,7 +321,7 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
         <div className="w-full flex justify-center mb-8 gap-2">
           <button
             type="button"
-            onClick={() => setActiveTab("real")}
+            onClick={() => {setActiveTab("real");setPage(1)}}
             className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra text-[15px] transition-colors ${activeTab === "real"
                 ? "bg-mainBlue text-white"
                 : "bg-[#E5E5E5] text-black"
@@ -331,7 +331,7 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
           </button>
           <button
             type="button"
-            onClick={() => setActiveTab("legal")}
+            onClick={() => {setActiveTab("legal");setPage(1)}}
             className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra text-[15px] transition-colors ${activeTab === "legal"
                 ? "bg-mainBlue text-white"
                 : "bg-[#E5E5E5] text-black"

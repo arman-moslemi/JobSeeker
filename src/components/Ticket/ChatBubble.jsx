@@ -14,7 +14,7 @@ export default function ChatBubble({
   const headerBg = isUser ? "bg-blue-600" : "bg-gray-700";
   //  const download = async (name) => {
   //         try {
-  //           const response = await axiosReq("Tickets/download/"+name, "get");
+  //           const response = await axiosReq("ticket/download/"+name, "get");
   //           console.log(555)
   //             console.log(name)
   //           console.log(response)
@@ -32,7 +32,7 @@ export default function ChatBubble({
   //       };
   const download = async (name) => {
     try {
-      const response = await axiosReq(`Tickets/download/${name}`, "get", {
+      const response = await axiosReq(`ticket/download/${name}`, "get", {
         responseType: "blob", // important!
       });
 

@@ -8,6 +8,8 @@ import Cross from "../../../assets/icons/UserIcon/Cross";
 import { axiosReq } from "../../../commons/axiosReq";
 import ExportExcel from "../ExcelExportModal";
 import { apiUrl } from "../../../commons/inFormTypes";
+import Cookies from "universal-cookie";
+import TagFile from '../../../assets/icons/UserIcon/TagFile';
 
 const jobTypeOptions = [
   { id: 0, name: "همه انواع کاریابی" },
@@ -39,6 +41,9 @@ const DetailBox6 = ({ provinceKey, provinceName }) => {
   const [rows, setRows] = useState([]);
   const [count, setCount] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [viewProtestModal, setViewProtestModal] = useState(false);
+  const [sel, setSel] = useState(null);
+  const [sendEterasDescription, setSendEterasDescription] = useState("");
 
   // =========================
   // API
@@ -94,7 +99,9 @@ const DetailBox6 = ({ provinceKey, provinceName }) => {
         centralBoardOpinion: <p>{item.vazNazar}</p>,
         boardReply: <p>{item.setad_Response}</p>,
         view: (
-          <button className="w-[40px] h-[40px] rounded-full bg-lightYellow flex items-center justify-center">
+          <button 
+          onClick={() => { setSendEterasDescription(item?.sendEterasDescription); setViewProtestModal(true); setSel(item);console.log(sel) }}
+          className="w-[40px] h-[40px] rounded-full bg-lightYellow flex items-center justify-center">
             <Eye color="#F6AE2D" />
           </button>
         ),
@@ -167,19 +174,71 @@ const DetailBox6 = ({ provinceKey, provinceName }) => {
     page,
     row,
   ]);
+
+    const handleDownload = async (item) => {
+      try {
+        const cookies = new Cookies();
+  
+        // const token = localStorage.getItem('token'); // or wherever you store your token
+        const response = await fetch(`${apiUrl}file/download/${item}`, {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${cookies.get('token')}`, // if needed
+            'Accept': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+          }
+        });
+  
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+  
+        const blob = await response.blob();
+  
+        // Get filename from Content-Disposition header
+        const contentDisposition = response.headers.get('content-disposition');
+        let filename = item;
+        if (contentDisposition) {
+          const filenameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+          if (filenameMatch && filenameMatch[1]) {
+            filename = filenameMatch[1].replace(/['"]/g, '');
+          }
+        }
+  
+        // Ensure filename has correct extension
+        // if (!filename.endsWith('.xlsx') && !filename.endsWith('.xls')) {
+        //     filename += '.xlsx';
+        // }
+  
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+  
+        // Cleanup
+        setTimeout(() => {
+          document.body.removeChild(a);
+          window.URL.revokeObjectURL(url);
+        }, 100);
+  
+      } catch (error) {
+        console.error("Error downloading file:", error);
+      }
+    };
   return (
     <div className="w-full pt-[32px] pb-[40px] border-t mt-10 border-dGray">
       <div className="w-full bg-white rounded-[15px] pt-[24px] pb-[32px] px-[24px]">
 
         <div className="w-full flex justify-center mb-8 gap-2">
           <button
-            onClick={() => { setActiveTab("real"); setPage(1); }}
+            onClick={() => { {setActiveTab("real");setPage(1)}; setPage(1); }}
             className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra ${activeTab === "real" ? "bg-mainBlue text-white" : "bg-[#E5E5E5]"}`}
           >
             شخص حقیقی
           </button>
           <button
-            onClick={() => { setActiveTab("legal"); setPage(1); }}
+            onClick={() => { {setActiveTab("legal");setPage(1)}; setPage(1); }}
             className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra ${activeTab === "legal" ? "bg-mainBlue text-white" : "bg-[#E5E5E5]"}`}
           >
             شخص حقوقی
@@ -298,6 +357,86 @@ const DetailBox6 = ({ provinceKey, provinceName }) => {
 
         )}
       </div>
+
+         {viewProtestModal && (
+        <MainModal
+          title={'مشاهده اعتراض'}
+          mid={true}
+          setShowModal={setViewProtestModal}
+          text={
+            <div className='flex flex-col w-full'>
+              {/* چیپ وضعیت بالای مودال */}
+              {/* <div className='w-full flex justify-end'>
+                {modalStatus === "rejected" ? (
+                  <div className='bg-darkRed w-[90px] h-[30px] rounded-full flex justify-center items-center'>
+                    <p className='text-[14px] text-white font-IRANYekanExtra'>رد شده</p>
+                  </div>
+                ) : modalStatus === "defect" ? (
+                  <div className='bg-mainYellow w-[128px] h-[30px] rounded-full flex justify-center items-center'>
+                    <p className='text-[14px] text-white font-IRANYekanExtra'>اعلام نقص شده</p>
+                  </div>
+                ) : (
+                  <div className='bg-mainGreen w-[90px] h-[30px] rounded-full flex justify-center items-center'>
+                    <p className='text-[14px] text-white font-IRANYekanExtra'>تایید شده</p>
+                  </div>
+                )}
+              </div> */}
+
+              {/* متن اعتراض کاربر */}
+              {/* <div className='w-full bg-lightLightBlue rounded-[5px] p-4 my-4'>
+                <p className='w-full text-[15px] font-IRANYekanMedium mb-[10px]'>
+                  {sendEterasDescription}
+                </p>
+                <div className='w-full flex justify-start'>
+                  <div onClick={() => handleDownload(sel?.userEterazFileName)} className='h-[33px] bg-mainBlue rounded-full px-4 flex justify-center items-center cursor-pointer'>
+                    <TagFile />
+                    <p className='text-[15px] text-white font-IRANYekanMedium mr-[9px]'>{sel?.userEterazFileName}</p>
+                  </div>
+                </div>
+              </div> */}
+
+              {/* نتیجه ارزیابی */}
+              <p className='text-[18px] font-IRANYekanExtra'>نتیجه ارزیابی</p>
+              {sel?.setad_Response ?
+                <div className='w-full bg-lightYellow rounded-[5px] p-4 mt-3'>
+                  <p className='w-full text-[15px] font-IRANYekanMedium mb-[10px]'>
+                    {sel?.setad_Response}
+                  </p>
+                  {/* <div className='w-full flex justify-start'>
+                    <div onClick={() => handleDownload(sel?.setadEterazFileName)} className='h-[33px] bg-mainBlue rounded-full px-4 flex justify-center items-center cursor-pointer'>
+                      <TagFile />
+                      <p className='text-[15px] text-white font-IRANYekanMedium mr-[9px]'>{sel?.setadEterazFileName}</p>
+                    </div>
+                  </div> */}
+                </div> : null}
+
+              {/* فقط اگر "اعلام نقص شده" باشد، امکان توضیح و آپلود مجدد نشان داده شود */}
+              {/* {modalStatus === "defect" && (
+                <>
+                  <div className='w-full mt-[21px]'>
+                    <MainInput2
+                      label={'توضیحات خود را اینجا بنویسید'}
+                      longText={true}
+                      holder={'توضیحات خود را اینجا بنویسید'}
+                    />
+                  </div>
+                  <p className='text-[15px] font-IRANYekanBold mt-[17px] mb-2'>بارگذاری فایل</p>
+                  <div className='w-full'><UploadFile /></div>
+                </>
+              )} */}
+
+              <div className='w-full flex justify-center'>
+                <button
+                  onClick={() => setViewProtestModal(false)}
+                  className='w-[145px] h-[48px] mt-11 bg-mainBlue rounded-[5px] shadow-mainBlueButtonShadow flex justify-center items-center'
+                >
+                  <p className='text-[18px] text-white font-IRANYekanExtra'>بستن</p>
+                </button>
+              </div>
+            </div>
+          }
+        />
+      )}
     </div>
   );
 };
