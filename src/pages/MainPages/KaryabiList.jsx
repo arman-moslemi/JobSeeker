@@ -1,5 +1,6 @@
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
+import { axiosReq } from "../../commons/axiosReq";
 import {
   MainHeader,
   LoginNavbar,
@@ -10,54 +11,17 @@ import {
 
 
 const statusOptions = [
-  { id: "all", name: "همه وضعیت‌ها" },
-  { id: "active", name: "فعال" },
-  { id: "suspended", name: "تعلیق شده" },
-  { id: "revoked", name: "ابطال شده" },
+  { id: 1, name: "فعال" },
+  { id: 2, name: "تعلیق شده" },
+  { id: 3, name: "ابطال شده" },
 ];
 
-const personTypeOptions = [
-  { id: "all", name: "همه انواع شخص" },
-  { id: "حقیقی", name: "حقیقی" },
-  { id: "حقوقی", name: "حقوقی" },
+const personTypeList = [
+  { id: 1, name: "حقوقی" },
+  { id: 2, name: "حقیقی" },
+
 ];
 
-const jobTypeOptions = [
-  { id: "all", name: "همه انواع کاریابی" },
-  { id: "کاریابی داخلی-فیزیکی", name: "کاریابی داخلی-فیزیکی" },
-  { id: "کاریابی داخلی-دریایی", name: "کاریابی داخلی-دریایی" },
-  { id: "کاریابی داخلی-الکترونیکی", name: "کاریابی داخلی-الکترونیکی" },
-  { id: "کاریابی خارجی", name: "کاریابی خارجی" },
-];
-
-const provinceOptions = [
-  { id: "all", name: "همه استان‌ها" },
-  { id: 1, name: "تهران" },
-  { id: 2, name: "فارس" },
-  { id: 3, name: "مازندران" },
-  { id: 4, name: "خراسان رضوی" },
-];
-
-const countyOptionsByProvince = {
-  تهران: [
-    { id: 1, name: "تهران" },
-    { id: 2, name: "ری" },
-    { id: 3, name: "اسلامشهر" },
-    { id: 4, name: "شهریار" },
-  ],
-  فارس: [
-    { id: 1, name: "شیراز" },
-    { id: 2, name: "مرودشت" },
-  ],
-  مازندران: [
-    { id: 1, name: "ساری" },
-    { id: 2, name: "بابل" },
-  ],
-  "خراسان رضوی": [
-    { id: 1, name: "مشهد" },
-    { id: 2, name: "نیشابور" },
-  ],
-};
 
 const allAgenciesMock = [
   {
@@ -160,14 +124,14 @@ const tableColumns = [
       </div>
     ),
   },
-  {
-    name: "nationalId",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>شناسه/کد ملی</p>
-      </div>
-    ),
-  },
+  // {
+  //   name: "nationalId",
+  //   title: (
+  //     <div className="w-full flex justify-center">
+  //       <p>شناسه/کد ملی</p>
+  //     </div>
+  //   ),
+  // },
   {
     name: "status",
     title: (
@@ -220,106 +184,160 @@ const tableColumns = [
 
 const KaryabiList = () => {
 
-  const [statusFilter, setStatusFilter] = useState(statusOptions[0]); 
-  const [personTypeFilter, setPersonTypeFilter] = useState(personTypeOptions[0]);
-  const [jobTypeFilter, setJobTypeFilter] = useState(jobTypeOptions[0]);
+  const [statusFilter, setStatusFilter] = useState(statusOptions[0]);
+
   const [selectedProvince, setSelectedProvince] = useState(null);
   const [selectedCounty, setSelectedCounty] = useState(null);
-  const [searchText, setSearchText] = useState(""); 
+  const [searchText, setSearchText] = useState("");
+  const [page, setPage] = useState(1);
+  const [row, setRow] = useState(10);
+  const [count, setCount] = useState();
+  const [tableData, setTableData] = useState([]);
+  const [employmentTypeResData, setEmploymentTypeResData] = useState(null);
+  const [tableLoading, setTableLoading] = useState(true);
+  const [provincesResData, setProvincesResData] = useState(null);
+  const [cityResData, setCityResData] = useState(null);
+
+  const [filters, setFilters] = useState({
+    provinces: 0,
+    city: 0,
+    status: 0,
+    employmentType: 0,
+    search: "",
+    noeShakhsCo: 0,
+  });
+  const updateFilter = (key, value) => {
+    setFilters(prev => ({
+      ...prev,
+      [key]: value,
+    }));
+  };
 
 
-  let currentCountyOptions = [];
-  if (selectedProvince && selectedProvince.id !== "all") {
-    const base =
-      countyOptionsByProvince[selectedProvince.name] || [];
-    currentCountyOptions = [
-      { id: "all", name: "همه شهرستان‌ها" },
-      ...base,
-    ];
-  }
+  useEffect(() => {
+    getTableData();
+  }, [page, row, filters.status, filters.employmentType, filters.noeShakhsCo, filters.provinces, filters.city, filters.search]);
+
+  useEffect(() => {
+    getEmploymentTypeList();
+    getProvincesList();
+  }, []);
+
+  const getTableData = async () => {
+    setTableLoading(true);
+    try {
+      var noe = filters.noeShakhsCo ? filters.noeShakhsCo : "";
+      const response = await axiosReq("request/GetAuthorizedList?pageNumber=" + page + "&pageSize=" + row + "&statusId=" + filters.status + "&karyabiTypeCo=" + filters.employmentType + "&noeShakhsCo=" + filters.noeShakhsCo + "&provineCode=" + filters.provinces + "&cityCode=" + filters.city + "&search=" + filters.search, "get");
+      console.log("Response from getTableData API:");
+      console.log(response)
+
+      if (response?.status === 200 || response?.status === 204) {
+        var prot = []
+        setCount(response?.data?.data?.count)
+        const list = response?.data?.data?.data ?? [];
+        const mapped = list.map((u, index) => ({
+          row: index + 1,
+          agencyName: u.karyabiName,
+          province: u.province,
+          county: u.city,
+          jobType: u.karyabiType,
+          personType: u.noeShakhs,
+          status: u.statusId,
+          issueDate: u.dateIns,
+          expireDate: u.dateEx,
+          address: u.address,
+          phone: u.phone,
+          website: u.website,
+        }));
+
+        setTableData(mapped);
+      }
+
+    } catch (error) {
+      console.error("Error fetching user data:", error);
+    }
+    finally {
+      setTableLoading(false);
+    }
+  };
+
+
+  const getEmploymentTypeList = async () => {
+    if (employmentTypeResData) return;
+    try {
+      const res = await axiosReq("baseInfo/GetKaryabiTypes", "get");
+      if ((res?.status === 200 || res?.status === 204)) {
+        var prov = [];
+        res.data.data.forEach(item => {
+
+          prov.push({ id: item.id, name: item.karyabiType })
+        });
+        setEmploymentTypeResData(prov);
+        console.log(res.data.data);
+      } else {
+        console.warn("Unexpected API structure:", res);
+      }
+    } catch (err) {
+      console.error("❌ Error fetching alerts:", err);
+    }
+  };
+
+  const getProvincesList = async () => {
+    if (provincesResData) return;
+    try {
+      const res = await axiosReq("baseInfo/GetAllOstans", "get");
+      if ((res?.status === 200 || res?.status === 204)) {
+        var prov = [];
+        res.data.data.forEach(item => {
+
+          prov.push({ id: item.code, name: item.name })
+        });
+        setProvincesResData(prov);
+        console.log(res.data.data);
+      } else {
+        console.warn("Unexpected API structure:", res);
+      }
+    } catch (err) {
+      console.error("❌ Error fetching alerts:", err);
+    }
+  };
+  const getCityList = async (provinceId) => {
+    try {
+      const res = await axiosReq(`baseInfo/GetCitiesByOstan/${provinceId}`, "get");
+      if (res?.status === 200 || res?.status === 204) {
+        const result = res.data.data.map(item => ({
+          id: item.code,
+          name: item.name,
+        }));
+        setCityResData(result);
+      }
+    } catch (err) {
+      console.error("❌ Error fetching user cities:", err);
+    }
+  };
+
 
   const handleStatusChange = (option) => {
     setStatusFilter(option);
   };
 
-  const handlePersonTypeChange = (option) => {
-    setPersonTypeFilter(option);
-  };
-
-  const handleJobTypeChange = (option) => {
-    setJobTypeFilter(option);
-  };
 
   const handleProvinceChange = (option) => {
     setSelectedProvince(option);
-    setSelectedCounty(null); 
+    setSelectedCounty(null);
   };
 
   const handleCountyChange = (option) => {
     setSelectedCounty(option);
   };
 
-  const handleSearchChange = (e) => {
-    setSearchText(e.target.value);
-  };
 
 
-  const filteredData = useMemo(() => {
-    return allAgenciesMock.filter((item) => {
 
-      if (statusFilter && statusFilter.id !== "all") {
-        if (item.status !== statusFilter.id) return false;
-      }
-
-
-      if (personTypeFilter && personTypeFilter.id !== "all") {
-        if (item.personType !== personTypeFilter.id) return false;
-      }
-
-
-      if (jobTypeFilter && jobTypeFilter.id !== "all") {
-        if (item.jobType !== jobTypeFilter.id) return false;
-      }
-
-      if (
-        selectedProvince &&
-        selectedProvince.id !== "all" &&
-        item.province !== selectedProvince.name
-      ) {
-        return false;
-      }
-
-      if (
-        selectedCounty &&
-        selectedCounty.id !== "all" &&
-        item.county !== selectedCounty.name
-      ) {
-        return false;
-      }
-
-
-      if (searchText) {
-        const s = searchText.toLowerCase();
-        const byAgency = item.agencyName.toLowerCase().includes(s);
-        const byManager = item.managerName.toLowerCase().includes(s);
-        if (!byAgency && !byManager) return false;
-      }
-
-      return true;
-    });
-  }, [
-    statusFilter,
-    personTypeFilter,
-    jobTypeFilter,
-    selectedProvince,
-    selectedCounty,
-    searchText,
-  ]);
-
-  const tableData = filteredData.map((item, index) => ({
+  const tableData2 = tableData.map((item, index) => ({
     row: (
       <div className="w-full flex justify-start">
-        <p className="text-[14px] font-IRANYekanMedium">{index + 1}</p>
+        <p className="text-[14px] font-IRANYekanMedium">{(page - 1) * row + index + 1}</p>
       </div>
     ),
     agencyName: (
@@ -347,28 +365,27 @@ const KaryabiList = () => {
         <p className="text-[14px] font-IRANYekanMedium">{item.personType}</p>
       </div>
     ),
-    nationalId: (
-      <div className="w-full flex justify-center">
-        <p className="text-[14px] font-IRANYekanMedium">{item.nationalId}</p>
-      </div>
-    ),
+    // nationalId: (
+    //   <div className="w-full flex justify-center">
+    //     <p className="text-[14px] font-IRANYekanMedium">{item.nationalId}</p>
+    //   </div>
+    // ),
     status: (
       <div className="w-full flex justify-center">
         <span
           className={`px-3 w-[72px] h-[26px] rounded-full flex items-center justify-center text-[10px] font-IRANYekanMedium text-white
-          ${
-            item.status === "active"
+          ${item.status === 1
               ? "bg-mainGreen"
-              : item.status === "suspended"
-              ? "bg-mainYellow"
-              : "bg-darkRed"
-          }`}
+              : item.status === 2
+                ? "bg-mainYellow"
+                : "bg-darkRed"
+            }`}
         >
-          {item.status === "active"
+          {item.status === 1
             ? "فعال"
-            : item.status === "suspended"
-            ? "تعلیق شده"
-            : "ابطال شده"}
+            : item.status === 2
+              ? "تعلیق شده"
+              : "ابطال شده"}
         </span>
       </div>
     ),
@@ -394,20 +411,25 @@ const KaryabiList = () => {
     ),
     website: (
       <div className="w-full flex justify-center">
-        <a
-          href={`https://${item.website.replace(/^https?:\/\//, "")}`}
-          target="_blank"
-          rel="noreferrer"
-          className="text-[13px] font-IRANYekanMedium text-mainBlue underline"
-        >
-          {item.website}
-        </a>
+        {item?.website?.trim() ? (
+          <a
+            href={
+              item.website.trim().startsWith("http")
+                ? item.website.trim()
+                : `https://${item.website.trim()}`
+            }
+            target="_blank"
+            rel="noreferrer"
+            className="text-[13px] font-IRANYekanMedium text-mainBlue underline"
+          >
+            {item.website}
+          </a>
+        ) : <p className="text-[14px] font-IRANYekanMedium">---</p>}
       </div>
     ),
   }));
 
-  const [page, setPage] = useState(1);
-  const [row, setRow] = useState(10);
+
 
   return (
     <>
@@ -429,30 +451,42 @@ const KaryabiList = () => {
             <MainInput2
               label={"جستجو بر اساس نام کاریابی و یا نام مدیر کاریابی"}
               holder={"مثلاً توسعه هوشمند ورنا ایرانیان یا علی حاتمی"}
-              value={searchText}
-              onChange={handleSearchChange}
+              value={filters.search}
+              onChange={(e) => updateFilter("search", e.target.value)}
             />
           </div>
 
-  
+
           <div className="col-span-1">
             <MainInput2
               label={"وضعیت کاریابی"}
               listBox={true}
               listItems={statusOptions}
-              listBoxHolder={"همه وضعیت‌ها"}
-              onChange={handleStatusChange}
+              listBoxHolder={'انتخاب کنید'}
+              value={statusOptions?.find(x => x.id === filters.status)}
+              onChange={(item) => {
+                updateFilter('status', item.id);
+                // updateFilter('requestStatus', null);
+                // setRequestStatusResData(null);
+                // getRequestStatusList(item.id);
+              }}
             />
           </div>
 
-        
+
           <div className="col-span-1">
             <MainInput2
               label={"نوع شخص"}
               listBox={true}
-              listItems={personTypeOptions}
-              listBoxHolder={"همه انواع شخص"}
-              onChange={handlePersonTypeChange}
+              listItems={personTypeList}
+              listBoxHolder={'انتخاب کنید'}
+              value={personTypeList?.find(x => x.id === filters.noeShakhsCo)}
+              onChange={(item) => {
+                updateFilter('noeShakhsCo', item.id);
+                // updateFilter('requestStatus', null);
+                // setRequestStatusResData(null);
+                // getRequestStatusList(item.id);
+              }}
             />
           </div>
 
@@ -461,51 +495,61 @@ const KaryabiList = () => {
             <MainInput2
               label={"نوع کاریابی"}
               listBox={true}
-              listItems={jobTypeOptions}
-              listBoxHolder={"همه انواع کاریابی"}
-              onChange={handleJobTypeChange}
+              listBoxHolder={'انتخاب کنید'}
+              listItems={employmentTypeResData}
+              value={employmentTypeResData?.find(x => x.id === filters.employmentType)}
+              onChange={(item) => {
+                updateFilter('employmentType', item.id);
+                // updateFilter('requestStatus', null);
+                // setRequestStatusResData(null);
+                // getRequestStatusList(item.id);
+              }}
             />
           </div>
 
-   
+
           <div className="col-span-1">
             <MainInput2
               label={"استان"}
               listBox={true}
-              listItems={provinceOptions}
-              listBoxHolder={"همه استان‌ها"}
-              onChange={handleProvinceChange}
+              listItems={provincesResData}
+              listBoxHolder={'انتخاب کنید'}
+              value={provincesResData?.find(x => x.id === filters.provinces)}
+              onChange={(item) => {
+                updateFilter('provinces', item.id);
+                getCityList(item.id);
+                updateFilter("city", null);
+              }}
+
             />
           </div>
 
-  
+
           <div className="col-span-1">
             <MainInput2
               label={"شهرستان"}
               listBox={true}
-              listItems={currentCountyOptions}
-              disable={
-                !selectedProvince || selectedProvince.id === "all"
-              }
-              listBoxHolder={
-                selectedProvince && selectedProvince.id !== "all"
-                  ? "همه شهرستان‌ها"
-                  : "ابتدا استان را انتخاب کنید"
-              }
-              onChange={handleCountyChange}
+              listItems={cityResData}
+              listBoxHolder={'انتخاب کنید'}
+              disable={!filters.provinces}
+              value={cityResData?.find(x => x.id === filters.city)}
+              onChange={(item) => {
+                updateFilter('city', item.id);
+              }}
             />
           </div>
         </div>
 
 
         <MainTable2
-          data={tableData}
+          data={tableData2}
           columns={tableColumns}
           page={page}
           setPage={setPage}
           row={row}
           setRow={setRow}
-          count={tableData.length}
+          count={count}
+          loading={tableLoading}
         />
       </div>
 

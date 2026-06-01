@@ -12,8 +12,9 @@ import Eye from "../../assets/icons/UserIcon/Eye";
 
 // --- لیست‌های فیلترها (نمونه، بعداً از API پر می‌کنی) ---
 const personTypeList = [
-  { id: 1, name: "حقیقی" },
-  { id: 2, name: "حقوقی" },
+  { id: 1, name: "حقوقی" },
+  { id: 2, name: "حقیقی" },
+
 ];
 
 const agencyTypeList = [
@@ -134,7 +135,7 @@ const ProvincialMemberNewRequests = () => {
 
   const [page, setPage] = useState(1);
   const [row, setRow] = useState(10);
-const navigate= useNavigate();
+  const navigate = useNavigate();
   // دیتای نمونه جدول
   const tableData1 = [
     {
@@ -153,7 +154,7 @@ const navigate= useNavigate();
           <p>۱۲۵۶۹۸۴۵۶۵۶</p>
         </div>
       ),
-    
+
       requestType: (
         <div className="w-full flex justify-center">
           <p>صدور</p>
@@ -172,7 +173,7 @@ const navigate= useNavigate();
       agencyName: (
         <div className="w-full flex flex-col items-center">
           <p>فراپویش نماد</p>
-        
+
         </div>
       ),
       city: (
@@ -192,7 +193,7 @@ const navigate= useNavigate();
       ),
       operation: (
         <div className="w-full flex justify-center">
-          <button onClick={()=>navigate('/provincialMember/request/detail')} className="w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center">
+          <button onClick={() => navigate('/provincialMember/request/detail')} className="w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center">
             <Eye color={"#F6AE2D"} />
           </button>
         </div>
@@ -214,7 +215,7 @@ const navigate= useNavigate();
           <p>۹۸۷۴۵۲۱۰۳۳</p>
         </div>
       ),
-   
+
       requestType: (
         <div className="w-full flex justify-center">
           <p>تمدید</p>
@@ -233,7 +234,7 @@ const navigate= useNavigate();
       agencyName: (
         <div className="w-full flex flex-col items-center">
           <p>توسعه هوشمند</p>
-         
+
         </div>
       ),
       city: (
@@ -253,7 +254,7 @@ const navigate= useNavigate();
       ),
       operation: (
         <div className="w-full flex justify-center">
-          <button onClick={()=>navigate('/provincialMember/request/detail')} className="w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center">
+          <button onClick={() => navigate('/provincialMember/request/detail')} className="w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center">
             <Eye color={"#F6AE2D"} />
           </button>
         </div>
@@ -264,7 +265,7 @@ const navigate= useNavigate();
   return (
     <div className="w-full px-[23px] pt-[57px] pb-[70px]">
       <div className="w-full rounded-[15px] bg-white px-[24px] pt-[40px] pb-[70px]">
-     
+
         <div className="flex justify-end mb-4">
           <div>
             <MainButton
@@ -274,12 +275,12 @@ const navigate= useNavigate();
           </div>
         </div>
 
-    
+
         <div className="w-[50%] mb-4 flex items-center">
-        
+
           <div className="flex-1">
             <MainInput2
-            label={'جستجو'}
+              label={'جستجو'}
               holder={
                 "جستجو بر اساس نام و نام خانوادگی، کدملی و نام کاریابی و ..."
               }
@@ -298,7 +299,7 @@ const navigate= useNavigate();
               listBoxHolder={"انتخاب کنید"}
             />
           </div>
-      
+
           <div className="col-span-1">
             <MainInput2
               label={"نوع مجوز"}

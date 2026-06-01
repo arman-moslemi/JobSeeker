@@ -1,8 +1,9 @@
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import { Formik, Form } from "formik";
 import * as Yup from "yup";
 import { Captcha } from "@nabidam/react-captcha";
-
+import { axiosReq } from "../../commons/axiosReq";
+import Eye from "../../assets/icons/UserIcon/Eye";
 import { MainInput2 } from "../../components";
 import { Reload } from "../../assets/icons";
 
@@ -42,15 +43,14 @@ const buildValidationSchema = (captchaWord) =>
     captchaInput: Yup.string()
       .transform((v) => normalizeDigits((v || "").replace(/\s+/g, "")))
       .required("کد امنیتی الزامی است")
-      .test("captcha-match", "کد امنیتی نادرست است", (value) => {
-        if (!captchaWord) return false;
-        return normalizeDigits(value || "") === normalizeDigits(captchaWord);
-      }),
+    ,
   });
 
 const SetadChangePassPage = () => {
   const captchaRef = useRef(null);
   const [captchaWord, setCaptchaWord] = useState("");
+  const [captchaData, setCaptchaData] = useState(null);
+  const [reCap, setRecap] = useState(false);
 
   const initialValues = {
     oldPassword: "",
@@ -59,13 +59,67 @@ const SetadChangePassPage = () => {
     captchaInput: "",
   };
 
-  const onSubmit = async (values, { setSubmitting, resetForm }) => {
+  const getCaptcha = async () => {
     try {
-      // اینجا درخواست API تغییر رمز را می‌فرستی
-      console.log("change password values:", values);
+      const res = await axiosReq("Captcha/generate", "get");
+      if ((res?.status === 200 || res?.status === 204)) {
+        setCaptchaData(res.data.data);
+        console.log(res.data.data);
+      } else {
+        console.warn("Unexpected API structure:", res);
+      }
+    } catch (err) {
+      console.error("❌ Error fetching alerts:", err);
+    }
+  };
+  useEffect(() => {
+    getCaptcha();
+  }, [reCap]);
 
-      // بعد از موفقیت:
-      // resetForm();
+  const onSubmit = async (values, { setSubmitting, resetForm, setFieldError }) => {
+    try {
+      const capId = captchaData?.id;
+      if (!capId) {
+        setFieldError("captchaInput", "کپچا هنوز دریافت نشده. دوباره تلاش کنید.");
+        return;
+      }
+
+      const payload = {
+        oldPassword: values.oldPassword,
+        newPassword: values.newPassword,
+        Captcha: values.captchaInput,
+        CaptchaId: capId,
+        // captcha: ,
+        // captchaId: ,
+      };
+
+      const res = await axiosReq("auth/ChangePassword", "post", payload);
+
+      if (res?.status === 200 || res?.status === 201) {
+        alert("رمز عبور با موفقیت تغییر کرد");
+        resetForm();
+
+        // رفرش کپچا
+        setCaptchaWord("");
+        captchaRef.current?.initializeCaptcha();
+      } else {
+        alert("خطا در تغییر رمز عبور");
+      }
+    } catch (err) {
+      // اگر بک پیام خطا برمی‌گرداند:
+      const msg =
+        err?.response?.data?.message ||
+        err?.response?.data?.error ||
+        "خطا در تغییر رمز عبور";
+
+      // اگر خواستی خطا زیر فیلد خاص نمایش داده شود:
+      // setFieldError("oldPassword", msg);
+
+      alert(msg);
+
+      // بهتره کپچا هم بعد از خطا عوض شود
+      setCaptchaWord("");
+      captchaRef.current?.initializeCaptcha();
     } finally {
       setSubmitting(false);
     }
@@ -82,8 +136,7 @@ const SetadChangePassPage = () => {
             </p>
             <p className="text-[13px] font-IRANYekanMedium text-gray-600">
               لطفاً رمز عبور قبلی خود را وارد کرده و یک رمز عبور جدید قوی
-              انتخاب کنید. رمز عبور جدید باید حداقل ۸ کاراکتر و ترکیبی از حروف
-              و اعداد باشد.
+              انتخاب کنید. رمز عبور جدید باید حداقل ۸ کاراکتر و ترکیبی از حروف انگلیسی کوچک و بزرگ و اعداد و کارکتر خاص باشد.
             </p>
           </div>
 
@@ -101,104 +154,115 @@ const SetadChangePassPage = () => {
                     <MainInput2
                       label="رمز عبور قبلی"
                       holder="رمزعبور قبلی را وارد کنید"
-                      type="password"
+                      password
+                      leftIcon={<Eye />}
                       value={values.oldPassword}
                       onChange={(e) =>
                         setFieldValue("oldPassword", e.target.value)
                       }
-                      error={touched.oldPassword && !!errors.oldPassword}
-                      errorText={errors.oldPassword}
+                      error={touched.oldPassword && errors.oldPassword}
+
                     />
                   </div>
                   <div>
                     <MainInput2
                       label="رمز عبور جدید"
-                      type="password"
+                      password
+                      leftIcon={<Eye />}
                       holder="حداقل ۸ کاراکتر، شامل عدد و حرف"
                       value={values.newPassword}
                       onChange={(e) =>
                         setFieldValue("newPassword", e.target.value)
                       }
-                      error={touched.newPassword && !!errors.newPassword}
-                      errorText={errors.newPassword}
+                      error={touched.newPassword && errors.newPassword}
                     />
                   </div>
                   <div>
                     <MainInput2
                       label="تکرار رمز عبور جدید"
                       holder="حداقل ۸ کاراکتر، شامل عدد و حرف"
-                      type="password"
+                      password
+                      leftIcon={<Eye />}
                       value={values.confirmNewPassword}
                       onChange={(e) =>
                         setFieldValue("confirmNewPassword", e.target.value)
                       }
                       error={
                         touched.confirmNewPassword &&
-                        !!errors.confirmNewPassword
+                        errors.confirmNewPassword
                       }
-                      errorText={errors.confirmNewPassword}
                     />
                   </div>
                 </div>
 
                 {/* کپچا */}
-                <div className="mb-8">
-                  <div className="flex flex-row items-center">
-                    <div className="w-full flex flex-row xs:w-full xs:flex-col xs:items-start items-end justify-center gap-2">
-                      <div className="flex-1 xs:w-full">
-                        <MainInput2
-                          label={
-                            <div className="flex items-center">
-                              <p className="font-IRANYekanBold text-black text-[16px]">
-                                کد امنیتی
-                              </p>
-                              <p className="font-IRANYekanBold text-black text-[10px] mr-[4px]">
-                                (بدون فاصله وارد کنید)
-                              </p>
-                            </div>
-                          }
-                          holder="مثلاً *****"
-                          value={values.captchaInput}
-                          onKeyPress={(e) => {
-                            if (e.key === " ") e.preventDefault();
-                          }}
-                          onChange={(e) =>
-                            setFieldValue("captchaInput", e.target.value)
-                          }
-                          error={touched.captchaInput && !!errors.captchaInput}
-                          errorText={errors.captchaInput}
-                        />
-                      </div>
+                <div className="flex flex-col items-center">
+                  <div className="w-full flex p365:flex-col-reverse items-end justify-center gap-1">
+                    <div className="flex-1 p365:w-full">
+                      <MainInput2
+                        max={4}
+                        onKeyPress={(event) => {
 
-                      <div className="flex xs:w-full xs:justify-center items-center gap-2">
-                        <Captcha
-                          ref={captchaRef}
-                          className="flex"
-                          setWord={setCaptchaWord}
-                          reloadText=""
-                          persianChars={true}
-                          fontFamily={"IRANYekanBold"}
-                          backgroundColor={"#33658A"}
-                          fontColor="#fff"
-                          border="1px solid #000"
-                        />
-                        <button
-                          type="button"
-                          aria-label="بازنشانی کد امنیتی"
-                          onClick={() =>
-                            captchaRef.current &&
-                            captchaRef.current.initializeCaptcha()
+                          if (/[a-z]/.test(event.key)) {
+                            event.preventDefault();
                           }
-                          className="px-2 h-[48px] py-2 rounded-md hover:bg-gray-50 active:scale-95 transition"
-                        >
-                          <Reload />
-                        </button>
-                      </div>
+                          if (/[A-Z]/.test(event.key)) {
+                            event.preventDefault();
+                          }
+                          if (event.key === " ") event.preventDefault();
+
+                        }}
+                        label={
+                          <div className="flex items-center">
+                            <p className="font-IRANYekanBold text-black text-[16px]">
+                              کد امنیتی
+                            </p>
+                            <p className="font-IRANYekanBold text-black text-[10px] mr-[4px]">
+                              (بدون فاصله وارد کنید)
+                            </p>
+                          </div>
+                        }
+                        holder="مثلاً *****"
+                        value={values.captchaInput}
+
+                        onChange={(e) =>
+                          setFieldValue("captchaInput", e.target.value)
+                        }
+                        error={touched.captchaInput && errors.captchaInput}
+                      />
+                    </div>
+
+                    <div
+                      className={`flex p365:w-full items-center gap-2 captcha ${touched.captchaInput && errors.captchaInput
+                        ? "pt-[0px]"
+                        : ""
+                        }`}
+                    >
+                      {captchaData?.imageData ? (
+                        <img
+                          src={`data:image/png;base64,${captchaData.imageData}`}
+                          alt="captcha"
+                          className="h-[48px]"
+                        />
+                      ) : (
+                        <div className="h-[48px] flex items-center text-xs text-gray-500">
+                          در حال دریافت کپچا...
+                        </div>
+                      )}
+
+                      <button
+                        type="button"
+                        aria-label="بازنشانی کد امنیتی"
+                        onClick={() => setRecap((x) => !x)}
+                        className="px-0 h-[48px] py-2 rounded-md hover:bg-gray-50 active:scale-95 transition"
+                      >
+                        <Reload />
+                      </button>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex justify-center">
+                <div className="flex justify-center mt-9">
                   <button
                     type="submit"
                     disabled={isSubmitting}
