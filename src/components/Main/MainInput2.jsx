@@ -13,7 +13,7 @@ import moment from 'jalali-moment';
 
 
 
-const MainInput2 = ({ label, leftIcon, necessary, disable, value, holder, listBox, defaultVal, onChange = () => { }, max, min, onClick,
+const MainInput2 = ({ label, leftIcon, necessary, disable, value, holder, listBox, selectableListBox, defaultVal, onChange = () => { }, max, min, onClick,
     listBoxM1,
     listItems, listBoxHolder, longText, longTextDisable, search, error, errorText, date, time, password, Custom1, info, infoText, ...rest }) => {
     const dateInputRef = useRef(null);
@@ -35,6 +35,13 @@ const MainInput2 = ({ label, leftIcon, necessary, disable, value, holder, listBo
         return str;
     }
     const [selectedNumberOfContents, setSelectedNumberOfContents] = useState(defaultVal ? defaultVal : "")
+    const [multiSelected, setMultiSelected] = useState(Array.isArray(value) ? value : []);
+
+    useEffect(() => {
+        if (selectableListBox) {
+            setMultiSelected(Array.isArray(value) ? value : []);
+        }
+    }, [value, selectableListBox]);
 
     const wrapperRef = useRef(null);
     const [show, setShow] = useState(false)
@@ -102,50 +109,115 @@ const MainInput2 = ({ label, leftIcon, necessary, disable, value, holder, listBo
 
                 :
                 listBox ? (
-                    <div className='w-full mt-2'>
-                        <Listbox onFocus={onClick} value={selectedNumberOfContents} onChange={(e) => { setSelectedNumberOfContents(e); onChange(e) }}>
-                            <div className="relative w-full">
-                                <ListboxButton className="relative w-full h-[40px] cursor-default rounded-md bg-white py-1 px-2 text-right ring-[1px] ring-inset ring-inputBorderGreen">
-                                    <span className="flex items-center">
-                                        {defaultVal ?
-                                            <span className="ml-3 truncate font-IRANYekanMedium text-[16px]">
-                                                {listItems?.find(x => x.id == defaultVal)?.name}
-                                            </span>
-                                            :
-                                            selectedNumberOfContents?.name ?
-                                                <span className="ml-3 truncate font-IRANYekanMedium text-[15px]">
-                                                    {selectedNumberOfContents.name}
+                    selectableListBox ? (
+                        <div className="w-full mt-2">
+                            {/* حالت چند انتخابی */}
+                            <Listbox
+                                value={multiSelected}
+                                multiple
+                                onChange={(arr) => {
+                                    setMultiSelected(arr);
+                                    onChange(arr); // ✅ آرایه آیتم‌ها
+                                }}
+                            >
+                                <div className="relative w-full">
+                                    <ListboxButton className="relative w-full min-h-[40px] cursor-default rounded-md bg-white py-1 px-2 text-right ring-[1px] ring-inset ring-inputBorderGreen">
+                                        <span className="flex items-center flex-wrap gap-1">
+                                            {multiSelected?.length ? (
+                                                multiSelected.map((it) => (
+                                                    <span
+                                                        key={it.id}
+                                                        className="bg-disableGray text-black px-2 py-[2px] rounded-md font-IRANYekanMedium text-[13px]"
+                                                    >
+                                                        {it.name || it.title}
+                                                    </span>
+                                                ))
+                                            ) : (
+                                                <span className="ml-3 truncate font-IRANYekanBold text-[15px]">
+                                                    {listBoxHolder || "انتخاب کنید"}
+                                                </span>
+                                            )}
+                                        </span>
+
+                                        <span className="pointer-events-none absolute inset-y-0 left-0 ml-3 flex items-center pr-2">
+                                            <Down color={"#7b7b7d"} size={"14px"} />
+                                        </span>
+                                    </ListboxButton>
+
+                                    <ListboxOptions
+                                        transition
+                                        className="absolute mt-[3px] max-h-56 w-full overflow-auto border border-darkGray rounded-md bg-white shadow-lg z-50"
+                                    >
+                                        {listItems?.map((item) => (
+                                            <ListboxOption
+                                                key={item.id}
+                                                value={item}
+                                                className="cursor-default py-[7px] px-3 text-[12px] hover:bg-disableGray flex items-center justify-between"
+                                            >
+                                                {({ selected }) => (
+                                                    <>
+                                                        <span className="ml-3 truncate font-IRANYekanMedium text-[14px]">
+                                                            {item.name || item.title}
+                                                        </span>
+                                                        <input
+                                                            type="checkbox"
+                                                            readOnly
+                                                            checked={selected}
+                                                            className="h-4 w-4"
+                                                        />
+                                                    </>
+                                                )}
+                                            </ListboxOption>
+                                        ))}
+                                    </ListboxOptions>
+                                </div>
+                            </Listbox>
+                        </div>
+                    ) : (
+                        <div className='w-full mt-2'>
+                            <Listbox onFocus={onClick} value={selectedNumberOfContents} onChange={(e) => { setSelectedNumberOfContents(e); onChange(e) }}>
+                                <div className="relative w-full">
+                                    <ListboxButton className="relative w-full h-[40px] cursor-default rounded-md bg-white py-1 px-2 text-right ring-[1px] ring-inset ring-inputBorderGreen">
+                                        <span className="flex items-center">
+                                            {defaultVal ?
+                                                <span className="ml-3 truncate font-IRANYekanMedium text-[16px]">
+                                                    {listItems?.find(x => x.id == defaultVal)?.name}
                                                 </span>
                                                 :
-                                                listBoxHolder ?
-                                                    <span className="ml-3 truncate font-IRANYekanBold text-[15px]">{listBoxHolder}</span>
+                                                selectedNumberOfContents?.name ?
+                                                    <span className="ml-3 truncate font-IRANYekanMedium text-[15px]">
+                                                        {selectedNumberOfContents.name}
+                                                    </span>
                                                     :
-                                                    <span className="ml-3 truncate font-IRANYekanBold text-[15px]">انتخاب کنید</span>
-                                        }
-                                    </span>
-                                    <span className="pointer-events-none absolute inset-y-0 left-0 ml-3 flex items-center pr-2">
-                                        <Down color={'#7b7b7d'} size={'14px'} />
-                                    </span>
-                                </ListboxButton>
+                                                    listBoxHolder ?
+                                                        <span className="ml-3 truncate font-IRANYekanBold text-[15px]">{listBoxHolder}</span>
+                                                        :
+                                                        <span className="ml-3 truncate font-IRANYekanBold text-[15px]">انتخاب کنید</span>
+                                            }
+                                        </span>
+                                        <span className="pointer-events-none absolute inset-y-0 left-0 ml-3 flex items-center pr-2">
+                                            <Down color={'#7b7b7d'} size={'14px'} />
+                                        </span>
+                                    </ListboxButton>
 
-                                <ListboxOptions
-                                    transition
-                                    className="absolute mt-[3px] max-h-56 w-full overflow-auto border border-darkGray rounded-md bg-white shadow-lg z-50"
-                                >
-                                    {listItems?.map((item) => (
-                                        <ListboxOption
-                                            key={item.id}
-                                            value={item}
-                                            className="cursor-default py-[7px] px-3 text-[12px] hover:bg-disableGray"
-                                        >
-                                            <span className="ml-3 truncate font-IRANYekanMedium text-[14px]">{item.name || item.title}</span>
-                                        </ListboxOption>
-                                    ))}
-                                </ListboxOptions>
-                            </div>
-                        </Listbox>
-                    </div>
-                ) :
+                                    <ListboxOptions
+                                        transition
+                                        className="absolute mt-[3px] max-h-56 w-full overflow-auto border border-darkGray rounded-md bg-white shadow-lg z-50"
+                                    >
+                                        {listItems?.map((item) => (
+                                            <ListboxOption
+                                                key={item.id}
+                                                value={item}
+                                                className="cursor-default py-[7px] px-3 text-[12px] hover:bg-disableGray"
+                                            >
+                                                <span className="ml-3 truncate font-IRANYekanMedium text-[14px]">{item.name || item.title}</span>
+                                            </ListboxOption>
+                                        ))}
+                                    </ListboxOptions>
+                                </div>
+                            </Listbox>
+                        </div>
+                    )) :
 
 
                     listBoxM1 ?
