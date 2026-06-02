@@ -24,14 +24,14 @@ const ExpertMainLogin = () => {
         <LoginNavbar />
       </div>
 
-      <div className="px-[100px] py-[25px] grid grid-cols-3 gap-6 h-screen">
-        <div className="col-span-1">
+      <div className="px-[100px] lg:px-[20px] py-[25px] grid grid-cols-3 gap-6 h-screen">
+        <div className="col-span-1 lg:col-span-3">
 
           <SetadLoginForm />
 
         </div>
 
-        <div className="col-span-2">
+        <div className="col-span-2 lg:col-span-3">
           <InfoBox />
         </div>
       </div>

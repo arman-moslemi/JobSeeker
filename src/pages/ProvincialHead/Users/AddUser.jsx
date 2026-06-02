@@ -336,7 +336,7 @@ const AddUser = ({ token, mainRole }) => {
                     </div>
                   )}
 
-                  <div className="grid grid-cols-2 gap-6">
+                  <div className="grid grid-cols-2 z940:grid-cols-1 gap-6">
                     {mainRole === "admin" ? null :
                       <MainInput2
                         label="نقش"

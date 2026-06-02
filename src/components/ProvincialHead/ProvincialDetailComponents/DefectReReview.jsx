@@ -27,13 +27,13 @@ const DefectReReview = ({ handleApprove, handleReject, rejectText, setRejectText
                 </div>
                 <div className="grid grid-cols-2 w-[100%] mx-auto
         mt-5">
-                    <div className="col-span-1 justify-end">
+                    <div className="col-span-1 lg:col-span-2 justify-end">
                         <div className="flex flex-col justify-end">
                             <span className="font-IRANYekanBold mb-2">
                                 دانلود قالب صورتجلسه
                             </span>
                             <button
-                                className="w-[380px] flex items-center justify-center border bg-backGray cursor-pointer rounded-[5px]  border-dashed border-darkGray  h-[40px]">
+                                className="w-[380px] lg:w-[100%] flex items-center justify-center border bg-backGray cursor-pointer rounded-[5px]  border-dashed border-darkGray  h-[40px]">
 
                                 <svg
                                     width="18"
@@ -56,7 +56,7 @@ const DefectReReview = ({ handleApprove, handleReject, rejectText, setRejectText
                             </button>
                         </div>
                     </div>
-                    <div className="col-span-1 justify-start">
+                    <div className="col-span-1 lg:col-span-2 lg:mt-[10px] justify-start">
                         <div className="flex flex-col">
                             <span className="font-IRANYekanBold mb-2">
                                 بارگذاری فایل صورتجلسه

@@ -177,11 +177,11 @@ const RequestInformationUploadDocumentsPage = ({ data, requestType }) => {
 
     return (
         <>{requestType === "K010" || requestType === "D010" ? null :
-            <div className="w-full pb-[40px] pt-[40px] px-[100px]">
-                <div className="w-full px-[50px]">
+            <div className="w-full pb-[40px] pt-[40px] px-[100px] z940:px-[5px]">
+                <div className="w-full px-[50px] z940:px-[5px]">
 
                     {isFile &&
-                        <div className="col-span-3 mt-[50px] ">
+                        <div className=" mt-[50px] ">
                             <p className="text-[18px] font-IRANYekanExtra mb-[11px] px-[28px]">مدارک و مستندات بارگذاری شده</p>
                             <div className="w-full px-[28px]"><DashboardTable1 data={tableData1} columns={tableColumns1} /></div>
 

@@ -13,8 +13,8 @@ const InfoBox = () => {
                 </p>
 
                 <div className="w-full grid grid-cols-2 gap-3">
-                    <div className="col-span-1 h-[100px] bg-mainBlue rounded-[15px]"><DashboardTopBox title={'مجوزهای صادر شده کاریابی خارجی'} number={'1080'} icon={<SheetOk />} /></div>
-                    <div className="col-span-1 h-[100px] bg-lightBlue rounded-[15px]"><DashboardTopBox title={'مجوزهای صادر شده کاریابی داخلی '} number={'4369'} icon={<SheetOk />} /></div>
+                    <div className="col-span-1 lg:col-span-2 h-[100px] bg-mainBlue rounded-[15px]"><DashboardTopBox title={'مجوزهای صادر شده کاریابی خارجی'} number={'1080'} icon={<SheetOk />} /></div>
+                    <div className="col-span-1 lg:col-span-2 h-[100px] bg-lightBlue rounded-[15px]"><DashboardTopBox title={'مجوزهای صادر شده کاریابی داخلی '} number={'4369'} icon={<SheetOk />} /></div>
                 </div>
             </div>
         </>
