@@ -6,6 +6,7 @@ import {
 import { useState, useEffect } from "react";
 import { axiosReq } from "../../../commons/axiosReq";
 import { OrbitProgress } from 'react-loading-indicators';
+import Cookies from "universal-cookie";
 
 
 const cards = [
@@ -102,6 +103,8 @@ const ProvincialInternalRecruitmentDashboard = ({ isDakheli, mainRole }) => {
   const [reportModal, setReportModal] = useState(false);
   const [selectedCols, setSelectedCols] = useState([]);
   const [provincesResData, setProvincesResData] = useState(null);
+  const [cityResData, setCityResData] = useState(null);
+  const [roles, setRoles] = useState([]);
   const [data, setData] = useState(true);
   const [loading, setLoading] = useState(true);
   const [tableLoading, setTableLoading] = useState([]);
@@ -110,6 +113,8 @@ const ProvincialInternalRecruitmentDashboard = ({ isDakheli, mainRole }) => {
     fromDate: "",
     toDate: "",
     city: "",
+    province: "",
+    role: "",
   });
   const updateFilter = (key, value) => {
     setFilters(prev => ({
@@ -159,6 +164,46 @@ const ProvincialInternalRecruitmentDashboard = ({ isDakheli, mainRole }) => {
     }
   };
 
+  const getCityList = async (provinceId) => {
+    try {
+      const res = await axiosReq(`baseInfo/GetCitiesByOstan/${provinceId}`, "get");
+      if (res?.status === 200 || res?.status === 204) {
+        const result = res.data.data.map(item => ({
+          id: item.code,
+          name: item.name,
+        }));
+        setCityResData(result);
+      }
+    } catch (err) {
+      console.error("❌ Error fetching user cities:", err);
+    }
+  };
+
+  const getRoles = async () => {
+
+    try {
+      const cookies = new Cookies();
+
+      const res = await axiosReq("expert/GetRoles", "get");
+
+      console.log("✅ GetRoles list (res.data.data):", res.data?.data);
+      if ((res?.status === 200 || res?.status === 204)) {
+        const list = res.data?.data || [];
+        setRoles(
+          list.map((r) => ({
+            id: r.roleId,
+            name: r.roleName,
+          }))
+        );
+        // setRoles(res.data.roleName);
+      } else {
+        console.warn("Unexpected API structure:", res);
+      }
+    } catch (err) {
+      console.error("❌ Error fetching alerts:", err);
+    }
+  }
+
   const getRequestStatus = async () => {
     try {
       setLoading(true);
@@ -177,10 +222,14 @@ const ProvincialInternalRecruitmentDashboard = ({ isDakheli, mainRole }) => {
 
   useEffect(() => {
     getTableData();
-  }, [filters.fromDate, filters.toDate, filters.city, isDakheli]);
+  }, [filters.fromDate, filters.toDate, filters.city, filters.province, filters.role, isDakheli]);
 
   useEffect(() => {
     getProvincesList();
+    const cookies = new Cookies();
+    const ostanCode = cookies.get("ostanCode");
+    getCityList(ostanCode);
+    getRoles();
     getRequestStatus();
     console.log("isDakheli");
     console.log(isDakheli);
@@ -203,15 +252,32 @@ const ProvincialInternalRecruitmentDashboard = ({ isDakheli, mainRole }) => {
                 color={
                   "#F6AE2D"
                 } />}
-              title={'گزارش نموداری کاریابی‌‌های داخلی استان'}
+              title={'گزارش نموداری کاریابی‌‌های داخلی'}
               buttonComponent={< MainButton label="گزارش‌گیری" icon={< Analysis color={
                 "#86BBD8"
               } />
               } onClick={() => setReportModal(true)} />}
-              mainComponent={< ProvencialInternalChart updateFilter={updateFilter} provincesResData={provincesResData} filterss={filters} data={data} />} />
+              mainComponent={< ProvencialInternalChart updateFilter={updateFilter} cityResData={cityResData} provincesResData={provincesResData} roles={roles} filterss={filters} data={data} mainRole={mainRole} />} />
           </div>
           :
-          null
+          <div className="w-full mt-2">
+            <ProvincialHeadDashboardMainBox
+              icon={< Analysis width={
+                24
+              }
+                bold={
+                  3
+                }
+                color={
+                  "#F6AE2D"
+                } />}
+              title={'گزارش نموداری کاریابی‌‌های خارجی'}
+              buttonComponent={< MainButton label="گزارش‌گیری" icon={< Analysis color={
+                "#86BBD8"
+              } />
+              } onClick={() => setReportModal(true)} />}
+              mainComponent={< ProvencialInternalChart updateFilter={updateFilter} cityResData={cityResData} provincesResData={provincesResData} roles={roles} filterss={filters} data={data} mainRole={mainRole} />} />
+          </div>
       }
       {reportModal && (
         <MainModal

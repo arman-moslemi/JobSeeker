@@ -120,7 +120,7 @@ const SetadLoginForm = ({ onForgotPassword }) => {
 
         }
         else if (role == "Markazi") {
-          navigate("/central/dashboard", { replace: true });
+          navigate("/central/submittedAppeals", { replace: true });
 
         }
         else if (role == "SuperAdmin") {
@@ -165,7 +165,7 @@ const SetadLoginForm = ({ onForgotPassword }) => {
             <div className="yellow-header-wrapper">
               <div className="yellow-header">
                 <span className="text-[18px] text-white font-IRANYekanExtra">
-                  ورود کارشناسان
+                  ورود همکاران
                 </span>
               </div>
             </div>

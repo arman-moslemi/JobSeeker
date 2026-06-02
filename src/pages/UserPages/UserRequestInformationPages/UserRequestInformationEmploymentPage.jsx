@@ -65,6 +65,7 @@ const UserRequestInformationEmploymentPage = () => {
   const [isDuplicate, setIsDuplicate] = useState(false);
   const [provincesResData, setProvincesResData] = useState(null);
   const [cityResData, setCityResData] = useState(null);
+  const [countryResData, setCountryResData] = useState(null);
   const [resData, setResData] = useState(null);
   const [employmentTypeResData, setEmploymentTypeResData] = useState(null);
   const [proEmploymentTypeResData, setProEmploymentTypeResData] = useState(null);
@@ -91,6 +92,7 @@ const UserRequestInformationEmploymentPage = () => {
   const mainListSchema = Yup.object({
     province: Yup.number().required("این فیلد الزامی است"),
     city: Yup.number().required("این فیلد الزامی است"),
+    country: Yup.array().required("این فیلد الزامی است"),
 
     // ۱. منطق جدید برای نام انگلیسی
     employmentEngName: Yup.string()
@@ -160,6 +162,7 @@ const UserRequestInformationEmploymentPage = () => {
   const [mainListForm, setMainListForm] = useState({
     province: "",
     city: "",
+    country: "",
     employmentName: "",
     employmentEngName: "",
     activityType: "",
@@ -180,6 +183,7 @@ const UserRequestInformationEmploymentPage = () => {
     const fetchInitialData = async () => {
       try {
         await getProvincesList();
+        await getCountryList();
         const url = `request/karyabiReq/${savedView}`;
         const res = await axiosReq(url, "get");
 
@@ -214,6 +218,10 @@ const UserRequestInformationEmploymentPage = () => {
             city:
               d?.karyabiLocCo ?
                 d?.karyabiLocCo
+                : null,
+            country:
+              d?.countryId ?
+                d?.countryId
                 : null,
             karyabiActionTypeNameDesc: d.karyabiActionTypeNameDesc || "",
 
@@ -280,6 +288,26 @@ const UserRequestInformationEmploymentPage = () => {
 
     } catch (err) {
       console.error("❌ postal code inquiry error:", err);
+    }
+  };
+
+  const getCountryList = async () => {
+    if (countryResData) return;
+    try {
+      const res = await axiosReq("baseInfo/GetAllOstans", "get");
+      if ((res?.status === 200 || res?.status === 204)) {
+        var prov = [];
+        res.data.data.forEach(item => {
+
+          prov.push({ id: item.code, name: item.name })
+        });
+        setCountryResData(prov);
+        console.log(res.data.data);
+      } else {
+        console.warn("Unexpected API structure:", res);
+      }
+    } catch (err) {
+      console.error("❌ Error fetching alerts:", err);
     }
   };
 
@@ -410,6 +438,10 @@ const UserRequestInformationEmploymentPage = () => {
       initialValues={mainListForm}
       validationSchema={mainListSchema}
       onSubmit={async (values) => {
+        var coun = [];
+        values.country.map((item) => {
+          coun.push(item.id)
+        })
         try {
           const payload = {
             addres: values.adress,
@@ -418,6 +450,7 @@ const UserRequestInformationEmploymentPage = () => {
             tel: values.phone,
             website: values.siteAddress,
             karyabiLocCo: values.city,
+            countryId: coun,
             karyabiActionTypeName: values.activityType,
             karyabiActionTypeNameDesc: values.karyabiActionTypeNameDesc, // ✅
             karyabiTypeCo: values.specializedEmploymentType,
@@ -465,6 +498,7 @@ const UserRequestInformationEmploymentPage = () => {
             employmentEngName: true,
             employmentName: true,
             city: true,
+            country: true,
             phone: true,
             postCode: true,
             adress: true,
@@ -518,7 +552,6 @@ const UserRequestInformationEmploymentPage = () => {
                 listBoxHolder={"انتخاب کنید"}
               />
             </div>
-
             <div className="col-span-1 mt-[25px]">
               <MainInput2
                 disable={!values?.province}
@@ -536,6 +569,26 @@ const UserRequestInformationEmploymentPage = () => {
 
               />
             </div>
+            {
+              userKaryabiType === 2 ?
+                <div className="col-span-1 mt-[25px]">
+                  <MainInput2
+                    label={"کشور هدف"}
+                    necessary
+                    onClick={getCountryList}
+                    listBox={true}
+                    selectableListBox={true}
+                    value={countryResData?.find(c => c?.id == values?.country) || null}
+                    onChange={val => setFieldValue("country", val)}
+                    // onBlur={() => mainListFormik.setFieldTouched("city", true)}
+                    error={touched.country && errors.country}
+                    listItems={countryResData}
+                    defaultVal={values?.country}
+                    listBoxHolder={"انتخاب کنید"}
+
+                  />
+                </div>
+                : null}
 
             {/* <div className="col-span-1 mt-[25px] minxl:hidden" /> */}
             {
