@@ -17,7 +17,7 @@ const UserSideBar = ({ setIsOpen, isOpen }) => {
 
 
     return (
-        <div className={` ${isOpen ? "b1115:absolute b1115:z-10 w-[310px] h-full" : "b1115:hidden w-[390px] h-screen"} sticky  top-0  bg-darkBlue`}>
+        <div className={` ${isOpen ? "b1115:absolute b1115:z-10 w-[310px] h-full" : "b1115:hidden w-[360px] h-screen"} sticky  top-0  bg-darkBlue`}>
             <div onClick={() => setIsOpen(false)} className="hidden b1115:flex justify-end pt-2 pl-2 cursor-pointer "><X color={'#86BBD8'} /></div>
             <div className="w-full flex justify-center">
                 <img src={pic} alt="img" className="w-[170px] mt-[42px] mb-[10px]" />

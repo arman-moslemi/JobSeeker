@@ -2,6 +2,7 @@ import { useMemo, useState, useEffect } from "react";
 import { MainButton, MainInput2, MainTable2, MainModal } from "../../../components";
 import { axiosReq } from "../../../commons/axiosReq";
 import { OrbitProgress } from 'react-loading-indicators';
+import ExportExcel from "../../../components/Setad/ExcelExportModal";
 
 const OldManagerList = () => {
 
@@ -12,6 +13,7 @@ const OldManagerList = () => {
   const [tableLoading, setTableLoading] = useState(true);
   const [signPreview, setSignPreview] = useState("");
   const [showPicModal, setShowPicModal] = useState(false);
+  const [excelOpen, setExcelOpen] = useState(false);
 
 
   useEffect(() => {
@@ -144,7 +146,13 @@ const OldManagerList = () => {
   const handlePickSignature = () => {
     console.log("✅ انتخاب امضاء برای:", selectedManager);
   };
+  const exportUrl = useMemo(() => {
+    return (
+      "expert/GetSigns" +
 
+      "&pageNumber=1&pageSize=100000"
+    );
+  }, []);
   return (
     <div className="w-full px-[23px] pt-[57px] pb-[70px]">
       <div className="w-full rounded-[15px] bg-white px-[24px] pt-[30px] pb-[70px]">
@@ -220,6 +228,36 @@ const OldManagerList = () => {
         />
       )
       }
+
+
+      {excelOpen && (
+        <MainModal
+          mid
+          setShowModal={setExcelOpen}
+          title="انتخاب ستون‌های خروجی اکسل"
+          text={
+            <ExportExcel
+              apiUrl={exportUrl}
+              columns={tableColumns}
+              fileName="کاریابی‌های قدیمی.xlsx"
+              onClose={() => setExcelOpen(false)}
+              mapData={(apiData) =>
+                apiData.map((u, idx) => ({
+                  row: idx + 1,
+                  id: u.id,
+                  ostan: u.ostanName,
+                  name: u.modirName,
+                  family: u.modirFamily,
+                  sematModir: u.modirSemat,
+                  active: u.isValid,
+                  signName: u.sign,
+                }))
+              }
+            />
+          }
+        />
+
+      )}
     </div>
   );
 };

@@ -345,6 +345,14 @@ const MapUserList = ({ users,
         </div>
       ),
     },
+       {
+      name: "userName",
+      title: (
+        <div className="w-full flex justify-center">
+          <p>نام کاربری</p>
+        </div>
+      ),
+    },
     {
       name: "province",
       title: (
@@ -471,14 +479,14 @@ const MapUserList = ({ users,
         </div>
       ),
     },
-    // {
-    //   name: "province",
-    //   title: (
-    //     <div className="w-full flex justify-center">
-    //       <p>استان</p>
-    //     </div>
-    //   ),
-    // },
+    {
+      name: "province",
+       title: (
+        <div className="w-full flex justify-center">
+          <p>نام کاربری</p>
+        </div>
+       ),
+     },
     {
       name: "firstName",
       title: (
@@ -525,6 +533,11 @@ const MapUserList = ({ users,
     row: (
       <div className="w-full flex justify-start">
         <p>{(page - 1) * row + index + 1}</p>
+      </div>
+    ),
+    userName: (
+      <div className="w-full flex justify-center">
+        <p>{user?.username}</p>
       </div>
     ),
     province: (
@@ -711,11 +724,11 @@ const MapUserList = ({ users,
         <p>{(page - 1) * row + index + 1}</p>
       </div>
     ),
-    // province: (
-    //   <div className="w-full flex justify-center">
-    //     <p>{user?.ostanName}</p>
-    //   </div>
-    // ),
+     province: (
+       <div className="w-full flex justify-center">
+         <p>{user?.username}</p>
+       </div>
+    ),
     firstName: (
       <div className="w-full flex justify-center">
         <p>{user?.name}</p>

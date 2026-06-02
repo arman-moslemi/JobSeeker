@@ -1,10 +1,12 @@
 // DetailBox5.jsx
-import React, { useEffect, useState } from "react";
-import { MainButton, MainInput2, MainTable2 } from "../..";
+import React, { useEffect, useMemo, useState } from "react";
+import { MainButton, MainInput2, MainModal, MainTable2 } from "../..";
 import Analysis from "../../../assets/icons/UserIcon/Analysis";
 import Ok from "../../../assets/icons/UserIcon/Ok";
 import Cross from "../../../assets/icons/UserIcon/Cross";
 import { axiosReq } from "../../../commons/axiosReq";
+import { apiUrl } from "../../../commons/inFormTypes";
+import ExportExcel from "../ExcelExportModal";
 
 const jobTypeOptions = [
   { id: 0, name: "همه انواع کاریابی" },
@@ -36,6 +38,7 @@ const DetailBox5 = ({ provinceKey, provinceName }) => {
   const [count, setCount] = useState(0);
 
   const [loading, setLoading] = useState(false);
+  const [excelOpen, setExcelOpen] = useState(false);
 
   // ==================================================
   //  Call API
@@ -200,20 +203,43 @@ const DetailBox5 = ({ provinceKey, provinceName }) => {
       provinceKey,
     });
   };
-
+ const exportUrl = useMemo(() => {
+    return (
+     "setad/GetIssuedLicenseByHerasat" +
+        "?ostanCode=" + provinceKey +
+        "&noeShakhsCo=" + (activeTab === "real" ? 1 : 2) +
+        "&search=" + (searchText || "") +
+        "&karyabiTypeId=" + (selectedJobType?.id || 0) +
+        "&requestTypeId=" + (selectedLicenseType?.id || 0) +
+        "&startDate=" + (fromDate || "") +
+        "&endDate=" + (toDate || "")  +
+      "&pageNumber=" + 1 +
+      "&pageSize=" + 100000
+    );
+  }, [
+    activeTab,
+    provinceKey,
+    searchText,
+    selectedJobType,
+    selectedLicenseType,
+    fromDate,
+    toDate,
+    page,
+    row,
+  ]);
   return (
     <div className="w-full pt-[32px] pb-[40px] border-t mt-10 border-dGray">
       <div className="w-full bg-white rounded-[15px] pt-[24px] pb-[32px] px-[24px]">
 
         <div className="w-full flex justify-center mb-8 gap-2">
           <button
-            onClick={() => { setActiveTab("real"); setPage(1); }}
+            onClick={() => { {setActiveTab("real");setPage(1)}; setPage(1); }}
             className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra ${activeTab === "real" ? "bg-mainBlue text-white" : "bg-[#E5E5E5]"}`}
           >
             شخص حقیقی
           </button>
           <button
-            onClick={() => { setActiveTab("legal"); setPage(1); }}
+            onClick={() => { {setActiveTab("legal");setPage(1)}; setPage(1); }}
             className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra ${activeTab === "legal" ? "bg-mainBlue text-white" : "bg-[#E5E5E5]"}`}
           >
             شخص حقوقی
@@ -279,8 +305,8 @@ const DetailBox5 = ({ provinceKey, provinceName }) => {
             <MainButton
               label="دانلود خروجی اکسل"
               icon={<Analysis />}
-              onClick={handleDownloadExcel}
-            />
+              onClick={() => setExcelOpen(true)} />
+            
           </div>
 
         </div>
@@ -298,6 +324,39 @@ const DetailBox5 = ({ provinceKey, provinceName }) => {
         />
 
       </div>
+       {excelOpen && (
+        <MainModal
+          mid
+          setShowModal={setExcelOpen}
+          title="انتخاب ستون‌های خروجی اکسل"
+          text={
+            <ExportExcel
+              apiUrl={exportUrl}
+              columns={columns}
+              fileName="گزارش نظرات حراست.xlsx"
+              onClose={() => setExcelOpen(false)}
+              mapData={(apiData) =>
+                apiData.map((x, idx) => ({
+                  row: idx + 1,
+                  id: x.row ?? idx,
+                  city: x.city,
+                  fullName: x.fullName,
+                  nationalId: x.nationalCode,
+                   licenseType:x.requestType,
+        mobile: x.mobile
+        ,
+        requestStatus:x.requestType,
+        isOldAgency:x.oldKaryabi,
+        securityOpinionDate: x.date,
+        securityOpinion:x.takhasos,
+        description:x.description,
+                }))
+              }
+            />
+          }
+        />
+
+      )}
     </div>
   );
 };

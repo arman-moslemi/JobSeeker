@@ -1,8 +1,10 @@
 // src/components/Boxes/Box7.jsx
-import React, { useState, useEffect } from "react";
-import { MainButton, MainInput2, MainTable2 } from "../..";
+import React, { useState, useEffect, useMemo } from "react";
+import { MainButton, MainInput2, MainModal, MainTable2 } from "../..";
 import Analysis from "../../../assets/icons/UserIcon/Analysis";
 import { axiosReq } from "../../../commons/axiosReq";
+import ExportExcel from "../ExcelExportModal";
+import { apiUrl } from "../../../commons/inFormTypes";
 
 const DetailBox7 = ({ provinceKey, provinceName }) => {
   const [fromDate, setFromDate] = useState(null);
@@ -13,6 +15,7 @@ const DetailBox7 = ({ provinceKey, provinceName }) => {
   const [rows, setRows] = useState([]);
   const [count, setCount] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [excelOpen, setExcelOpen] = useState(false);
 
   // =========================
   // API Call
@@ -28,7 +31,7 @@ const DetailBox7 = ({ provinceKey, provinceName }) => {
         "&endDate=" + (toDate || "");
 
       const res = await axiosReq(url, "get");
-      
+
       // توجه: ساختار ریسپانس رو طبق خروجی PagedResult مپ می‌کنیم
       const apiData = res?.data?.data?.data || [];
       const total = res?.data?.data?.count || 0;
@@ -42,17 +45,17 @@ const DetailBox7 = ({ provinceKey, provinceName }) => {
         // نمایش نمرات سوالات به صورت خلاصه یا تکی
         scores: (
           <div className="flex gap-1 text-[11px] justify-center">
-             <span className="bg-blue-100 px-1 rounded">Q1:{item.q1}</span>
-             <span className="bg-blue-100 px-1 rounded">Q2:{item.q2}</span>
-             <span className="bg-blue-100 px-1 rounded">Q3:{item.q3}</span>
+            <span className="bg-blue-100 px-1 rounded">Q1:{item.q1}</span>
+            <span className="bg-blue-100 px-1 rounded">Q2:{item.q2}</span>
+            <span className="bg-blue-100 px-1 rounded">Q3:{item.q3}</span>
           </div>
         ),
         pScores: (
-            <div className="flex gap-1 text-[11px] justify-center">
-               <span className="bg-green-100 px-1 rounded">P1:{item.p1}</span>
-               <span className="bg-green-100 px-1 rounded">P2:{item.p2}</span>
-            </div>
-          )
+          <div className="flex gap-1 text-[11px] justify-center">
+            <span className="bg-green-100 px-1 rounded">P1:{item.p1}</span>
+            <span className="bg-green-100 px-1 rounded">P2:{item.p2}</span>
+          </div>
+        )
       }));
 
       setRows(mappedData);
@@ -84,11 +87,26 @@ const DetailBox7 = ({ provinceKey, provinceName }) => {
   const handleDownloadExcel = () => {
     // کد دانلود اکسل
   };
-
+  const exportUrl = useMemo(() => {
+    return (
+     "setad/GetSurveyReport" +
+      "?ostanCode=" + provinceKey +
+      "&startDate=" + (fromDate || "") +
+      "&endDate=" + (toDate || "") +
+      "&pageNumber=" + 1 +
+      "&pageSize=" + 100000
+    );
+  }, [
+    provinceKey,
+    fromDate,
+    toDate,
+    page,
+    row,
+  ]);
   return (
     <div className="w-full pt-[32px] pb-[40px] border-t mt-10 border-dGray">
       <div className="w-full bg-white rounded-[15px] pt-[24px] pb-[32px] px-4">
-        
+
         {/* Filters */}
         <div className="w-full flex flex-wrap items-end justify-between gap-4 mb-6">
           <div className="flex flex-wrap gap-4 justify-start">
@@ -100,7 +118,9 @@ const DetailBox7 = ({ provinceKey, provinceName }) => {
             </div>
           </div>
           <div className="w-[200px]">
-            <MainButton label="خروجی اکسل" icon={<Analysis />} onClick={handleDownloadExcel} />
+            <MainButton label="خروجی اکسل" icon={<Analysis />}
+              onClick={() => setExcelOpen(true)} />
+
           </div>
         </div>
 
@@ -121,6 +141,36 @@ const DetailBox7 = ({ provinceKey, provinceName }) => {
           setRow={setRow}
         />
       </div>
+
+      {excelOpen && (
+        <MainModal
+          mid
+          setShowModal={setExcelOpen}
+          title="انتخاب ستون‌های خروجی اکسل"
+          text={
+            <ExportExcel
+              apiUrl={exportUrl}
+              columns={columns}
+              fileName="گزارش نظرسنجی کاربران و ادارات کل.xlsx"
+              onClose={() => setExcelOpen(false)}
+              mapData={(apiData) =>
+                apiData.map((x, idx) => ({
+                  row: idx + 1,
+                  id: x.row ?? idx,
+                  motaghazi: x.motaghasiFullName,
+                  motOstan: x.motOstan,
+                  user: x.userFullName,
+                  date: x.dateJalali,
+                  scores: `Q1:${x.q1 || 0} | Q2:${x.q2 || 0} | Q3:${x.q3 || 0}`,
+                  pScores: `P1:${x.p1 || 0} | P2:${x.p2 || 0}`
+
+                }))
+              }
+            />
+          }
+        />
+
+      )}
     </div>
   );
 };

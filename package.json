@@ -26,6 +26,8 @@
     "react-scripts": "5.0.1",
     "universal-cookie": "^8.0.1",
     "web-vitals": "^2.1.4",
+    "xlsx": "^0.18.5",
+    "xlsx-js-style": "^1.2.0",
     "yup": "^1.7.1",
     "zaman": "^2.1.1"
   },

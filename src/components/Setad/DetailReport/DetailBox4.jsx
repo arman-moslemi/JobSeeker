@@ -1,12 +1,14 @@
 // src/components/Boxes/DetailBox4.jsx
-import React, { useEffect, useState } from "react";
-import { MainButton, MainInput2, MainTable2 } from "../..";
+import React, { useEffect, useMemo, useState } from "react";
+import { MainButton, MainInput2, MainModal, MainTable2 } from "../..";
 import Analysis from "../../../assets/icons/UserIcon/Analysis";
 import Eye from "../../../assets/icons/UserIcon/Eye";
 import Ok from "../../../assets/icons/UserIcon/Ok";
 import Cross from "../../../assets/icons/UserIcon/Cross";
 import Download from "../../../assets/icons/UserIcon/Download";
 import { axiosReq } from "../../../commons/axiosReq";
+import ExportExcel from "../ExcelExportModal";
+import { apiUrl } from "../../../commons/inFormTypes";
 
 // نوع کاریابی
 const jobTypeOptions = [
@@ -37,6 +39,7 @@ const DetailBox4 = ({ provinceKey, provinceName }) => {
   const [searchText, setSearchText] = useState("");
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
+  const [excelOpen, setExcelOpen] = useState(false);
 
   const [page, setPage] = useState(1);
   const [row, setRow] = useState(10);
@@ -61,7 +64,7 @@ const DetailBox4 = ({ provinceKey, provinceName }) => {
         "&search=" + (searchText || "") +
         "&karyabiTypeId=" + (selectedJobType?.id || 0) +
         "&requestTypeId=" + (selectedLicenseType?.id || 0) +
-        "&noeShakhsCo=" + (activeTab=="legal"?1 :activeTab=="real"?2:0) +
+        "&noeShakhsCo=" + (activeTab == "legal" ? 1 : activeTab == "real" ? 2 : 0) +
         "&startDate=" + (fromDate || "") +
         "&endDate=" + (toDate || "") +
         "&pageNumber=" + page +
@@ -269,31 +272,52 @@ const DetailBox4 = ({ provinceKey, provinceName }) => {
       provinceName,
     });
   };
-
+  const exportUrl = useMemo(() => {
+    return (
+       "setad/GetIssuedLicenseByTakhasos" +
+      "?ostanCode=" + (provinceKey || "") +
+      "&search=" + (searchText || "") +
+      "&karyabiTypeId=" + (selectedJobType?.id || 0) +
+      "&requestTypeId=" + (selectedLicenseType?.id || 0) +
+      "&noeShakhsCo=" + (activeTab == "legal" ? 1 : activeTab == "real" ? 2 : 0) +
+      "&startDate=" + (fromDate || "") +
+      "&endDate=" + (toDate || "") +
+      "&pageNumber=" + 1 +
+      "&pageSize=" + 100000
+    );
+  }, [
+    provinceKey,
+    searchText,
+    selectedJobType,
+    selectedLicenseType,
+    fromDate,
+    toDate,
+    page,
+    row,
+    activeTab
+  ]);
   return (
     <div className="w-full pt-[32px] pb-[40px] border-t mt-10 border-dGray">
       <div className="w-full bg-white rounded-[15px] pt-[24px] pb-[32px] px-[24px]">
-          {/* تب‌ها */}
+        {/* تب‌ها */}
         <div className="w-full flex justify-center mb-8 gap-2">
           <button
             type="button"
-            onClick={() => setActiveTab("real")}
-            className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra text-[15px] transition-colors ${
-              activeTab === "real"
+            onClick={() => {setActiveTab("real");setPage(1)}}
+            className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra text-[15px] transition-colors ${activeTab === "real"
                 ? "bg-mainBlue text-white"
                 : "bg-[#E5E5E5] text-black"
-            }`}
+              }`}
           >
             شخص حقیقی
           </button>
           <button
             type="button"
-            onClick={() => setActiveTab("legal")}
-            className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra text-[15px] transition-colors ${
-              activeTab === "legal"
+            onClick={() => {setActiveTab("legal");setPage(1)}}
+            className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra text-[15px] transition-colors ${activeTab === "legal"
                 ? "bg-mainBlue text-white"
                 : "bg-[#E5E5E5] text-black"
-            }`}
+              }`}
           >
             شخص حقوقی
           </button>
@@ -371,8 +395,8 @@ const DetailBox4 = ({ provinceKey, provinceName }) => {
             <MainButton
               label="دانلود خروجی اکسل"
               icon={<Analysis />}
-              onClick={handleDownloadExcel}
-            />
+              onClick={() => setExcelOpen(true)} />
+            
           </div>
         </div>
 
@@ -388,6 +412,37 @@ const DetailBox4 = ({ provinceKey, provinceName }) => {
           loading={loading}
         />
       </div>
+      {excelOpen && (
+        <MainModal
+          mid
+          setShowModal={setExcelOpen}
+          title="انتخاب ستون‌های خروجی اکسل"
+          text={
+            <ExportExcel
+              apiUrl={exportUrl}
+              columns={columns}
+              fileName="گزارش مشخصات دریافت‌کنندگان مجوز.xlsx"
+              onClose={() => setExcelOpen(false)}
+              mapData={(apiData) =>
+                apiData.map((x, idx) => ({
+                  row: idx + 1,
+                  id: x.row ?? idx,
+                  city: x.city,
+                  fullName: x.fullName,
+                  nationalId: x.nationalCode,
+                  agencyName: x.karyabiName,
+                  jobType: x.karyabiType,
+                  licenseType: x.requestType,
+                  mobile: x.mobile,
+                  referredBy: x.moarefiTitle,
+                  oldAgency: x.oldKaryabi
+                }))
+              }
+            />
+          }
+        />
+
+      )}
     </div>
   );
 };

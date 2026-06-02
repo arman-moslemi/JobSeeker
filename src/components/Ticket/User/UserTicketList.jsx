@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { MainTable, MainInput2, MainTable2 } from "../..";
 import { axiosReq } from "../../../commons/axiosReq";
 import Cookies from 'universal-cookie';
+import Eye from "../../../assets/icons/UserIcon/Eye";
 
 function EyeIcon(props) {
   return (
@@ -110,7 +111,7 @@ const UserTicketList = () => {
         <span className="block truncate" title={val}>{val}</span>
       ),
     },
-    { header: "دپارتمان", accessor: "department", className: "w-40 text-center" },
+    { header: "دپارتمان", accessor: "department", className: "w-40 text-center font-IRANYekanMedium" },
     {
       header: "وضعیت",
       accessor: "status",
@@ -137,24 +138,31 @@ const UserTicketList = () => {
 
   const getTickets = async (id) => {
     try {
-      const response = await axiosReq("Tickets/GetTicketsForUser?statusId=" + statusFilter + "&&departmentId=" + typeFilter, "get");
+      const cookies = new Cookies();
+      const response = await axiosReq("ticket/GetTicketsForUser?statusId=" + statusFilter + "&&departmentId=" + typeFilter + "&&nationalCode=" + cookies.get('userNationalCode'), "get");
       console.log(555)
       console.log(response)
 
       if (response?.status === 200 || response?.status === 204) {
         var propss = [];
         console.log(response.data)
-        response.data?.data?.map((item, index) => {
+        response.data?.data?.data?.map((item, index) => {
           propss.push({
-            id: index + 1,
+            row: index + 1,
             ticketNo: item.ticketId,
             title: item.tittle,
             department: item.department,
             status: item.ticketStatus,
             statusId: item.ticketStatusId,
             type: item.workplaceNumber,
-            ticketId: item?.ticketId
-
+            ticketId: item?.ticketId,
+            view:    <button
+          onClick={() => navigate("/user/newTicket", { state: { id: item?.ticketId, title: item?.tittle, status: item?.ticketStatusId } })}
+          className="inline-flex items-center justify-center gap-2 rounded-full    w-[35px] h-[35px]  text-sm hover:bg-gray-50 active:scale-95 transition"
+          aria-label={`مشاهده تیکت ${row.ticketNo}`}
+        >
+          <EyeIcon />
+        </button>
           })
         })
         setData(propss)
@@ -168,14 +176,18 @@ const UserTicketList = () => {
 
   const getStatus = async (id) => {
     try {
-      const response = await axiosReq("Tickets/GetTicketStatuses", "get");
+      const response = await axiosReq("ticket/GetTicketStatuses", "get");
       console.log(555)
       console.log(response)
 
       if (response?.status === 200 || response?.status === 204) {
+        console.log(77)
         console.log(response.data)
-
-        setStatuses(response.data)
+        var sta = [];
+        response?.data?.data?.map((item) => {
+          sta.push({ id: item.statusId, name: item.status })
+        })
+        setStatuses(sta)
         // setSelectedBox(true)
       }
     } catch (error) {
@@ -299,7 +311,7 @@ const UserTicketList = () => {
         </button>
       </div>
 
-      <MainTable
+      {/* <MainTable
         columns={columns}
         data={data}
         rowKey={(r) => r.id}
@@ -311,9 +323,13 @@ const UserTicketList = () => {
         row={row}
         setRow={setRow}
         count={count}
-      />
+      /> */}
       <div className='w-full mt-6'>
-        <MainTable2 data={data} columns={tableColumns1} />
+        <MainTable2 data={data} columns={tableColumns1} page={page}
+          setPage={setPage}
+          row={row}
+          setRow={setRow}
+          count={count} />
       </div>
     </div>
   );
