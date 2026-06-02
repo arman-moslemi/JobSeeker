@@ -114,13 +114,13 @@ setSpecialties(mo)
             </div>
           </div>
 
-          <div className="w-[200px]">
+          {/* <div className="w-[200px]">
             <MainButton
               label="دانلود اکسل"
               icon={<Analysis />}
               onClick={handleDownloadExcel}
             />
-          </div>
+          </div> */}
 
         </div>
 

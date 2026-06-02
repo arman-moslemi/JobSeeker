@@ -1,14 +1,15 @@
-import { MainInput2, MainTable2, MainButton } from "../../../components";
+import { MainInput2, MainTable2, MainButton, MainModal } from "../../../components";
 import Date from "../../../assets/icons/UserIcon/Date";
 import Eye from "../../../assets/icons/UserIcon/Eye";
 import Analysis from "../../../assets/icons/UserIcon/Analysis";
 import Download from "../../../assets/icons/UserIcon/Download";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { axiosReq } from "../../../commons/axiosReq";
 import { OrbitProgress } from "react-loading-indicators";
 import Cookies from "universal-cookie";
 import { apiUrl } from "../../../commons/inFormTypes";
+import ExportExcel from "../../../components/Setad/ExcelExportModal";
 
 const personTypeList = [
   { id: 0, name: "همه" },
@@ -120,6 +121,7 @@ const OldAgenciesListPage = () => {
   const [employmentTypeResData, setEmploymentTypeResData] = useState([]);
   const [requestStatusResData, setRequestStatusResData] = useState([]);
   const [tableLoading, setTableLoading] = useState(false);
+  const [excelOpen, setExcelOpen] = useState(false);
 
   const [filters, setFilters] = useState({
     employmentType: 0,
@@ -402,7 +404,26 @@ const OldAgenciesListPage = () => {
       setRequestStatusResData([]);
     }
   }, [filters.employmentType, getRequestStatusList]);
+  const exportUrl = useMemo(() => {
 
+    return (
+      "expert/GetOldKaryabi" +
+      "?startDate=" + (filters.fromDate || "") +
+      "&endDate=" + (filters.toDate || "") +
+      "&noeShakhsCo=" + (filters.noeShakhsCo || "") +
+      "&search=" + (filters.search || "") +
+
+      "&pageNumber=" + 1 +
+      "&pageSize=" + 100000
+    );
+  }, [
+    filters.fromDate,
+    filters.endDate,
+    filters.noeShakhsCo,
+    filters.search,
+    page,
+    row,
+  ]);
   return (
     <div className="w-full px-[23px] pt-[57px] pb-[70px]">
       <div className="w-full rounded-[15px] bg-white px-[24px] pt-[50px] pb-[70px]">
@@ -411,6 +432,8 @@ const OldAgenciesListPage = () => {
             <MainButton
               label="گزارش‌گیری"
               icon={<Analysis color={"#86BBD8"} />}
+              onClick={() => setExcelOpen(true)}
+
             />
           </div>
         </div>
@@ -501,6 +524,38 @@ const OldAgenciesListPage = () => {
           )}
         </div>
       </div>
+      {excelOpen && (
+        <MainModal
+          mid
+          setShowModal={setExcelOpen}
+          title="انتخاب ستون‌های خروجی اکسل"
+          text={
+            <ExportExcel
+              apiUrl={exportUrl}
+              columns={tableColumns1}
+              fileName="گزارش کاریابی‌های قدیمی.xlsx"
+              onClose={() => setExcelOpen(false)}
+              mapData={(apiData) =>
+                apiData.map((x, idx) => ({
+                  row: idx + 1,
+                  id: x.row ?? idx,
+                  fullName: x.fullName,
+                  employmentType: x.karyabiType,
+                  karyabiType: x.karyabiType,
+                  personType: x.personType,
+                  nationalCode: x.nationalCode,
+                  city: x.shahrestanName,
+                  status: x.vaziatName,
+                }
+
+                ),
+                )}
+
+            />
+          }
+        />
+
+      )}
     </div>
   );
 };

@@ -8,10 +8,10 @@ import { useNavigate } from "react-router-dom";
 
 const jobTypeOptions = [
   { id: 0, name: "همه انواع کاریابی" },
-  { id: 2, name: "کاریابی داخلی - فیزیکی" },
+  { id: 1, name: "کاریابی داخلی - فیزیکی" },
   { id: 3, name: "کاریابی داخلی - الکترونیکی" },
   { id: 4, name: "کاریابی داخلی - دریایی" },
-  { id: 5, name: "کاریابی خارجی" },
+  { id: 2, name: "کاریابی خارجی" },
 ];
 
 const licenseTypeOptions = [
@@ -38,7 +38,7 @@ const CentralSubmittedAppeals = () => {
     try {
       setLoading(true);
       // ساخت URL با پارامترها (فرض بر اینکه برای کل کشور است، ostanCode حذف یا null ارسال می‌شود)
-      const url = `setad/GetEteras?pageNumber=${page}&pageSize=${row}&search=${searchText || ""}&karyabiTypeId=${selectedJobType?.id || 0}&requestType=${selectedLicenseType?.id || ""}&startDate=${fromDate || ""}&endDate=${toDate || ""}`;
+      const url = `setad/GetEteras?pageNumber=${page}&pageSize=${row}&search=${searchText || ""}&karyabiType=${selectedJobType?.id || 0}&requestType=${selectedLicenseType?.id || 0}&startDate=${fromDate || ""}&endDate=${toDate || ""}`;
 
       const res = await axiosReq(url, "get");
       const apiData = res?.data?.data?.data || [];
