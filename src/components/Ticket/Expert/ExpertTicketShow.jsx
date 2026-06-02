@@ -281,7 +281,7 @@ console.log(state)
         {/* لیست چت */}
         <ChatList
           messages={messages}
-          emptyState={<div className="p-6 text-center text-gray-500">هنوز پیامی ثبت نشده</div>}
+          emptyState={<div className="p-6 text-center font-IRANYekanMedium text-gray-500">هنوز پیامی ثبت نشده</div>}
         />
 
         {/* باکس پاسخِ کارشناس */}

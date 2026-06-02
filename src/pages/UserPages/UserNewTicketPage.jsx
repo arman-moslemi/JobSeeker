@@ -27,7 +27,7 @@ const UserNewTicketPage = () => {
     }
     return (
         <div className="w-full px-[23px] pt-[57px] pb-[70px]">
-            <div className="w-full rounded-[15px] bg-white px-[24px] pt-[50px] pb-[40px]">
+            <div className="w-full rounded-[15px] bg-white px-[24px] pt-[10px] pb-[40px]">
                 <UserTicketShow />
             </div>
         </div>

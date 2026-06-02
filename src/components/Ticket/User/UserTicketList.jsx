@@ -111,7 +111,7 @@ const UserTicketList = () => {
         <span className="block truncate" title={val}>{val}</span>
       ),
     },
-    { header: "دپارتمان", accessor: "department", className: "w-40 text-center" },
+    { header: "دپارتمان", accessor: "department", className: "w-40 text-center font-IRANYekanMedium" },
     {
       header: "وضعیت",
       accessor: "status",

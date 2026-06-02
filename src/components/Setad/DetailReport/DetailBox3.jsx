@@ -300,7 +300,7 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
   };
   const exportUrl = useMemo(() => {
     return (
-      apiUrl + "setad/AllMoteghazis" +
+      "setad/AllMoteghazis" +
         "?ostanCode=" + (provinceKey || "") +
         "&search=" + (searchText || "") +
         "&karyabiType=" + (selectedJobType?.id || 0) +
@@ -308,7 +308,7 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
         "&noeShakhsCo=" + (activeTab == "legal" ? 1 : activeTab == "real" ? 2 : 0) +
         "&startDate=" + (fromDate || "") +
         "&endDate=" + (toDate || "") +
-        "&pageNumber=" + page +
+        "&pageNumber=" + 1 +
         "&pageSize=" + 100000
     );
   }, [

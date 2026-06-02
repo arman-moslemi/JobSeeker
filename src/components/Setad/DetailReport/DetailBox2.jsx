@@ -154,7 +154,7 @@ const exportUrl = useMemo(() => {
         "&noeShakhsCo=" + (activeTab=="legal"?1 :activeTab=="real"?2:0) +
         "&startDate=" + (fromDate || "") +
         "&endDate=" + (toDate || "") +
-        "&pageNumber=" + page +
+        "&pageNumber=" + 1 +
         "&pageSize=" + 10000
   );
 }, [

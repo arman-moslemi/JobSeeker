@@ -322,7 +322,7 @@ const DetailBox1 = ({ provinceKey, provinceName }) => {
   }, [provinceKey, searchText, selectedJobType, selectedLicenseType, fromDate, toDate, page, row, activeTab]);
   const exportUrl = useMemo(() => {
     return (
-      apiUrl + "setad/GetIssuedLicenseByTakhasos" +
+      "setad/GetIssuedLicenseByTakhasos" +
       "?ostanCode=" + (provinceKey || "") +
       "&search=" + (searchText || "") +
       "&karyabiTypeId=" + (selectedJobType?.id || 0) +

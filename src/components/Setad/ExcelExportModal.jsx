@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import * as XLSX from "xlsx-js-style";
 import axios from "axios";
+import { axiosReq } from "../../commons/axiosReq";
 
 export default function ExportExcel({
   apiUrl,
@@ -64,7 +65,8 @@ export default function ExportExcel({
     setLoading(true);
 
     try {
-      const res = await axios.get(apiUrl);
+      // const res = await axios.get(apiUrl);
+      const res = await axiosReq(apiUrl,"get");
 
       const apiData =
         res?.data?.data?.data ||

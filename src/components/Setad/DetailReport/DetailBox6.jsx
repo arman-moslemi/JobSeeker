@@ -152,7 +152,7 @@ const DetailBox6 = ({ provinceKey, provinceName }) => {
   ];
   const exportUrl = useMemo(() => {
     return (
-      apiUrl+"setad/GetEteras" +
+     "setad/GetEteras" +
       "?ostanCode=" + provinceKey +
       "&&noeShakhsCo=" + (activeTab === "real" ? 1 : 2) +
       "&search=" + (searchText || "") +
@@ -160,7 +160,7 @@ const DetailBox6 = ({ provinceKey, provinceName }) => {
       "&requestType=" + (selectedLicenseType?.id || "") +
       "&startDate=" + (fromDate || "") +
       "&endDate=" + (toDate || "") +
-      "&pageNumber=" + page +
+      "&pageNumber=" + 1 +
       "&pageSize=" + 100000
     );
   }, [

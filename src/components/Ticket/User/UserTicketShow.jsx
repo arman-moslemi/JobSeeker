@@ -29,10 +29,10 @@ function TicketHeader({ title, department, createdAt }) {
       {hasMeta && (
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="inline-flex font-IRANYekanMedium items-center gap-1 rounded-full border px-2 py-0.5 bg-gray-50 border-gray-200 text-gray-700">
-            دپارتمان: <b className="font-IRANYekanBold">{department}</b>
+            دپارتمان: {department}
           </span>
           <span className="inline-flex font-IRANYekanMedium items-center gap-1 rounded-full border px-2 py-0.5 bg-gray-50 border-gray-200 text-gray-700">
-            تاریخ ثبت: <b className="font-IRANYekanBold ">{formatFaDate(createdAt)}</b>
+            تاریخ ثبت: {formatFaDate(createdAt)}
           </span>
         </div>
       )}
@@ -94,6 +94,23 @@ const UserTicketShow = () => {
   const [meta, setMeta] = useState({ title: "", department: "", createdAt: null });
   const [messages, setMessages] = useState([]);
   const [isReplyMode, setIsReplyMode] = useState(false);
+    const isClosed = meta.status === "بسته شده";
+function StatusBadge({ value = "" }) {
+  const map = {
+    "در انتظار بررسی": { bg: "#FFF4CC", text: "#854D0E", br: "#FDE68A" }, // لیمویی
+    "پاسخ داده شد":    { bg: "#E6F4EA", text: "#166534", br: "#86EFAC" }, // سبز
+    "بسته شده":        { bg: "#FEE2E2", text: "#991B1B", br: "#FCA5A5" }, // قرمز
+  };
+  const c = map[value] || { bg: "#F3F4F6", text: "#374151", br: "#E5E7EB" };
+  return (
+    <span
+      className="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-IRANYekanBold"
+      style={{ background: c.bg, color: c.text, borderColor: c.br }}
+    >
+      {value}
+    </span>
+  );
+}
   const { state } = useLocation();
   console.log(9900)
   console.log(state)
@@ -150,9 +167,9 @@ const UserTicketShow = () => {
   };
   const getTickets = async () => {
     try {
-           const cookies = new Cookies();
+      const cookies = new Cookies();
       const userNationalCode = cookies.get("userNationalCode");
-      const response = await axiosReq("ticket/GetTicketDetails?ticketId=" + state?.id+"&&nationalCode="+userNationalCode, "get");
+      const response = await axiosReq("ticket/GetTicketDetails?ticketId=" + state?.id + "&&nationalCode=" + userNationalCode, "get");
       console.log(555)
       console.log(response)
 
@@ -185,20 +202,93 @@ const UserTicketShow = () => {
     getTickets();
 
   }, []);
+ const closeTicket = async () => {
+        try {
+          const response = await axiosReq("ticket/CloseTicket?ticketId=" +state?.id, "put");
+          console.log(555)
+          console.log(response)
+    
+          if (response?.status === 200 || response?.status === 204) {
+                setMeta((m) => ({ ...m, status: "بسته شده" }));
 
+           
+
+            // setSelectedBox(true)
+
+          }
+        } catch (error) {
+          console.error("Error fetching user data:", error);
+        }
+      };
   return (
     <div >
+   
       <div >
+           <div className="bg-white rounded-2xl shadow-sm">
+      
+        {/* هدر بالا */}
+        <div className="flex items-center justify-between flex-wrap gap-3 p-4 border-b border-b-dGray">
+          <div className="flex flex-col">
+            <h1 className="text-xl sm:text-2xl font-IRANYekanBold text-gray-800">
+              {meta.title}
+            </h1>
+            <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-gray-700">
+              <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 bg-gray-50 border-dGray">
+                دپارتمان: {meta.department}
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 bg-gray-50 border-dGray">
+                تاریخ ثبت: {formatFaDate(meta.createdAt)}
+              </span>
+              <StatusBadge value={meta.status} />
+            </div>
+          </div>
 
+          <button
+            type="button"
+            onClick={closeTicket}
+            disabled={isClosed}
+            className={`h-10 px-4 rounded-lg text-sm font-IRANYekanBold transition
+              ${isClosed
+                ? "bg-gray-200 text-gray-500 cursor-not-allowed"
+                : "bg-rose-600 text-white hover:opacity-95 active:scale-95"}`}
+            title="بستن تیکت"
+          >
+            {isClosed ? "تیکت بسته شده" : "بستن تیکت"}
+          </button>
+        </div>
 
+        {/* لیست چت */}
+        <ChatList
+          messages={messages}
+          emptyState={<div className="p-6 text-center text-gray-500 font-IRANYekanMedium">هنوز پیامی ثبت نشده</div>}
+        />
 
+        {/* باکس پاسخِ کارشناس */}
+        <div className="p-4 border-t border-dGray">
+          {isClosed ? (
+            <div className="rounded-xl bg-gray-50 border border-dGray p-4 text-sm text-gray-600 font-IRANYekanBold text-center">
+              این تیکت بسته شده است و امکان ثبت پاسخ جدید وجود ندارد.
+            </div>
+          ) : (
+            <TicketCreateForm
+            className="p-0 w-full"
+            replyMode={isReplyMode}          // 👈 فقط متن و فایل‌ها در پاسخ
+            defaultDepartment={meta.department} // اختیاری: اگر لازم شد
+            onSubmit={handleSubmit}
+            onSuccess={() => setShowSuccess(true)}
+            status={state?.status}/>
+          )}
+        </div>
+      </div>
+   
+
+        {/* <ChatList
+          messages={messages}
+          emptyState={<div className="p-6 text-center text-gray-500">هنوز پیامی ثبت نشده</div>}
+        />
 
         <div className="px-4">
-          <Link to={'/user/support'} className='mr-auto w-fit pb-2 border-b border-dashed flex justify-center items-center'>
-            <p className='text-[17px] font-IRANYekanExtra text-mainBlue ml-1'>بازگشت به لیست تیکت‌ها </p>
-
-
-          </Link>
+       
 
           <TicketCreateForm
             className="p-0 w-full"
@@ -208,8 +298,13 @@ const UserTicketShow = () => {
             onSuccess={() => setShowSuccess(true)}
             status={state?.status}
           />
-        </div>
+        </div> */}
       </div>
+           <Link to={'/user/support'} className='mr-auto w-fit pb-2 border-b border-dashed flex justify-center items-center'>
+            <p className='text-[17px] font-IRANYekanExtra text-mainBlue ml-1'>بازگشت به لیست تیکت‌ها </p>
+
+
+          </Link>
       {/* <div className="flex justify-end px-4">
       <div className="w-[180px]">
           <MainButton label={'ثبت تیکت'}/>

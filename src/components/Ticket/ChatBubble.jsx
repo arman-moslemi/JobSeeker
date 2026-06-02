@@ -11,7 +11,7 @@ export default function ChatBubble({
   const isUser = side === "user";
   const align = isUser ? "ml-auto" : "mr-auto";
   const bubbleCls = isUser ? "bg-blue-50 border-blue-200" : "bg-gray-50 border-gray-200";
-  const headerBg = isUser ? "bg-blue-600" : "bg-gray-700";
+  const headerBg = isUser ? "bg-mainBlue" : "bg-lightBlue";
   //  const download = async (name) => {
   //         try {
   //           const response = await axiosReq("ticket/download/"+name, "get");
@@ -32,7 +32,7 @@ export default function ChatBubble({
   //       };
   const download = async (name) => {
     try {
-      const response = await axiosReq(`ticket/download/${name}`, "get", {
+      const response = await axiosReq(`file/download/${name}`, "get", {
         responseType: "blob", // important!
       });
 
@@ -59,10 +59,14 @@ export default function ChatBubble({
 
   return (
     <div className={`max-w-[700px] w-[48%] ${align} min-w-[250px] q339:min-w-[200px] ${className}`} dir="rtl">
-      <div className={`rounded-[10px] border ${bubbleCls}`}>
+      <div className={`rounded-[10px] border border-dGray ${bubbleCls}`}>
         {time && (
-          <div className={`w-full h-9 ${headerBg} rounded-t-[10px] flex items-center`}>
-            <span className="w-full px-3 text-white text-[12px] font-IRANYekanBold">{time}</span>
+          <div className={`w-full px-3 h-9 ${headerBg} rounded-t-[10px] flex justify-between items-center`}>
+            <span className="text-white font-IRANYekanBold text-[12px]">
+             {side ==="user" ? " پیام کاربر" : "پیام کارشناس"}
+            </span>
+            <span className="  text-white text-[12px] font-IRANYekanBold">{time}</span>
+           
           </div>
         )}
 

@@ -205,7 +205,7 @@ const DetailBox5 = ({ provinceKey, provinceName }) => {
   };
  const exportUrl = useMemo(() => {
     return (
-      apiUrl +"setad/GetIssuedLicenseByHerasat" +
+     "setad/GetIssuedLicenseByHerasat" +
         "?ostanCode=" + provinceKey +
         "&noeShakhsCo=" + (activeTab === "real" ? 1 : 2) +
         "&search=" + (searchText || "") +
@@ -213,7 +213,7 @@ const DetailBox5 = ({ provinceKey, provinceName }) => {
         "&requestTypeId=" + (selectedLicenseType?.id || 0) +
         "&startDate=" + (fromDate || "") +
         "&endDate=" + (toDate || "")  +
-      "&pageNumber=" + page +
+      "&pageNumber=" + 1 +
       "&pageSize=" + 100000
     );
   }, [

@@ -90,7 +90,7 @@ const UserTicketCreateForm = ({
         const formData = new FormData();
         formData.append("FileDetails", file);
 
-        const { data, status } = await axios.post(`${apiUrl}ticket/UploadPhoto`, formData, {
+        const { data, status } = await axios.post(`${apiUrl}file/UploadFile`, formData, {
           headers: {
                     Authorization: `Bearer ${cookies.get('token')}`,
             // let browser set Content-Type boundary
@@ -103,7 +103,7 @@ const UserTicketCreateForm = ({
         });
 
         if (status === 200 || status === 201 || status === 204) {
-          const serverName = data;
+          const serverName = data?.data;
           setUploads((prev) =>
             prev.map((u) =>
               u.key === itemKey ? { ...u, status: "done", progress: 100, serverName } : u
@@ -281,7 +281,7 @@ const UserTicketCreateForm = ({
                 setTitle(e.target.value);
                 if (errors.title) clearFieldError("title");
               }}
-              className={`w-full h-11 font-IRANYekanMedium rounded-[10px] border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white ${
+              className={`w-full h-11 font-IRANYekanMedium rounded-[10px] border border-dGray px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white ${
                 errors.title ? "border-rose-300" : "border-gray-300"
               }`}
               placeholder="مثلاً مشکل ورود به سامانه"
@@ -338,7 +338,7 @@ const UserTicketCreateForm = ({
             if (errors.body) clearFieldError("body");
           }}
           className={`w-full font-IRANYekanMedium min-h-[120px] rounded-[10px] border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white ${
-            errors.body ? "border-rose-300" : "border-gray-300"
+            errors.body ? "border-rose-300" : "border-dGray"
           }`}
           placeholder={replyMode ? "متن پاسختان را بنویسید..." : "جزئیات مشکل یا سؤال خود را بنویسید..."}
           aria-invalid={!!errors.body}
@@ -364,7 +364,7 @@ const UserTicketCreateForm = ({
           onDrop={onDrop}
           onDragOver={onDragOver}
           onDragLeave={onDragLeave}
-          className="rounded-xl border border-dashed border-gray-300 bg-gray-50 p-4 text-center hover:bg-gray-100 transition"
+          className="rounded-xl border border-dashed border-dGray bg-gray-50 p-4 text-center hover:bg-gray-100 transition"
           role="button"
           tabIndex={0}
           onKeyDown={(e) => {
@@ -468,7 +468,7 @@ const UserTicketCreateForm = ({
       //     {submitting ? "در حال ارسال..." : replyMode ? "ارسال پاسخ" : "ارسال و ثبت"}
       //   </MainButton>
       // </div>
-        <div className="flex justify-end px-4">
+        <div className="flex justify-end">
       <div className="w-[180px]">
           <MainButton type="submit" label={submitting ? "در حال ارسال..." : replyMode ? "ارسال پاسخ" : "ارسال و ثبت"}/>
         </div>

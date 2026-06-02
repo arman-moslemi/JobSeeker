@@ -89,11 +89,11 @@ const DetailBox7 = ({ provinceKey, provinceName }) => {
   };
   const exportUrl = useMemo(() => {
     return (
-      apiUrl + "setad/GetSurveyReport" +
+     "setad/GetSurveyReport" +
       "?ostanCode=" + provinceKey +
       "&startDate=" + (fromDate || "") +
       "&endDate=" + (toDate || "") +
-      "&pageNumber=" + page +
+      "&pageNumber=" + 1 +
       "&pageSize=" + 100000
     );
   }, [
