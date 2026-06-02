@@ -29,7 +29,7 @@ const AdminSideBar = ({ setIsOpen, isOpen }) => {
 
 
     return (
-        <div className="w-[390px] min-w-[300px] min-h-screen h-full top-0 sticky bg-darkBlue">
+        <div className="w-[330px] min-w-[300px] min-h-screen h-full top-0 sticky bg-darkBlue">
             <div className="w-full flex justify-center">
                 <img src={pic} alt="img" className="w-[170px] mt-[42px] mb-[36px]" />
             </div>

@@ -79,7 +79,7 @@ const tableColumns = [
   {
     name: "row",
     title: (
-      <div className="w-full flex justify-start">
+      <div className="w-full flex justify-start text-center">
         <p>ردیف</p>
       </div>
     ),
@@ -87,7 +87,7 @@ const tableColumns = [
   {
     name: "agencyName",
     title: (
-      <div className="w-full flex justify-start">
+      <div className="w-full flex justify-start text-center">
         <p>نام کاریابی</p>
       </div>
     ),
@@ -95,7 +95,7 @@ const tableColumns = [
   {
     name: "province",
     title: (
-      <div className="w-full flex justify-center">
+      <div className="w-full flex justify-center text-center">
         <p>استان</p>
       </div>
     ),
@@ -103,7 +103,7 @@ const tableColumns = [
   {
     name: "county",
     title: (
-      <div className="w-full flex justify-center">
+      <div className="w-full flex justify-center text-center">
         <p>شهرستان</p>
       </div>
     ),
@@ -111,7 +111,7 @@ const tableColumns = [
   {
     name: "jobType",
     title: (
-      <div className="w-full flex justify-center">
+      <div className="w-full flex justify-center text-center">
         <p>نوع کاریابی</p>
       </div>
     ),
@@ -119,7 +119,7 @@ const tableColumns = [
   {
     name: "personType",
     title: (
-      <div className="w-full flex justify-center">
+      <div className="w-full flex justify-center text-center">
         <p>نوع شخص</p>
       </div>
     ),
@@ -135,7 +135,7 @@ const tableColumns = [
   {
     name: "status",
     title: (
-      <div className="w-full flex justify-center">
+      <div className="w-full flex justify-center text-center">
         <p>وضعیت</p>
       </div>
     ),
@@ -143,7 +143,7 @@ const tableColumns = [
   {
     name: "issueDate",
     title: (
-      <div className="w-full flex justify-center">
+      <div className="w-full flex justify-center text-center">
         <p>تاریخ صدور/دریافت مجوز</p>
       </div>
     ),
@@ -151,7 +151,7 @@ const tableColumns = [
   {
     name: "expireDate",
     title: (
-      <div className="w-full flex justify-center">
+      <div className="w-full flex justify-center text-center">
         <p>تاریخ اعتبار مجوز</p>
       </div>
     ),
@@ -159,7 +159,7 @@ const tableColumns = [
   {
     name: "address",
     title: (
-      <div className="w-full flex justify-start">
+      <div className="w-full flex justify-center text-center">
         <p>آدرس</p>
       </div>
     ),
@@ -167,7 +167,7 @@ const tableColumns = [
   {
     name: "phone",
     title: (
-      <div className="w-full flex justify-center">
+      <div className="w-full flex justify-center text-center">
         <p>تلفن</p>
       </div>
     ),
@@ -175,7 +175,7 @@ const tableColumns = [
   {
     name: "website",
     title: (
-      <div className="w-full flex justify-center">
+      <div className="w-full flex justify-center text-center">
         <p>وب‌سایت</p>
       </div>
     ),
@@ -336,33 +336,33 @@ const KaryabiList = () => {
 
   const tableData2 = tableData.map((item, index) => ({
     row: (
-      <div className="w-full flex justify-start">
-        <p className="text-[14px] font-IRANYekanMedium">{(page - 1) * row + index + 1}</p>
+      <div className="w-full flex justify-start text-center">
+        <p className="text-[14px] font-IRANYekanMedium text-center">{(page - 1) * row + index + 1}</p>
       </div>
     ),
     agencyName: (
-      <div className="w-full flex justify-start">
-        <p className="text-[14px] font-IRANYekanMedium">{item.agencyName}</p>
+      <div className="w-full flex justify-start text-center">
+        <p className="text-[14px] font-IRANYekanMedium text-center">{item.agencyName}</p>
       </div>
     ),
     province: (
-      <div className="w-full flex justify-center">
-        <p className="text-[14px] font-IRANYekanMedium">{item.province}</p>
+      <div className="w-full flex justify-center text-center">
+        <p className="text-[14px] font-IRANYekanMedium text-center">{item.province}</p>
       </div>
     ),
     county: (
-      <div className="w-full flex justify-center">
-        <p className="text-[14px] font-IRANYekanMedium">{item.county}</p>
+      <div className="w-full flex justify-center text-center">
+        <p className="text-[14px] font-IRANYekanMedium text-center">{item.county}</p>
       </div>
     ),
     jobType: (
-      <div className="w-full flex justify-center">
-        <p className="text-[14px] font-IRANYekanMedium">{item.jobType}</p>
+      <div className="w-full flex justify-center text-center">
+        <p className="text-[14px] font-IRANYekanMedium text-center">{item.jobType}</p>
       </div>
     ),
     personType: (
-      <div className="w-full flex justify-center">
-        <p className="text-[14px] font-IRANYekanMedium">{item.personType}</p>
+      <div className="w-full flex justify-center text-center">
+        <p className="text-[14px] font-IRANYekanMedium text-center">{item.personType}</p>
       </div>
     ),
     // nationalId: (
@@ -373,7 +373,7 @@ const KaryabiList = () => {
     status: (
       <div className="w-full flex justify-center">
         <span
-          className={`px-3 w-[72px] h-[26px] rounded-full flex items-center justify-center text-[10px] font-IRANYekanMedium text-white
+          className={`px-3 w-[72px] h-[26px] rounded-full flex text-center items-center justify-center text-[10px] font-IRANYekanMedium text-white
           ${item.status === 1
               ? "bg-mainGreen"
               : item.status === 2
@@ -390,27 +390,27 @@ const KaryabiList = () => {
       </div>
     ),
     issueDate: (
-      <div className="w-full flex justify-center">
-        <p className="text-[14px] font-IRANYekanMedium">{item.issueDate}</p>
+      <div className="w-full flex justify-center text-center">
+        <p className="text-[14px] font-IRANYekanMedium text-center">{item.issueDate}</p>
       </div>
     ),
     expireDate: (
-      <div className="w-full flex justify-center">
-        <p className="text-[14px] font-IRANYekanMedium">{item.expireDate}</p>
+      <div className="w-full flex justify-center text-center">
+        <p className="text-[14px] font-IRANYekanMedium text-center">{item.expireDate}</p>
       </div>
     ),
     address: (
-      <div className="w-full flex justify-start">
-        <p className="text-[14px] font-IRANYekanMedium">{item.address}</p>
+      <div className="w-full flex justify-center text-center">
+        <p className="text-[14px] font-IRANYekanMedium text-center">{item.address}</p>
       </div>
     ),
     phone: (
-      <div className="w-full flex justify-center">
-        <p className="text-[14px] font-IRANYekanMedium">{item.phone}</p>
+      <div className="w-full flex justify-center text-center">
+        <p className="text-[14px] font-IRANYekanMedium text-center">{item.phone}</p>
       </div>
     ),
     website: (
-      <div className="w-full flex justify-center">
+      <div className="w-full flex justify-center text-center">
         {item?.website?.trim() ? (
           <a
             href={
@@ -424,7 +424,7 @@ const KaryabiList = () => {
           >
             {item.website}
           </a>
-        ) : <p className="text-[14px] font-IRANYekanMedium">---</p>}
+        ) : <p className="text-[14px] font-IRANYekanMedium text-center">---</p>}
       </div>
     ),
   }));
