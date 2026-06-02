@@ -165,7 +165,7 @@ const SetadLoginForm = ({ onForgotPassword }) => {
             <div className="yellow-header-wrapper">
               <div className="yellow-header">
                 <span className="text-[18px] text-white font-IRANYekanExtra">
-                  ورود کارشناسان
+                  ورود همکاران
                 </span>
               </div>
             </div>

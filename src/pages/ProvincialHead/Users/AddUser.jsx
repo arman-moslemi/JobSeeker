@@ -6,6 +6,7 @@ import Eye from "../../../assets/icons/UserIcon/Eye";
 import { axiosReq } from "../../../commons/axiosReq";
 import { useNavigate, useLocation } from "react-router-dom";
 import { OrbitProgress } from 'react-loading-indicators';
+import Info from '../../../assets/icons/UserIcon/Info';
 
 
 const AddUser = ({ token, mainRole }) => {
@@ -412,28 +413,38 @@ const AddUser = ({ token, mainRole }) => {
                       error={touched.mobile && errors.mobile}
                       errorText={errors.mobile}
                     />
-
-                    <MainInput2
-                      label="رمز عبور"
-                      password
-                      leftIcon={<Eye />}
-                      value={values?.password}
-                      holder="رمزعبور را وارد کنید"
-                      onChange={(e) => setFieldValue("password", e.target.value)}
-                      error={touched.password && errors.password}
-                      errorText={errors.password}
-                    />
-
-                    <MainInput2
-                      label="تکرار رمز عبور"
-                      password
-                      leftIcon={<Eye />}
-                      value={values?.repeatPassword}
-                      holder="رمز عبور را مجدداً وارد کنید"
-                      onChange={(e) => setFieldValue("repeatPassword", e.target.value)}
-                      error={touched.repeatPassword && errors.repeatPassword}
-                      errorText={errors.repeatPassword}
-                    />
+                    <div>
+                      <MainInput2
+                        label="رمز عبور"
+                        password
+                        leftIcon={<Eye />}
+                        value={values?.password}
+                        holder="رمزعبور را وارد کنید"
+                        onChange={(e) => setFieldValue("password", e.target.value)}
+                        error={touched.password && errors.password}
+                        errorText={errors.password}
+                      />
+                      <div className="flex pt-[2px]">
+                        <div className="pt-[3px] pl-[3px]"><Info red /></div>
+                        <p className="font-IRANYekanMedium text-[12px] text-darkRed">حداقل ۸ کاراکتر و ترکیبی از حروف انگلیسی کوچک و بزرگ و اعداد و کاراکتر خاص باشد.</p>
+                      </div>
+                    </div>
+                    <div>
+                      <MainInput2
+                        label="تکرار رمز عبور"
+                        password
+                        leftIcon={<Eye />}
+                        value={values?.repeatPassword}
+                        holder="رمز عبور را مجدداً وارد کنید"
+                        onChange={(e) => setFieldValue("repeatPassword", e.target.value)}
+                        error={touched.repeatPassword && errors.repeatPassword}
+                        errorText={errors.repeatPassword}
+                      />
+                      <div className="flex pt-[2px]">
+                        <div className="pt-[3px] pl-[3px]"><Info red /></div>
+                        <p className="font-IRANYekanMedium text-[12px] text-darkRed">حداقل ۸ کاراکتر و ترکیبی از حروف انگلیسی کوچک و بزرگ و اعداد و کاراکتر خاص باشد.</p>
+                      </div>
+                    </div>
                     {mainRole === "admin" && isSetad === false ?
                       <MainInput2
                         onClick={getProvincesList}

@@ -1,23 +1,43 @@
-
+import React, { useState, useMemo, useEffect } from "react";
+import { axiosReq } from "../../commons/axiosReq";
 
 const BottomBox = ({ mode }) => {
+
+    const [resData, setResData] = useState(null);
+
+    useEffect(() => {
+        getFooterProps();
+    }, []);
+
+    const getFooterProps = async () => {
+        try {
+            const res = await axiosReq("user/FooterProps", "get");
+            if ((res?.status === 200 || res?.status === 204)) {
+                setResData(res.data.data);
+            } else {
+                console.warn("Unexpected API structure:", res);
+            }
+        } catch (err) {
+            console.error("❌ Error fetching alerts:", err);
+        }
+    };
 
     return (
         <div className={`${mode ? "bg-mainBlue" : "bg-[#15367B]"} h-[65px] px-[100px] py-[25px] grid  grid-cols-5 sticky bottom-0`}>
             <span className="text-white text-[14px] font-IRANYekanMedium">
-                بازدید کل : 1256903
+                بازدید کل : {resData?.totalViews}
             </span>
             <span className="text-white text-[14px] text-center font-IRANYekanMedium">
-                آمار بازدید امروز : 95
+                آمار بازدید امروز : {resData?.todayViews}
             </span>
             <span className="text-white text-[14px] text-center font-IRANYekanMedium">
-                کاربران آنلاین : 95
+                کاربران آنلاین : {resData?.onlineUsers}
             </span>
             <span className="text-white text-[14px] text-center font-IRANYekanMedium">
-                نمایش آی‌پی : 192.185.1.1
+                نمایش آی‌پی : {resData?.ip}
             </span>
             <span className="text-white text-[14px] font-IRANYekanMedium text-left">
-                مرورگر : Chrome
+                مرورگر : {resData?.browser}
             </span>
         </div>
     )
