@@ -2,7 +2,7 @@ import { MainInput2, MainTable2, MainButton } from "../../../components";
 import Date from "../../../assets/icons/UserIcon/Date";
 import Eye from "../../../assets/icons/UserIcon/Eye";
 import Analysis from "../../../assets/icons/UserIcon/Analysis";
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useMemo } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { axiosReq } from "../../../commons/axiosReq";
 import { OrbitProgress } from 'react-loading-indicators';
@@ -104,107 +104,32 @@ const list4 = [
     id: 4,
     name: 'اعلام وضعیت نهایی'
   }
-]
-
-const tableColumns1 = [
-  {
-    name: "row",
-    title: (
-      <div className="w-full flex justify-start">
-        <p>ردیف</p>
-      </div>
-    )
-  },
-  {
-    name: "fullName",
-    title: (
-      <div className="w-full flex justify-start">
-        <p>نام و نام خانوادگی</p>
-      </div>
-    )
-  }, {
-    name: "trackingCode",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>کد رهگیری</p>
-      </div>
-    )
-  }, {
-    name: "employmentType",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>نوع کاریابی</p>
-      </div>
-    )
-  }, {
-    name: "requestType",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>نوع درخواست</p>
-      </div>
-    )
-  }, {
-    name: "personType",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>نوع شخص</p>
-      </div>
-    )
-  }, {
-    name: "nationalCode",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>کدملی
-        </p>
-      </div>
-    )
-  }, {
-    name: "agencyName",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>نام کاریابی</p>
-      </div>
-    )
-  }, {
-    name: "city",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>شهرستان</p>
-      </div>
-    )
-  }, {
-    name: "lastChangeDate",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>تاریخ آخرین تغییر</p>
-      </div>
-    )
-  },
-  //  {
-  //   name: "remainingTime",
-  //   title: (
-  //     <div className="w-full flex justify-center">
-  //       <p>مهلت باقیمانده</p>
-  //     </div>
-  //   )
-  // },
-  //  {
-  //   name: "viewRequestsSteps",
-  //   title: (
-  //     <div className="w-full flex justify-center">
-  //       <p>مشاهده وضعیت تقاضا</p>
-  //     </div>
-  //   )
-  // },
-  {
-    name: "operation",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>مشاهده</p>
-      </div>
-    )
-  }
 ];
+
+const baseColumns = [
+  { name: "row", title: <div className="w-full flex justify-start"><p>ردیف</p></div> },
+  { name: "fullName", title: <div className="w-full flex justify-start"><p>نام و نام خانوادگی</p></div> },
+  { name: "trackingCode", title: <div className="w-full flex justify-center"><p>کد رهگیری</p></div> },
+  { name: "employmentType", title: <div className="w-full flex justify-center"><p>نوع کاریابی</p></div> },
+  { name: "requestType", title: <div className="w-full flex justify-center"><p>نوع درخواست</p></div> },
+  { name: "personType", title: <div className="w-full flex justify-center"><p>نوع شخص</p></div> },
+  { name: "nationalCode", title: <div className="w-full flex justify-center"><p>کدملی</p></div> },
+  { name: "agencyName", title: <div className="w-full flex justify-center"><p>نام کاریابی</p></div> },
+  { name: "city", title: <div className="w-full flex justify-center"><p>شهرستان</p></div> },
+  { name: "lastChangeDate", title: <div className="w-full flex justify-center"><p>تاریخ آخرین تغییر</p></div> },
+  // این ستون را اینجا نگه می‌داریم تا در فیلتر بررسی شود
+  {
+    name: "remainingTime",
+    title: (
+      <div className="w-full flex justify-center">
+        <p>مهلت باقیمانده</p>
+      </div>
+    )
+  },
+  { name: "operation", title: <div className="w-full flex justify-center"><p>مشاهده</p></div> }
+];
+
+
 const baseRows = [
   {
     id: 1,
@@ -302,7 +227,7 @@ const ProvencialInternalInitialReview = ({ isDakheli, mainRole }) => {
           agencyName: u.karyabiName,
           city: u.shahrestanName,
           lastChangeDate: u.lastModifiedDate,
-          remainingTime: u.etebar,
+          remainingTime: u.leftDays,
           operation: u.idm,
         }));
 
@@ -384,89 +309,99 @@ const ProvencialInternalInitialReview = ({ isDakheli, mainRole }) => {
     getEmploymentTypeList();
   }, []);
 
-  const tableData1 = tableData.map((row) => ({
-    row: (
-      <div className="w-full flex justify-start">
-        <p>{row.row}</p>
-      </div>
-    ),
-    fullName: (
-      <div className="w-full flex justify-start">
-        <p>{row.fullName}</p>
-      </div>
-    ),
-    trackingCode: (
-      <div className="w-full flex justify-center">
-        <p>{row.trackingCode}</p>
-      </div>
-    ),
-    employmentType: (
-      <div className="w-full flex justify-center">
-        <p>{row.employmentType}</p>
-      </div>
-    ),
-    requestType: (
-      <div className="w-full flex justify-center">
-        <p>{row.requestType}</p>
-      </div>
-    ),
-    personType: (
-      <div className="w-full flex justify-center">
-        <p>{row.personType}</p>
-      </div>
-    ),
-    nationalCode: (
-      <div className="w-full flex justify-center">
-        <p>{row.nationalCode}</p>
-      </div>
-    ),
-    agencyName: (
-      <div className="w-full flex flex-col items-center">
-        <p>{row.agencyName}</p>
-      </div>
-    ),
-    city: (
-      <div className="w-full flex justify-center">
-        <p>{row.city}</p>
-      </div>
-    ),
-    lastChangeDate: (
-      <div className="w-full flex justify-center">
-        <p>{row.lastChangeDate}</p>
-      </div>
-    ),
-    // remainingTime: (
-    //   <div className="w-full flex justify-center">
-    //     <p>{row.remainingTime} روز</p>
-    //   </div>
-    // ),
-    // viewRequestsSteps: (
-    //   <div className="w-full flex justify-center">
-    //     <button
-    //       onClick={() =>
-    //         navigate(`/provincial/requestsStepsPage`)
-    //       }
-    //       className="w-[30px] h-[30px] rounded-full bg-lightLightBlue flex justify-center items-center"
-    //     >
-    //       <Eye color={"#86BBD8"} />
-    //     </button>
-    //   </div>
-    // ),
-    operation: (
-      <div className="w-full flex justify-center">
-        <button
-          onClick={() =>
-            navigate(
-              `${mainRole === "security" ? "/security" : mainRole === "daryayi" ? "/daryayi" : mainRole === "admin" ? "/admin" : "/provincial"}/request/${requestType}/${row.operation}`
-            )
-          }
-          className="w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center"
-        >
-          <Eye color={"#F6AE2D"} />
-        </button>
-      </div>
-    ),
-  }));
+
+  const tableColumns1 = useMemo(() => {
+    const allowed = ["D010", "D035", "D070", "D052", "K010", "K070", "K052", "K060"];
+    if (!allowed.includes(requestType)) {
+      return baseColumns.filter(col => col.name !== "remainingTime");
+    }
+    return baseColumns;
+  }, [requestType]);
+
+  const tableData1 = tableData.map((row) => {
+    const isDanger = row.remainingTime === 1 || row.remainingTime === 0;
+
+    const textClass = isDanger ? "text-darkRed" : "";
+
+    return {
+      row: (
+        <div className="w-full flex justify-start">
+          <p className={textClass}>{row.row}</p>
+        </div>
+      ),
+      fullName: (
+        <div className="w-full flex justify-start">
+          <p className={textClass}>{row.fullName}</p>
+        </div>
+      ),
+      trackingCode: (
+        <div className="w-full flex justify-center">
+          <p className={textClass}>{row.trackingCode}</p>
+        </div>
+      ),
+      employmentType: (
+        <div className="w-full flex justify-center">
+          <p className={textClass}>{row.employmentType}</p>
+        </div>
+      ),
+      requestType: (
+        <div className="w-full flex justify-center">
+          <p className={textClass}>{row.requestType}</p>
+        </div>
+      ),
+      personType: (
+        <div className="w-full flex justify-center">
+          <p className={textClass}>{row.personType}</p>
+        </div>
+      ),
+      nationalCode: (
+        <div className="w-full flex justify-center">
+          <p className={textClass}>{row.nationalCode}</p>
+        </div>
+      ),
+      agencyName: (
+        <div className="w-full flex flex-col items-center">
+          <p className={textClass}>{row.agencyName}</p>
+        </div>
+      ),
+      city: (
+        <div className="w-full flex justify-center">
+          <p className={textClass}>{row.city}</p>
+        </div>
+      ),
+      lastChangeDate: (
+        <div className="w-full flex justify-center">
+          <p className={textClass}>{row.lastChangeDate}</p>
+        </div>
+      ),
+      remainingTime: (
+        <div className="w-full flex justify-center">
+          <p className={textClass}>{row.remainingTime} روز</p>
+        </div>
+      ),
+      operation: (
+        <div className="w-full flex justify-center">
+          <button
+            onClick={() =>
+              navigate(
+                `${mainRole === "security"
+                  ? "/security"
+                  : mainRole === "daryayi"
+                    ? "/daryayi"
+                    : mainRole === "admin"
+                      ? "/admin"
+                      : "/provincial"}/request/${requestType}/${row.operation}`
+              )
+            }
+            className="w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center"
+          >
+            <Eye color={"#F6AE2D"} />
+          </button>
+        </div>
+      ),
+    };
+  });
+
 
   return (
     <div className="w-full px-[23px] pt-[57px] pb-[70px]">

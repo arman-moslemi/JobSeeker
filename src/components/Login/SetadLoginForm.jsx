@@ -120,7 +120,7 @@ const SetadLoginForm = ({ onForgotPassword }) => {
 
         }
         else if (role == "Markazi") {
-          navigate("/central/dashboard", { replace: true });
+          navigate("/central/submittedAppeals", { replace: true });
 
         }
         else if (role == "SuperAdmin") {
