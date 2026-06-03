@@ -90,7 +90,7 @@ const MainInput2 = ({ label, leftIcon, necessary, disable, value, holder, listBo
                         {infoTap &&
                             <div className='absolute -right-[6px] z-50'>
                                 <div className='pr-[7px]'><Triangle /></div>
-                                <div className='rounded-[10px] bg-mainOrange border-[1px] w-[400px] mt-[-1px] p-2'>
+                                <div className='rounded-[10px] bg-mainOrange border-[1px] w-[200px] mt-[-1px] p-2'>
                                     <p className='text-[15px] text-white font-IRANYekanMedium'>{infoText}</p>
                                 </div>
                             </div>

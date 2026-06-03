@@ -147,7 +147,7 @@ const ProvincialInternalRecruitmentDashboard = ({ isDakheli, mainRole }) => {
   const getProvincesList = async () => {
     if (provincesResData) return;
     try {
-      const res = await axiosReq("baseInfo/GetProvinces", "get");
+      const res = await axiosReq("baseInfo/GetAllOstans", "get");
       if ((res?.status === 200 || res?.status === 204)) {
         var prov = [];
         res.data.data.forEach(item => {

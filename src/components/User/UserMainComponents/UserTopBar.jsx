@@ -199,12 +199,12 @@ const UserTopBar = ({ setIsOpen }) => {
           </div>
 
           {/* پروفایل و آیکن پایین */}
-          <div className="h-[48px] w-[48px] bg-mainYellow flex justify-center items-center rounded-full mr-2">
+          {/* <div className="h-[48px] w-[48px] bg-mainYellow flex justify-center items-center rounded-full mr-2">
             <Person />
           </div>
           <div className="mr-[6px]">
             <Down />
-          </div>
+          </div> */}
         </div>
       </div>
     </div>

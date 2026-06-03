@@ -25,7 +25,7 @@ const BottomBox = ({ mode }) => {
     return (
         <div className={`${mode ? "bg-mainBlue" : "bg-[#15367B]"} h-[65px] px-[100px] lg:h-auto lg:px-[10px] py-[25px] grid  grid-cols-5 lg:grid-cols-3 sticky bottom-0`}>
             <span className="text-white text-[14px] font-IRANYekanMedium">
-                بازدید کل : {resData?.totalViews}
+               کاربران سامانه : {resData?.totalViews}
             </span>
             <span className="text-white text-[14px] text-center font-IRANYekanMedium">
                 آمار بازدید امروز : {resData?.todayViews}
