@@ -7,7 +7,11 @@ import {
   BottomBox,
   MainInput2,
   MainTable2,
+  MainModal,
+  MainButton,
 } from "../../components";
+import ExportExcel from "../../components/Setad/ExcelExportModal";
+import Analysis from "../../assets/icons/UserIcon/Analysis";
 
 
 const statusOptions = [
@@ -197,6 +201,7 @@ const KaryabiList = () => {
   const [tableLoading, setTableLoading] = useState(true);
   const [provincesResData, setProvincesResData] = useState(null);
   const [cityResData, setCityResData] = useState(null);
+  const [excelOpen, setExcelOpen] = useState(false);
 
   const [filters, setFilters] = useState({
     provinces: 0,
@@ -227,7 +232,7 @@ const KaryabiList = () => {
     setTableLoading(true);
     try {
       var noe = filters.noeShakhsCo ? filters.noeShakhsCo : "";
-      const response = await axiosReq("request/GetAuthorizedList?pageNumber=" + page + "&pageSize=" + row + "&statusId=" + filters.status + "&karyabiTypeCo=" + filters.employmentType + "&noeShakhsCo=" + filters.noeShakhsCo + "&provineCode=" + filters.provinces + "&cityCode=" + filters.city + "&search=" + filters.search, "get");
+      const response = await axiosReq("request/GetAuthorizedList?pageNumber=" + page + "&pageSize=" + row + "&statusId=" + filters.status + "&karyabiTypeCo=" + filters.employmentType + "&noeShakhsCo=" + filters.noeShakhsCo + "&provineCode=" + filters.provinces + "&cityCode=" + filters.city||0 + "&search=" + filters.search, "get");
       console.log("Response from getTableData API:");
       console.log(response)
 
@@ -429,7 +434,17 @@ const KaryabiList = () => {
     ),
   }));
 
-
+ const exportUrl = useMemo(() => {
+    return (
+     "request/GetAuthorizedList?statusId=" + filters.status + "&karyabiTypeCo=" + filters.employmentType + 
+     "&noeShakhsCo=" + filters.noeShakhsCo + "&provineCode=" + filters.provinces +
+      "&cityCode=" + filters.city||0 + "&search=" + filters.search +
+      "&pageNumber=" + 1 +
+      "&pageSize=" + 100000
+    );
+  }, [
+   filters.status, filters.employmentType, filters.noeShakhsCo, filters.provinces, filters.city, filters.search
+  ]);
 
   return (
     <>
@@ -446,7 +461,13 @@ const KaryabiList = () => {
 
 
         <div className="grid grid-cols-5 gap-3 mb-6">
-
+   <div className="w-[220px]">
+            <MainButton
+              label="دانلود خروجی اکسل"
+              icon={<Analysis />}
+              onClick={() => setExcelOpen(true)} />
+            
+          </div>
           <div className="col-span-5">
             <MainInput2
               label={"جستجو بر اساس نام کاریابی و یا نام مدیر کاریابی"}
@@ -554,6 +575,39 @@ const KaryabiList = () => {
       </div>
 
       <BottomBox />
+        {excelOpen && (
+        <MainModal
+          mid
+          setShowModal={setExcelOpen}
+          title="انتخاب ستون‌های خروجی اکسل"
+          text={
+            <ExportExcel
+              apiUrl={exportUrl}
+              columns={tableColumns}
+              fileName="فهرست کاریابی‌های مجاز.xlsx"
+              onClose={() => setExcelOpen(false)}
+              mapData={(apiData) =>
+                apiData.map((u, idx) => ({
+                  row: idx + 1,
+                  id: u.row ?? idx,
+          agencyName: u.karyabiName,
+          province: u.province,
+          county: u.city,
+          jobType: u.karyabiType,
+          personType: u.noeShakhs,
+          status: u.statusId,
+          issueDate: u.dateIns,
+          expireDate: u.dateEx,
+          address: u.address,
+          phone: u.phone,
+          website: u.website,
+                }))
+              }
+            />
+          }
+        />
+
+      )}
     </>
   );
 };

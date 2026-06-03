@@ -4,7 +4,7 @@
 
 // AgentTicketPage.jsx (function-based)
 import React, { useState ,useEffect} from "react";
-import { TicketCreateForm,ChatList } from "../..";              // فرم پاسخ (replyMode)
+import { TicketCreateForm,ChatList, MainButton } from "../..";              // فرم پاسخ (replyMode)
 import { Link,useLocation } from "react-router-dom";
 import { axiosReq } from "../../../commons/axiosReq";
 
@@ -36,7 +36,7 @@ function SuccessModal({ open, onClose, autoCloseMs = 2500 }) {
         
         <div className="mt-4 flex items-center justify-center gap-2" dir="rtl">
           <button onClick={onClose}
-            className="h-10 px-4 font-IRANYekanBold rounded-xl border border-gray-300 bg-white text-sm hover:bg-gray-50 active:scale-95">
+            className="h-10 px-4 font-IRANYekanBold rounded-xl border border-gray-300text-sm hover:bg-gray-50 active:scale-95">
             بستن
           </button>
         </div>
@@ -264,18 +264,18 @@ console.log(state)
             </div>
           </div>
 
-          <button
+          <MainButton
             type="button"
             onClick={closeTicket}
             disabled={isClosed}
-            className={`h-10 px-4 rounded-lg text-sm font-IRANYekanBold transition
-              ${isClosed
-                ? "bg-gray-200 text-gray-500 cursor-not-allowed"
-                : "bg-rose-600 text-white hover:opacity-95 active:scale-95"}`}
+            // className={`h-10 px-4 rounded-lg text-sm font-IRANYekanBold transition
+            //   ${isClosed
+            //     ? "bg-gray-200 text-gray-500 cursor-not-allowed"
+            //     : "bg-rose-600 text-white hover:opacity-95 active:scale-95"}`}
             title="بستن تیکت"
           >
-            {isClosed ? "تیکت بسته شده" : "بستن تیکت"}
-          </button>
+            {isClosed ? "تیکت بسته شده" : "بستن تیکdxdcت"}
+          </MainButton>
         </div>
 
         {/* لیست چت */}
