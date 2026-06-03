@@ -34,6 +34,14 @@ const ProvincialTopBar = ({ setIsOpen }) => {
   const isEdit = !!user?.id;
   const cookies = new Cookies();
   const role2 = cookies.get("Role");
+  const warning = cookies.get("Warning");
+
+  useEffect(() => {
+    console.log('fff');
+    console.log(warning);
+    console.log(role2);
+  }, []);
+
 
   useEffect(() => {
     const updateTime = () => {
@@ -59,6 +67,7 @@ const ProvincialTopBar = ({ setIsOpen }) => {
     const intervalId = setInterval(updateTime, 1000);
 
     return () => clearInterval(intervalId);
+
   }, []);
 
   return (
@@ -150,7 +159,7 @@ const ProvincialTopBar = ({ setIsOpen }) => {
             >
               <Bell color={"#C00000"} />
               <div className="absolute right-0 top-1 w-[11px] h-[11px] bg-darkRed rounded-full flex  justify-center items-center ">
-                <p className="text-[10px] font-IRANYekanExtra text-white">3</p>
+                <p className="text-[10px] font-IRANYekanExtra text-white">{warning}</p>
               </div>
             </button>
 

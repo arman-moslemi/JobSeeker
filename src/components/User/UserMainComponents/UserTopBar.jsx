@@ -170,7 +170,7 @@ const UserTopBar = ({ setIsOpen }) => {
             >
               <Bell color={"#C00000"} />
               <div className="absolute right-0 top-1 w-[11px] h-[11px] bg-darkRed rounded-full flex justify-center items-center">
-                <p className="text-[10px] font-IRANYekanExtra text-white">1</p>
+                <p className="text-[10px] font-IRANYekanExtra text-white">0</p>
               </div>
             </button>
 

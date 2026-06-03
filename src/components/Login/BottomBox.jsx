@@ -31,7 +31,7 @@ const BottomBox = ({ mode }) => {
                 آمار بازدید امروز : {resData?.todayViews}
             </span>
             <span className="text-white text-[14px] text-center font-IRANYekanMedium">
-                کاربران آنلاین : {resData?.onlineUsers}
+                کاربران آنلاین : 1
             </span>
             <span className="text-white text-[14px] text-center font-IRANYekanMedium">
                 نمایش آی‌پی : {resData?.ip}
