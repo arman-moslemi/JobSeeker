@@ -9,6 +9,7 @@ import ProtestsIcon from "../../../assets/icons/UserIcon/File2";
 import DocumentationIcon from "../../../assets/icons/UserIcon/Book";
 import SupportIcon from "../../../assets/icons/UserIcon/Message";
 import X from "../../../assets/icons/UserIcon/X";
+import Cookies from "universal-cookie";
 
 import BlueDown from "../../../assets/icons/UserIcon/BlueDown";
 import { useState } from "react";
@@ -16,6 +17,8 @@ const ProvincialHeadSideBar = ({ setIsOpen, isOpen }) => {
 
     const location = useLocation();
     const isActive = (path) => location.pathname === path;
+    const cookies = new Cookies();
+    const role2 = cookies.get("Role");
 
 
 
@@ -45,19 +48,21 @@ const ProvincialHeadSideBar = ({ setIsOpen, isOpen }) => {
                         </Link>
                     }
                 </li>
-                <li onClick={() => setIsOpen(false)} className="w-full h-[56px] mb-2">
-                    {isActive("/provincial/usersList") ?
-                        <Link to="/provincial/usersList" className="w-full h-full flex justify-start items-center px-3 bg-lightBlue rounded-[15px]">
-                            <UsersIcon color={"#33658A"} />
-                            <p className="mr-[15px] text-[16px] text-mainBlue font-IRANYekanExtra hover:text-darkBlue">کاربران استانی</p>
-                        </Link>
-                        :
-                        <Link to="/provincial/usersList" className="w-full h-full flex justify-start items-center px-3 bg-none rounded-[15px]">
-                            <UsersIcon />
-                            <p className="mr-[15px] text-[16px] text-white font-IRANYekanMedium hover:text-lightBlue" >کاربران استانی</p>
-                        </Link>
-                    }
-                </li>
+                {role2 === "ExpertOstan" ? null :
+                    <li onClick={() => setIsOpen(false)} className="w-full h-[56px] mb-2">
+                        {isActive("/provincial/usersList") ?
+                            <Link to="/provincial/usersList" className="w-full h-full flex justify-start items-center px-3 bg-lightBlue rounded-[15px]">
+                                <UsersIcon color={"#33658A"} />
+                                <p className="mr-[15px] text-[16px] text-mainBlue font-IRANYekanExtra hover:text-darkBlue">کاربران استانی</p>
+                            </Link>
+                            :
+                            <Link to="/provincial/usersList" className="w-full h-full flex justify-start items-center px-3 bg-none rounded-[15px]">
+                                <UsersIcon />
+                                <p className="mr-[15px] text-[16px] text-white font-IRANYekanMedium hover:text-lightBlue" >کاربران استانی</p>
+                            </Link>
+                        }
+                    </li>
+                }
                 <li className="w-full mb-2">
                     <button
                         onClick={() => setOpenRequests(!openRequests)}
@@ -112,57 +117,58 @@ const ProvincialHeadSideBar = ({ setIsOpen, isOpen }) => {
                         </ul>
                     )}
                 </li>
-                <li className="w-full mb-2">
-                    <button
-                        onClick={() => setOpenOldRequests(!openOldRequests)}
-                        className={`w-full h-[56px] flex items-center justify-between px-3 rounded-[15px] 
+                {role2 === "ExpertOstan" ? null :
+                    <li className="w-full mb-2">
+                        <button
+                            onClick={() => setOpenOldRequests(!openOldRequests)}
+                            className={`w-full h-[56px] flex items-center justify-between px-3 rounded-[15px] 
                         ${openOldRequests ? "bg-lightBlue" : ""}`}
-                    >
-                        <div className="flex items-center">
-                            <LicensesIcon color={openOldRequests ? "#33658A" : "#86BBD8"} />
-                            <p className={`mr-[15px] text-[16px] hover:text-darkBlueBlue ${openOldRequests ? "text-mainBlue font-IRANYekanExtra" : "text-white font-IRANYekanMedium"}`}>
-                                کاریابی‌های قدیمی
-                            </p>
-                        </div>
+                        >
+                            <div className="flex items-center">
+                                <LicensesIcon color={openOldRequests ? "#33658A" : "#86BBD8"} />
+                                <p className={`mr-[15px] text-[16px] hover:text-darkBlueBlue ${openOldRequests ? "text-mainBlue font-IRANYekanExtra" : "text-white font-IRANYekanMedium"}`}>
+                                    کاریابی‌های قدیمی
+                                </p>
+                            </div>
 
 
-                        <BlueDown
-                            className={`w-4 h-4  duration-300 ${openOldRequests ? "rotate-180" : ""}`}
-                            color={`${openOldRequests ? "#2F4858 " : "#86BBD8"}`}
-                        />
-                    </button>
+                            <BlueDown
+                                className={`w-4 h-4  duration-300 ${openOldRequests ? "rotate-180" : ""}`}
+                                color={`${openOldRequests ? "#2F4858 " : "#86BBD8"}`}
+                            />
+                        </button>
 
 
-                    {openOldRequests && (
-                        <ul className="mt-2 mr-10 flex flex-col pr-[30px] gap-1 transition-all">
-                            <li onClick={() => setIsOpen(false)}>
-                                <Link
-                                    to="/provincial/addOldAgency"
-                                    className={`text-[14px] font-IRANYekanMedium flex py-1 
+                        {openOldRequests && (
+                            <ul className="mt-2 mr-10 flex flex-col pr-[30px] gap-1 transition-all">
+                                <li onClick={() => setIsOpen(false)}>
+                                    <Link
+                                        to="/provincial/addOldAgency"
+                                        className={`text-[14px] font-IRANYekanMedium flex py-1 
                                         ${isActive("/provincial/addOldAgency")
-                                            ? "text-lightBlue"
-                                            : "text-white hover:text-lightBlue"
-                                        }`}
-                                >
-                                    ثبت کاریابی قدیمی
-                                </Link>
-                            </li>
-                            <li onClick={() => setIsOpen(false)}>
-                                <Link
-                                    to="/provincial/oldAgenciesList"
-                                    className={`text-[14px] font-IRANYekanMedium flex py-1 
+                                                ? "text-lightBlue"
+                                                : "text-white hover:text-lightBlue"
+                                            }`}
+                                    >
+                                        ثبت کاریابی قدیمی
+                                    </Link>
+                                </li>
+                                <li onClick={() => setIsOpen(false)}>
+                                    <Link
+                                        to="/provincial/oldAgenciesList"
+                                        className={`text-[14px] font-IRANYekanMedium flex py-1 
                                         ${isActive("/provincial/oldAgenciesList")
-                                            ? "text-lightBlue"
-                                            : "text-white hover:text-lightBlue"
-                                        }`}
-                                >
-                                    لیست کاریابی‌های قدیمی
-                                </Link>
-                            </li>
+                                                ? "text-lightBlue"
+                                                : "text-white hover:text-lightBlue"
+                                            }`}
+                                    >
+                                        لیست کاریابی‌های قدیمی
+                                    </Link>
+                                </li>
 
-                        </ul>
-                    )}
-                </li>
+                            </ul>
+                        )}
+                    </li>}
                 <li onClick={() => setIsOpen(false)} className="w-full h-[56px] mb-2">
                     {isActive("/provincial/report") ?
                         <Link to="/provincial/report" className="w-full h-full flex justify-start items-center px-3 bg-lightBlue rounded-[15px]">

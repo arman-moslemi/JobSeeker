@@ -123,6 +123,10 @@ const SetadLoginForm = ({ onForgotPassword }) => {
           navigate("/central/submittedAppeals", { replace: true });
 
         }
+        else if (role == "daryaie") {
+          navigate("/daryayi/dashboard", { replace: true });
+
+        }
         else if (role == "SuperAdmin") {
           navigate("/admin/dashboard", { replace: true });
 

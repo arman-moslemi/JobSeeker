@@ -4,6 +4,7 @@ import Bell from "../../../assets/icons/UserIcon/Bell";
 import Person from "../../../assets/icons/UserIcon/Person";
 import Down from "../../../assets/icons/UserIcon/Down";
 import More from "../../../assets/icons/UserIcon/More";
+import Cookies from "universal-cookie";
 
 const internalRequestTitles = {
   initialReview:
@@ -31,6 +32,8 @@ const ProvincialTopBar = ({ setIsOpen }) => {
   const segments = pathname.split("/");
   const { user } = location.state || {};
   const isEdit = !!user?.id;
+  const cookies = new Cookies();
+  const role2 = cookies.get("Role");
 
   useEffect(() => {
     const updateTime = () => {
@@ -114,9 +117,14 @@ const ProvincialTopBar = ({ setIsOpen }) => {
         <div className="ml-3 z940:ml-0 z940:mt-2 max-w-[280px]">
           <p className="text-[15px] font-IRANYekanBold text-[#444] truncate">
             کاربر{" "}
-            <span className="font-IRANYekanExtra text-mainBlue">
-              رئیس هیئت استانی
-            </span>
+            {role2 === "ExpertOstan" ?
+              <span className="font-IRANYekanExtra text-mainBlue">
+                کارشناس استانی
+              </span>
+              :
+              <span className="font-IRANYekanExtra text-mainBlue">
+                رئیس هیئت استانی
+              </span>}
             ، خوش آمدید!
           </p>
         </div>
