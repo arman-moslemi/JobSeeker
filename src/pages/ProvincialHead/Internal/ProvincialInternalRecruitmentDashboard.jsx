@@ -127,7 +127,7 @@ const ProvincialInternalRecruitmentDashboard = ({ isDakheli, mainRole }) => {
     setTableLoading(true);
     try {
       var noe = filters.noeShakhsCo ? filters.noeShakhsCo : "";
-      const response = await axiosReq("expert/GetRequestsChart?shahr=" + filters.city + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate + "&isDakheli=" + isDakheli, "get");
+      const response = await axiosReq("expert/GetRequestsChart?shahr=" + filters.city + "&ostanCode=" + filters.province + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate + "&isDakheli=" + isDakheli, "get");
       console.log("Response from getTableData API:");
       console.log(response?.data?.data)
 
@@ -207,7 +207,7 @@ const ProvincialInternalRecruitmentDashboard = ({ isDakheli, mainRole }) => {
   const getRequestStatus = async () => {
     try {
       setLoading(true);
-      const res = await axiosReq("expert/GetRequestStatusCount?isDakheli=" + isDakheli, "get");
+      const res = await axiosReq("expert/GetRequestStatusCount?isDakheli=" + isDakheli + "&ostanCode=" + filters.province + "&role=" + filters.role, "get");
       console.log("Response from getRequestStatus API:");
       console.log(res?.data?.data)
       if (res?.status === 200 || res?.status === 204) {
@@ -233,7 +233,8 @@ const ProvincialInternalRecruitmentDashboard = ({ isDakheli, mainRole }) => {
     getRequestStatus();
     console.log("isDakheli");
     console.log(isDakheli);
-  }, [isDakheli]);
+  }, [isDakheli, filters.province, filters.role]);
+
 
   return (
     <div className="w-full pt-[32px] px-[23px]">
@@ -318,9 +319,10 @@ const ProvincialInternalRecruitmentDashboard = ({ isDakheli, mainRole }) => {
           }
         />
       )}
-      {!tableLoading && loading ?
+      {mainRole === "admin" && (!filters.role || !filters.province) ? null : !tableLoading && loading ?
         <div className='w-full flex justify-center mt-7'><OrbitProgress variant="dotted" color="#33658A" size="medium" text="" textColor="" /></div>
         :
+
         <div className="grid grid-cols-2 md:grid-cols-1 gap-5 mt-5">
           {requests.map((card, index) => (
             <RequestTypeCard mainRole={mainRole} key={index} {...card} />

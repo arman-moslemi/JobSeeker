@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import React, { useState, useEffect } from 'react';
 import { axiosReq } from "../../../commons/axiosReq";
+import Cookies from "universal-cookie";
 
 
 
@@ -28,6 +29,8 @@ const ProvencialInternalInitialReviewDetail = ({ mainRole }) => {
     const { requestType, requestId } = useParams();
     const isDakheli = requestType?.startsWith("D") || false;
     const navigate = useNavigate();
+    const cookies = new Cookies();
+    const role2 = cookies.get("Role");
 
     const [data1, setData1] = useState(null);
     const [data2, setData2] = useState(null);
@@ -134,6 +137,13 @@ const ProvencialInternalInitialReviewDetail = ({ mainRole }) => {
     const formattedTime = `${String(approveTime.hour).padStart(2, "0")}:${String(approveTime.minute).padStart(2, "0")}`;
     const dateTime = `${approveDate}T${formattedTime}`;
 
+    const dashboardPath =
+        mainRole === "central"
+            ? "/central/dashboard"
+            : mainRole === "daryayi"
+                ? "/daryayi/dashboard"
+                : "/provincial/dashboard";
+
     const handleApprove = async () => {
         try {
             const payload = {
@@ -146,7 +156,25 @@ const ProvencialInternalInitialReviewDetail = ({ mainRole }) => {
             if (res?.status === 200 || res?.status === 201) {
                 alert("عملیات با موفقیت انجام شد");
 
-                navigate("/provincial/dashboard");
+                navigate(dashboardPath);
+            }
+
+            console.log("success:", res);
+        } catch (err) {
+            console.error("error:", err);
+        }
+    };
+    const handleHerasatApprove = async () => {
+        try {
+            const payload = {
+                idMoteghazi: requestId,
+            };
+
+            const res = await axiosReq("status/HerasatApprove", "post", payload);
+            if (res?.status === 200 || res?.status === 201) {
+                alert("عملیات با موفقیت انجام شد");
+
+                navigate("/security/dashboard");
             }
 
             console.log("success:", res);
@@ -166,7 +194,26 @@ const ProvencialInternalInitialReviewDetail = ({ mainRole }) => {
             if (res?.status === 200 || res?.status === 201) {
                 alert("عملیات با موفقیت انجام شد");
 
-                navigate("/provincial/dashboard");
+                navigate(dashboardPath);
+            }
+
+            console.log("success:", res);
+        } catch (err) {
+            console.error("error:", err);
+        }
+    };
+    const handleHerasatReject = async () => {
+        try {
+            const payload = {
+                idMoteghazi: requestId,
+                userMessage: rejectText,
+            };
+
+            const res = await axiosReq("status/HerasatReject", "post", payload);
+            if (res?.status === 200 || res?.status === 201) {
+                alert("عملیات با موفقیت انجام شد");
+
+                navigate("/security/dashboard");
             }
 
             console.log("success:", res);
@@ -191,8 +238,8 @@ const ProvencialInternalInitialReviewDetail = ({ mainRole }) => {
                 <div className="w-full bg-white rounded-[15px] py-[25px] mt-9">
                     {/* این بخش زیرش بر اساس requestType عوض میشه */}
                     {
-                        requestType === "K050" || requestType === "D050" ?
-                            <InitialReview level={4} handleApprove={handleApprove} handleReject={handleReject} rejectText={rejectText} setRejectText={setRejectText} />
+                        requestType === "K050" || requestType === "D050" || requestType === "D065" || requestType === "D070" || requestType === "D052" ?
+                            <InitialReview level={4} handleApprove={handleHerasatApprove} handleReject={handleHerasatReject} rejectText={rejectText} setRejectText={setRejectText} />
                             : null
                     }
                 </div>
@@ -218,12 +265,19 @@ const ProvencialInternalInitialReviewDetail = ({ mainRole }) => {
                             }
                         </div>
                         :
-                        <div className="w-full bg-white rounded-[15px] py-[25px] mt-9">
-                            {/* این بخش زیرش بر اساس requestType عوض میشه */}
-                            {
-                                requestType === "K010" || requestType === "D010" ?
-                                    <InitialReview handleApprove={handleApprove} handleReject={handleReject} data={data6} approveDate={approveDate} setApproveDate={setApproveDate} approveTime={approveTime} setApproveTime={setApproveTime} rejectText={rejectText} setRejectText={setRejectText} />
-                                    : requestType === "K040" || requestType === "D040" ?
+                        role2 === "ExpertOstan" ?
+                            <div className="w-full bg-white rounded-[15px] py-[25px] mt-9">
+                                {
+                                    requestType === "K010" || requestType === "D010" ?
+                                        <InitialReview handleApprove={handleApprove} handleReject={handleReject} data={data6} approveDate={approveDate} setApproveDate={setApproveDate} approveTime={approveTime} setApproveTime={setApproveTime} rejectText={rejectText} setRejectText={setRejectText} />
+                                        : null
+                                }
+                            </div>
+                            :
+                            <div className="w-full bg-white rounded-[15px] py-[25px] mt-9">
+                                {/* این بخش زیرش بر اساس requestType عوض میشه */}
+                                {
+                                    requestType === "K040" || requestType === "D040" ?
                                         <DefectReReview handleApprove={handleApprove} handleReject={handleReject} rejectText={rejectText} setRejectText={setRejectText} files={files} setFiles={setFiles} />
                                         : requestType === "K052" || requestType === "D052" ?
                                             <WorkplaceInfoReview handleApprove={handleApprove} data={data4} handleReject={handleReject} rejectText={rejectText} setRejectText={setRejectText} />
@@ -232,8 +286,8 @@ const ProvencialInternalInitialReviewDetail = ({ mainRole }) => {
                                                 : requestType === "K070" || requestType === "D070" ?
                                                     <InitialReview level={3} handleApprove={handleApprove} handleReject={handleReject} data={data6} rejectText={rejectText} setRejectText={setRejectText} />
                                                     : null
-                            }
-                        </div>
+                                }
+                            </div>
             }
         </div>
     );
