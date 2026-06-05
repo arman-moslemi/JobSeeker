@@ -313,7 +313,7 @@ const ProvencialInternalInitialReview = ({ isDakheli, mainRole }) => {
 
 
   const tableColumns1 = useMemo(() => {
-    const allowed = ["D010", "D035", "D070", "D052", "K010", "K070", "K052", "K060"];
+    const allowed = ["D010", "D070"];
     if (!allowed.includes(requestType)) {
       return baseColumns.filter(col => col.name !== "remainingTime");
     }

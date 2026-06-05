@@ -90,7 +90,7 @@ const SecurityTopBar = ({ setIsOpen, mainRole }) => {
                     <div className="relative h-[48px] w-[48px] bg-lightRed flex justify-center items-center rounded-full mr-2 ">
                         <Bell color={"#C00000"} />
                         <div className="absolute right-0 top-1 w-[11px] h-[11px] bg-darkRed rounded-full flex  justify-center items-center ">
-                            <p className="text-[10px] font-IRANYekanExtra text-white">1</p>
+                            <p className="text-[10px] font-IRANYekanExtra text-white">0</p>
                         </div>
                     </div>
                     {/* <div className="h-[48px] w-[48px] bg-mainYellow flex justify-center items-center rounded-full mr-2">
