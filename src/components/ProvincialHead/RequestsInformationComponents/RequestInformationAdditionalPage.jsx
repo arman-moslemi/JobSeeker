@@ -17,13 +17,13 @@ const RequestInformationAdditionalView = ({ data }) => {
     ? data?.vazIsargariCo.split(",")
     : [];
   return (
-    <div className="w-full pb-[40px] pt-[24px] px-[40px] grid grid-cols-3 gap-3">
+    <div className="w-full pb-[40px] pt-[24px] px-[40px] z940:px-[5px] grid grid-cols-3 gap-3">
       {/* وضعیت ایثارگری */}
-      <div className="col-span-3">
+      <div className="col-span-3 z940:col-span-3">
         <p className="text-[15px] font-IRANYekanBold mb-[18px]">
           وضعیت ایثارگری
         </p>
-        <div className="w-full grid grid-cols-7 gap-3">
+        <div className="w-full grid grid-cols-7 z940:grid-cols-1 gap-3">
           <div className="flex items-center">
             <input
               type="checkbox"
@@ -113,28 +113,28 @@ const RequestInformationAdditionalView = ({ data }) => {
       </div>
 
       {/* فیلدهای ثابت - به صورت فقط نمایش (disable) */}
-      <div className="col-span-1 mt-[25px]">
+      <div className="col-span-1 z940:col-span-3 mt-[25px]">
         <MainInput2
           label={"استان محل سکونت متقاضی"}
           disable={true}
           value={data?.provinceName}
         />
       </div>
-      <div className="col-span-1 mt-[25px]">
+      <div className="col-span-1 z940:col-span-3 mt-[25px]">
         <MainInput2
           label={"شهرستان محل سکونت متقاضی"}
           disable={true}
           value={data?.cityName}
         />
       </div>
-      <div className="col-span-1 mt-[25px]">
+      <div className="col-span-1 z940:col-span-3  mt-[25px]">
         <MainInput2
           label={"تلفن متقاضی"}
           value={data?.tel}
           disable={true}
         />
       </div>
-      <div className="col-span-1 mt-[25px]">
+      <div className="col-span-1 z940:col-span-3 mt-[25px]">
         <MainInput2
           label={"کد پستی محل اقامت متقاضی"}
           value={data?.codePosti}
@@ -143,7 +143,7 @@ const RequestInformationAdditionalView = ({ data }) => {
       </div>
 
       {/* بخش آدرس استعلام‌شده - فقط نمایش، بدون استعلام و بدون دکمه‌ها */}
-      <div className="col-span-3 mt-[25px]">
+      <div className="col-span-3 z940:col-span-3 mt-[25px]">
         <div className="w-full">
           <p className="text-[15px] font-IRANYekanBold mb-1">
             آدرس استعلام گرفته شده

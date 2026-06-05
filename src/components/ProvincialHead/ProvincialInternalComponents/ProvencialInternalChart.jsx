@@ -117,7 +117,10 @@ const ProvencialInternalChart = ({ updateFilter, cityResData, provincesResData, 
       max={2000}
       stepSize={100}
       stacked={false}
+      filterss={filterss}
+      mainRole={mainRole}
     />
+
   );
 };
 

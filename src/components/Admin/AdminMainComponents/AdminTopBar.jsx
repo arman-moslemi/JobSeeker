@@ -80,12 +80,12 @@ const AdminTopBar = ({ setIsOpen }) => {
                         <p className="text-[10px] font-IRANYekanExtra text-white">1</p>
                     </div>
                 </div>
-                <div className="h-[48px] w-[48px] bg-mainYellow flex justify-center items-center rounded-full mr-2">
+                {/* <div className="h-[48px] w-[48px] bg-mainYellow flex justify-center items-center rounded-full mr-2">
                     <Person />
-                </div>
-                <div className="mr-[6px]">
+                </div> */}
+                {/* <div className="mr-[6px]">
                     <Down />
-                </div>
+                </div> */}
             </div>
 
 

@@ -42,7 +42,7 @@ const RequestsChart = ({ mainRole, updateFilter, provincesResData, filterss, dat
   const filters = (
     <div className="flex z940:w-full flex-wrap gap-4 z940:gap-0">
 
-      <div className="w-[220px] z940:w-full">
+      <div className="w-[180px] z940:w-full">
         <MainInput2
           label={mainRole === "setad" ? 'انتخاب استان' : 'انتخاب شهرستان'}
           listBox={true}
@@ -53,7 +53,7 @@ const RequestsChart = ({ mainRole, updateFilter, provincesResData, filterss, dat
         />
       </div>
 
-      <div className="z940:w-[49%] z940:ml-[2%] z940:mt-3 y408:w-full y408:ml-0">
+      <div className="z940:w-[35%] z940:ml-[2%] z940:mt-3 y408:w-full y408:ml-0">
         <MainInput2
           date={true}
           leftIcon={<Date />}
@@ -64,7 +64,7 @@ const RequestsChart = ({ mainRole, updateFilter, provincesResData, filterss, dat
         />
       </div>
 
-      <div className="z940:w-[49%] z940:mt-3 y408:w-full">
+      <div className="z940:w-[35%] z940:mt-3 y408:w-full">
         <MainInput2
           date={true}
           leftIcon={<Date />}

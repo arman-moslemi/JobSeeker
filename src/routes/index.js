@@ -43,7 +43,8 @@ import {
     AdminOnlyUsers, AdminProvinceUsers, AdminSetadUsers,AdminNewTicketPage,AdminSupportPage
 } from "../pages";
 import AdminLayout from "../layouts/AdminLayout";
-// import AdminSupportPage from "../pages/Admin/AdminSupportPage";
+import ProvincialKaryabiList from "../pages/ProvincialHead/ProvincialKaryabiList";
+import SetadKaryabiList from "../pages/Setad/SetadKaryabiList";
 
 export const router = createBrowserRouter([
 
@@ -178,7 +179,8 @@ export const router = createBrowserRouter([
                 path: 'requestInformation', element: <RequestInformationPage />, errorElement: (<h3 className="text-center">No Information !</h3>),
             },
             { path: 'report', element: <ProvincialReport /> },
-            { path: 'oldManagerList', element: <OldManagerList /> }
+            { path: 'oldManagerList', element: <OldManagerList /> },
+            { path: 'karyabiList', element: <ProvincialKaryabiList /> }
         ],
     },
     {
@@ -197,6 +199,7 @@ export const router = createBrowserRouter([
             { path: 'changepassword', element: <SetadChangePassPage /> },
             { path: 'message', element: <SetadMessageList /> },
             { path: 'message/view', element: <SetadMessageDetail /> },
+            { path: 'karyabiList', element: <SetadKaryabiList /> },
 
         ],
     }, {

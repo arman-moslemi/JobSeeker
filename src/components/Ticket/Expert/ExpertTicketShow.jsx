@@ -254,10 +254,10 @@ console.log(state)
               {meta.title}
             </h1>
             <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-gray-700">
-              <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 bg-gray-50 border-gray-200">
+              <span className="inline-flex font-IRANYekanBold items-center gap-1 rounded-full border px-2 py-0.5 bg-gray-50 border-gray-200">
                 دپارتمان: <b className="font-IRANYekanBold">{meta.department}</b>
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 bg-gray-50 border-gray-200">
+              <span className="inline-flex font-IRANYekanBold items-center gap-1 rounded-full border px-2 py-0.5 bg-gray-50 border-gray-200">
                 تاریخ ثبت: <b className="font-IRANYekanBold">{formatFaDate(meta.createdAt)}</b>
               </span>
               <StatusBadge value={meta.status} />

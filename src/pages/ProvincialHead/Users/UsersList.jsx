@@ -460,13 +460,13 @@ const UsersList = () => {
               />
             </div>
           </div>
-          <div className=" flex xs:flex-col xs:w-[50%] k395:w-[70%] gap-2  justify-end">
+          <div className=" flex z940:block  xs:flex-col xs:w-[50%] k395:w-[70%] gap-2  justify-end">
             <div className="w-[220px] xs:w-full ">
               <MainButton label="اطلاعات مدیران کل قبلی"
                 onClick={() => navigate("/provincial/oldManagerList")}
               />
             </div>
-            <div className="w-[160px] xs:w-full ">
+            <div className="w-[160px] xs:w-full z940:my-2">
               <MainButton label="+ افزودن کاربر"
                 onClick={() => navigate("/provincial/usersList/add")}
               />
