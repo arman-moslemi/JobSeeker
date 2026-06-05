@@ -140,10 +140,10 @@ const ProvincialReport = () => {
   }));
  const exportUrl = useMemo(() => {
     return (
-     "expert/GetEstelam?nationalCode=" + filters.nationalCode + "&rahgiriCode=" + filters.trackingCode +
-      "&karyabiName=" + filters.agencyName +
-      "&pageNumber=" + 1 +
-      "&pageSize=" + 100000
+     "expert/GetEstelam?pageNumber=" + 1 +
+      "&pageSize=" + 100000 + "&nationalCode="+filters.nationalCode + "&rahgiriCode=" + filters.trackingCode +
+      "&karyabiName=" + filters.agencyName 
+      
     );
   }, [
    filters.nationalCode , filters.trackingCode, filters.agencyName
@@ -162,7 +162,7 @@ const ProvincialReport = () => {
             <MainButton
               label="گزارش‌گیری"
               icon={<Analysis color={"#86BBD8"} />}
-              onClick={() => console.log("TODO: گزارش‌گیری")}
+              onClick={() => setExcelOpen(true)}
             />
           </div>
         </div>

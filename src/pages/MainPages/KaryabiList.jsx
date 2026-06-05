@@ -436,11 +436,11 @@ const KaryabiList = () => {
 
  const exportUrl = useMemo(() => {
     return (
-     "request/GetAuthorizedList?statusId=" + filters.status + "&karyabiTypeCo=" + filters.employmentType + 
+     "request/GetAuthorizedList?pageNumber=" + 1 +
+      "&pageSize=" + 100000+"&statusId=" + filters.status + "&karyabiTypeCo=" + filters.employmentType + 
      "&noeShakhsCo=" + filters.noeShakhsCo + "&provineCode=" + filters.provinces +
-      "&cityCode=" + filters.city||0 + "&search=" + filters.search +
-      "&pageNumber=" + 1 +
-      "&pageSize=" + 100000
+      "&cityCode=" + filters.city||0 + "&search=" + filters.search 
+    
     );
   }, [
    filters.status, filters.employmentType, filters.noeShakhsCo, filters.provinces, filters.city, filters.search
