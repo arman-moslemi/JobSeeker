@@ -33,6 +33,7 @@ const SetadLoginForm = ({ onForgotPassword }) => {
   const navigate = useNavigate();
 
   const [captchaData, setCaptchaData] = useState(null); // { id, imageData, ... }
+
   const [reCap, setRecap] = useState(false);
 
   const initialValues = {
@@ -59,6 +60,8 @@ const SetadLoginForm = ({ onForgotPassword }) => {
     getCaptcha();
   }, [reCap]);
 
+
+
   const onSubmit = async (values, { setSubmitting, setFieldError }) => {
     try {
       const capId = captchaData?.id;
@@ -77,6 +80,15 @@ const SetadLoginForm = ({ onForgotPassword }) => {
       const res = await axiosReq("auth/ExpertLogin", "post", payload);
 
       if (res?.status === 200) {
+
+        const warningRes = await axiosReq("expert/NearDeadlineCount", "get");
+
+        const warningCount = warningRes?.data?.data ?? 0;
+
+
+
+
+
         const cookies = new Cookies();
 
         const body = res?.data?.data;
@@ -103,6 +115,13 @@ const SetadLoginForm = ({ onForgotPassword }) => {
             sameSite: "Strict",
           });
         }
+
+        cookies.set("Warning", warningCount, {
+          path: "/",
+          secure: window.location.protocol === "https:",
+          sameSite: "Strict",
+        });
+
         if (ostanCode) {
           cookies.set("ostanCode", ostanCode, {
             path: "/",
@@ -121,6 +140,10 @@ const SetadLoginForm = ({ onForgotPassword }) => {
         }
         else if (role == "Markazi") {
           navigate("/central/submittedAppeals", { replace: true });
+
+        }
+        else if (role == "Daryaie") {
+          navigate("/daryayi/dashboard", { replace: true });
 
         }
         else if (role == "SuperAdmin") {

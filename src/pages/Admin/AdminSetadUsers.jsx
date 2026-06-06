@@ -17,7 +17,7 @@ const AdminSetadUsers = () => {
     useEffect(() => {
         getUsers();
 
-    }, [page, row]);
+    }, [page, row, searchText]);
 
     const getUsers = async () => {
         setUsersLoading(true);

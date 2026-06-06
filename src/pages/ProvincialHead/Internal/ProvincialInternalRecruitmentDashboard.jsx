@@ -67,6 +67,12 @@ const cards = [
     to: "issuedLicenses",
   },
 ];
+const roleOptions = [
+  { id: "Expert", name: "مدیر کل تعاون استان" },
+  { id: "ExpertOstan", name: "کارشناس استان" },
+  { id: "HerasatOstani", name: "حراست استان" },
+  { id: "Daryaie", name: "سازمان بنادر استانی" },
+];
 const columnOptions = [
   {
     label: "تعداد کل درخواست‌های کاریابی داخلی",
@@ -104,7 +110,7 @@ const ProvincialInternalRecruitmentDashboard = ({ isDakheli, mainRole }) => {
   const [selectedCols, setSelectedCols] = useState([]);
   const [provincesResData, setProvincesResData] = useState(null);
   const [cityResData, setCityResData] = useState(null);
-  const [roles, setRoles] = useState([]);
+  const roles = roleOptions;
   const [data, setData] = useState(true);
   const [loading, setLoading] = useState(true);
   const [tableLoading, setTableLoading] = useState([]);
@@ -179,30 +185,30 @@ const ProvincialInternalRecruitmentDashboard = ({ isDakheli, mainRole }) => {
     }
   };
 
-  const getRoles = async () => {
+  // const getRoles = async () => {
 
-    try {
-      const cookies = new Cookies();
+  //   try {
+  //     const cookies = new Cookies();
 
-      const res = await axiosReq("expert/GetRoles", "get");
+  //     const res = await axiosReq("expert/GetRoles", "get");
 
-      console.log("✅ GetRoles list (res.data.data):", res.data?.data);
-      if ((res?.status === 200 || res?.status === 204)) {
-        const list = res.data?.data || [];
-        setRoles(
-          list.map((r) => ({
-            id: r.roleId,
-            name: r.roleName,
-          }))
-        );
-        // setRoles(res.data.roleName);
-      } else {
-        console.warn("Unexpected API structure:", res);
-      }
-    } catch (err) {
-      console.error("❌ Error fetching alerts:", err);
-    }
-  }
+  //     console.log("✅ GetRoles list (res.data.data):", res.data?.data);
+  //     if ((res?.status === 200 || res?.status === 204)) {
+  //       const list = res.data?.data || [];
+  //       setRoles(
+  //         list.map((r) => ({
+  //           id: r.roleId,
+  //           name: r.roleName,
+  //         }))
+  //       );
+  //       // setRoles(res.data.roleName);
+  //     } else {
+  //       console.warn("Unexpected API structure:", res);
+  //     }
+  //   } catch (err) {
+  //     console.error("❌ Error fetching alerts:", err);
+  //   }
+  // }
 
   const getRequestStatus = async () => {
     try {
@@ -229,7 +235,7 @@ const ProvincialInternalRecruitmentDashboard = ({ isDakheli, mainRole }) => {
     const cookies = new Cookies();
     const ostanCode = cookies.get("ostanCode");
     getCityList(ostanCode);
-    getRoles();
+    // getRoles();
     getRequestStatus();
     console.log("isDakheli");
     console.log(isDakheli);
