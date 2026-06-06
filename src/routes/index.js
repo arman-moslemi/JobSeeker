@@ -286,7 +286,7 @@ export const router = createBrowserRouter([
             { path: 'usersList/add', element: <ProvincialAddUser mainRole={"admin"} /> },
             { path: 'internal/dashboard', element: <ProvincialInternalRecruitmentDashboard isDakheli={true} mainRole={"admin"} /> },
             { path: 'external/dashboard', element: <ProvincialInternalRecruitmentDashboard isDakheli={false} mainRole={"admin"} /> },
-            { path: 'request/:requestType', element: <ProvencialInternalInitialReview mainRole={"admin"} /> },
+            { path: 'request/:requestType/:ostanCode', element: <ProvencialInternalInitialReview mainRole={"admin"} /> },
             { path: 'request/:requestType/:requestId', element: <ProvencialInternalInitialReviewDetail mainRole={"admin"} /> },
             { path: 'usersList', element: <AdminUsersList /> },
             { path: 'increaseTime', element: <AdminIncreaseTime /> },
