@@ -62,11 +62,11 @@ const rows = Array.from({ length: 5 }).map((_, i) => ({
 const tableColumns1 = [
   {
     name: 'row',
-    title: <div className='w-full flex justify-start'><p>ردیف</p></div>,
+    title: <div className='w-full flex justify-center'><p>ردیف</p></div>,
   },
   {
     name: 'ticketNo',
-    title: <div className='w-full flex justify-start'><p>شماره تیکت</p></div>,
+    title: <div className='w-full flex justify-center'><p>شماره تیکت</p></div>,
   },
   {
     name: 'title',
@@ -82,7 +82,7 @@ const tableColumns1 = [
   },
   {
     name: 'view',
-    title: <div className='w-full flex justify-end pl-6'><p>مشاهده</p></div>,
+    title: <div className='w-full flex justify-center pl-6'><p>مشاهده</p></div>,
   },
 ];
 

@@ -177,7 +177,7 @@ const baseRows = [
 ];
 
 const ProvencialInternalInitialReview = ({ isDakheli, mainRole }) => {
-  const { requestType } = useParams();
+  const { requestType,ostanCode } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
   const statusTitle = location.state?.statusTitle;
@@ -210,7 +210,7 @@ const ProvencialInternalInitialReview = ({ isDakheli, mainRole }) => {
   const getTableData = async () => {
     setTableLoading(true);
     try {
-      const response = await axiosReq("expert/GetKaryabiListByStatus?pageNumber=" + page + "&pageSize=" + row + "&karyabiTypeCo=" + filters.employmentType + "&vaziatCode=" + requestType + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate + "&reqType=" + filters.requestType + "&noeShakhsCo=" + filters.noeShakhsCo + "&search=" + filters.search, "get");
+      const response = await axiosReq("expert/GetKaryabiListByStatus?pageNumber=" + page + "&pageSize=" + row + "&karyabiTypeCo=" + filters.employmentType + "&vaziatCode=" + requestType + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate + "&reqType=" + filters.requestType + "&noeShakhsCo=" + filters.noeShakhsCo + "&search=" + filters.search + "&ostanCode=" +ostanCode , "get");
       console.log("Response from getTableData API:");
       console.log(response?.data?.data?.data)
 
@@ -282,25 +282,7 @@ const ProvencialInternalInitialReview = ({ isDakheli, mainRole }) => {
       console.error("❌ Error fetching alerts:", err);
     }
   };
-  // const getRequestStatusList = async (employmentTypeId) => {
-  //   if (!employmentTypeId) return;
-  //   try {
-  //     const res = await axiosReq(`baseInfo/GetVaziat/${employmentTypeId}`, "get");
-  //     if ((res?.status === 200 || res?.status === 204)) {
-  //       var prov = [];
-  //       res.data.data.forEach(item => {
 
-  //         prov.push({ id: item.code, name: item.desc1 })
-  //       });
-  //       setRequestStatusResData(prov);
-  //       console.log(res.data.data);
-  //     } else {
-  //       console.warn("Unexpected API structure:", res);
-  //     }
-  //   } catch (err) {
-  //     console.error("❌ Error fetching alerts:", err);
-  //   }
-  // };
 
   useEffect(() => {
     getTableData();
