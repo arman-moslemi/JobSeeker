@@ -149,3 +149,5 @@ export { default as AdminSideBar } from "./Admin/AdminMainComponents/AdminSideBa
 export { default as AdminTopBar } from "./Admin/AdminMainComponents/AdminTopBar";
 export { default as MapUserList } from "./Admin/userList/MapUserList";
 export { default as IncreaseMap } from "./Admin/IncreaseMap";
+export { default as AdminTicketList } from "./Admin/AdminMainComponents/AdminTicketList";
+export { default as AdminTicketShow } from "./Admin/AdminMainComponents/AdminTicketShow";

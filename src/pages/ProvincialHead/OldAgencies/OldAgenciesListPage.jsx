@@ -277,7 +277,7 @@ const OldAgenciesListPage = () => {
                 u.vaziatCode == null ?
                   <button
                     onClick={() =>
-                      navigate(`/provincial/oldAgenciesList/detail/${u.id}`)
+                      navigate("/provincial/oldAgenciesList/detail",{state:{id:u.id,code:u.vaziatCode}})
                     }
                     className="text-[13px] font-IRANYekanBold border-b border-dashed pb-1 border-[#000]"
                   >
@@ -316,7 +316,7 @@ const OldAgenciesListPage = () => {
 
               <button
                 onClick={() =>
-                  navigate(`/provincial/oldAgenciesList/detail/${u.id}`)
+                  navigate(`/provincial/oldAgenciesList/detail`,{state:{id:u.id,code:u.vaziatCode}})
                 }
                 className="w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center"
               >

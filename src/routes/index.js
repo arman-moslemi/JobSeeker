@@ -40,7 +40,7 @@ import {
     SecurityDashboardPage, SecurityInternalRequests, CentralDashboardPage, CentralSubmittedAppeals,
     CentralSubmittedAppealsDetail, ProvincialMemberNewRequest, ProvincialMemberRequestDetail, ProvincialMemberRequestHistory,
     SetadMessageDetail, SetadMessageList, KaryabiList, UserNewTicketPage, ProvincialHeadViewRequestsStepsPage, UserRequestInformationForeign,
-    AdminOnlyUsers, AdminProvinceUsers, AdminSetadUsers
+    AdminOnlyUsers, AdminProvinceUsers, AdminSetadUsers,AdminNewTicketPage,AdminSupportPage
 } from "../pages";
 import AdminLayout from "../layouts/AdminLayout";
 import ProvincialKaryabiList from "../pages/ProvincialHead/ProvincialKaryabiList";
@@ -171,7 +171,7 @@ export const router = createBrowserRouter([
             { path: 'external/:requestType/:requestId', element: <ProvencialInternalInitialReviewDetail isDakheli={false} /> },
             { path: 'requestsStepsPage', element: <ProvincialHeadViewRequestsStepsPage /> },
             { path: 'oldAgenciesList', element: <OldAgenciesListPage /> },
-            { path: 'oldAgenciesList/detail/:id', element: <OldAgenciesDetailPage /> },
+            { path: 'oldAgenciesList/detail', element: <OldAgenciesDetailPage /> },
             { path: 'addOldAgency', element: <AddOldAgency /> },
             { path: 'usersList', element: <ProvencialUsersList /> },
             { path: 'usersList/add', element: <ProvincialAddUser /> },
@@ -289,8 +289,9 @@ export const router = createBrowserRouter([
             { path: 'request/:requestType', element: <ProvencialInternalInitialReview mainRole={"admin"} /> },
             { path: 'request/:requestType/:requestId', element: <ProvencialInternalInitialReviewDetail mainRole={"admin"} /> },
             { path: 'usersList', element: <AdminUsersList /> },
-            { path: 'increaseTime', element: <AdminIncreaseTime /> }
-
+            { path: 'increaseTime', element: <AdminIncreaseTime /> },
+            { path: 'support', element: <AdminSupportPage /> },
+            { path: 'newTicket', element: <AdminNewTicketPage /> },
 
 
         ],
