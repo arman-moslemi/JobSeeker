@@ -456,7 +456,7 @@ alert("با موفقیت به عنوان امضای اصلی انتخاب شد")
     <div className="w-full mt-6">
 
       <p className="font-IRANYekanBold text-[16px] mb-3">
-        لیست مدیرکل‌های استان {provinceName}
+       لیست مدیران کل{provinceName}
       </p>
 
       <MainTable2

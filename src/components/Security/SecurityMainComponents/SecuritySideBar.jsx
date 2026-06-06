@@ -86,18 +86,20 @@ const SecuritySideBar = ({ setIsOpen, isOpen, mainRole }) => {
                                     کاریابی داخلی
                                 </Link>
                             </li>
-                            <li onClick={() => setIsOpen(false)}>
-                                <Link
-                                    to={mainRole === "daryayi" ? "/daryayi/external/dashboard" : "/security/external/dashboard"}
-                                    className={`text-[14px] font-IRANYekanMedium flex py-1 
-                                        ${isActive(mainRole === "daryayi" ? "/daryayi/external/dashboard" : "/security/external/dashboard")
-                                            ? "text-lightBlue"
-                                            : "text-white hover:text-lightBlue"
-                                        }`}
-                                >
-                                    کاریابی خارجی
-                                </Link>
-                            </li>
+                            {mainRole?.toLowerCase().trim() !== "daryayi" && (
+                                <li onClick={() => setIsOpen(false)}>
+                                    <Link
+                                        to={mainRole === "daryayi" ? "/daryayi/external/dashboard" : "/security/external/dashboard"}
+                                        className={`text-[14px] font-IRANYekanMedium flex py-1 
+                                            ${isActive(mainRole === "daryayi" ? "/daryayi/external/dashboard" : "/security/external/dashboard")
+                                                ? "text-lightBlue"
+                                                : "text-white hover:text-lightBlue"
+                                            }`}
+                                    >
+                                        کاریابی خارجی
+                                    </Link>
+                                </li>
+                            )}
                         </ul>
                     )}
                 </li>

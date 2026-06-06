@@ -105,9 +105,7 @@ const CentralSubmittedAppeals = () => {
               onChange={(e) => { setSearchText(e.target.value); setPage(1); }}
             />
           </div>
-          <div className="w-[180px]">
-            <MainButton label="گزارش‌گیری" icon={<Analysis />} />
-          </div>
+         
         </div>
 
         <div className="w-full grid grid-cols-4 gap-4 mb-6">
