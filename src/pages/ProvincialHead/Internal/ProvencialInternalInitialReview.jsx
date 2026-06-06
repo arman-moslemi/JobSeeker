@@ -282,25 +282,7 @@ const ProvencialInternalInitialReview = ({ isDakheli, mainRole }) => {
       console.error("❌ Error fetching alerts:", err);
     }
   };
-  // const getRequestStatusList = async (employmentTypeId) => {
-  //   if (!employmentTypeId) return;
-  //   try {
-  //     const res = await axiosReq(`baseInfo/GetVaziat/${employmentTypeId}`, "get");
-  //     if ((res?.status === 200 || res?.status === 204)) {
-  //       var prov = [];
-  //       res.data.data.forEach(item => {
 
-  //         prov.push({ id: item.code, name: item.desc1 })
-  //       });
-  //       setRequestStatusResData(prov);
-  //       console.log(res.data.data);
-  //     } else {
-  //       console.warn("Unexpected API structure:", res);
-  //     }
-  //   } catch (err) {
-  //     console.error("❌ Error fetching alerts:", err);
-  //   }
-  // };
 
   useEffect(() => {
     getTableData();
