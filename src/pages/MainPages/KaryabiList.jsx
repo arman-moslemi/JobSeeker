@@ -124,7 +124,7 @@ const tableColumns = [
     name: "personType",
     title: (
       <div className="w-full flex justify-center text-center">
-        <p>نوع شخص</p>
+        <p>نوع شخصیت</p>
       </div>
     ),
   },
@@ -232,7 +232,7 @@ const KaryabiList = () => {
     setTableLoading(true);
     try {
       var noe = filters.noeShakhsCo ? filters.noeShakhsCo : "";
-      const response = await axiosReq("request/GetAuthorizedList?pageNumber=" + page + "&pageSize=" + row + "&statusId=" + filters.status + "&karyabiTypeCo=" + filters.employmentType + "&noeShakhsCo=" + filters.noeShakhsCo + "&provineCode=" + filters.provinces + "&cityCode=" + filters.city||0 + "&search=" + filters.search, "get");
+      const response = await axiosReq("request/GetAuthorizedList?pageNumber=" + page + "&pageSize=" + row + "&statusId=" + filters.status + "&karyabiTypeCo=" + filters.employmentType + "&noeShakhsCo=" + filters.noeShakhsCo + "&provineCode=" + filters.provinces + "&cityCode=" + filters.city || 0 + "&search=" + filters.search, "get");
       console.log("Response from getTableData API:");
       console.log(response)
 
@@ -434,16 +434,16 @@ const KaryabiList = () => {
     ),
   }));
 
- const exportUrl = useMemo(() => {
+  const exportUrl = useMemo(() => {
     return (
-     "request/GetAuthorizedList?pageNumber=" + 1 +
-      "&pageSize=" + 100000+"&statusId=" + filters.status + "&karyabiTypeCo=" + filters.employmentType + 
-     "&noeShakhsCo=" + filters.noeShakhsCo + "&provineCode=" + filters.provinces +
-      "&cityCode=" + filters.city||0 + "&search=" + filters.search 
-    
+      "request/GetAuthorizedList?pageNumber=" + 1 +
+      "&pageSize=" + 100000 + "&statusId=" + filters.status + "&karyabiTypeCo=" + filters.employmentType +
+      "&noeShakhsCo=" + filters.noeShakhsCo + "&provineCode=" + filters.provinces +
+      "&cityCode=" + filters.city || 0 + "&search=" + filters.search
+
     );
   }, [
-   filters.status, filters.employmentType, filters.noeShakhsCo, filters.provinces, filters.city, filters.search
+    filters.status, filters.employmentType, filters.noeShakhsCo, filters.provinces, filters.city, filters.search
   ]);
 
   return (
@@ -461,12 +461,12 @@ const KaryabiList = () => {
 
 
         <div className="grid grid-cols-5 gap-3 mb-6">
-   <div className="w-[220px]">
+          <div className="w-[220px]">
             <MainButton
               label="دانلود خروجی اکسل"
               icon={<Analysis />}
               onClick={() => setExcelOpen(true)} />
-            
+
           </div>
           <div className="col-span-5">
             <MainInput2
@@ -497,7 +497,7 @@ const KaryabiList = () => {
 
           <div className="col-span-1">
             <MainInput2
-              label={"نوع شخص"}
+              label={"نوع شخصیت"}
               listBox={true}
               listItems={personTypeList}
               listBoxHolder={'انتخاب کنید'}
@@ -575,7 +575,7 @@ const KaryabiList = () => {
       </div>
 
       <BottomBox />
-        {excelOpen && (
+      {excelOpen && (
         <MainModal
           mid
           setShowModal={setExcelOpen}
@@ -590,17 +590,17 @@ const KaryabiList = () => {
                 apiData.map((u, idx) => ({
                   row: idx + 1,
                   id: u.row ?? idx,
-          agencyName: u.karyabiName,
-          province: u.province,
-          county: u.city,
-          jobType: u.karyabiType,
-          personType: u.noeShakhs,
-          status: u.statusId,
-          issueDate: u.dateIns,
-          expireDate: u.dateEx,
-          address: u.address,
-          phone: u.phone,
-          website: u.website,
+                  agencyName: u.karyabiName,
+                  province: u.province,
+                  county: u.city,
+                  jobType: u.karyabiType,
+                  personType: u.noeShakhs,
+                  status: u.statusId,
+                  issueDate: u.dateIns,
+                  expireDate: u.dateEx,
+                  address: u.address,
+                  phone: u.phone,
+                  website: u.website,
                 }))
               }
             />

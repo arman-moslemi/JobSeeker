@@ -297,15 +297,18 @@ const ProvincialDashboardPage = ({ mainRole }) => {
     //     filters.search, filters.noeShakhsCo,
 
     // ]);
-  
+
     return (
         <div className="w-full pt-[32px] px-[23px]">
-            <div className="w-full grid grid-cols-4 z940:grid-cols-2 xs:grid-cols-1 gap-6">
-                <div className="col-span-1 h-[100px] bg-mainBlue rounded-[15px]"><DashboardTopBox title={'درخواست جدید'} number={dashboardCountData?.newRequests} icon={< SheetOk />} /></div>
-                <div className="col-span-1 h-[100px] bg-lightBlue rounded-[15px]"><DashboardTopBox title={'کاریابی داخلی'} number={dashboardCountData?.dakheli} icon={< SheetBack />} /></div>
-                <div className="col-span-1 h-[100px] bg-mainYellow rounded-[15px]"><DashboardTopBox title={'کاریابی خارجی'} number={dashboardCountData?.khareji} icon={< SheetPen />} /></div>
-                <div className="col-span-1 h-[100px] bg-mainOrange rounded-[15px]"><DashboardTopBox title={'درخواست رد شده'} number={dashboardCountData?.rad} icon={< SheetX />} /></div>
-            </div>
+            {mainRole === "daryayi" ? null
+                :
+                <div className="w-full grid grid-cols-4 z940:grid-cols-2 xs:grid-cols-1 gap-6">
+                    <div className="col-span-1 h-[100px] bg-mainBlue rounded-[15px]"><DashboardTopBox title={'درخواست جدید'} number={dashboardCountData?.newRequests} icon={< SheetOk />} /></div>
+                    <div className="col-span-1 h-[100px] bg-lightBlue rounded-[15px]"><DashboardTopBox title={'کاریابی داخلی'} number={dashboardCountData?.dakheli} icon={< SheetBack />} /></div>
+                    <div className="col-span-1 h-[100px] bg-mainYellow rounded-[15px]"><DashboardTopBox title={'کاریابی خارجی'} number={dashboardCountData?.khareji} icon={< SheetPen />} /></div>
+                    <div className="col-span-1 h-[100px] bg-mainOrange rounded-[15px]"><DashboardTopBox title={'درخواست رد شده'} number={dashboardCountData?.rad} icon={< SheetX />} /></div>
+                </div>
+            }
             {tableLoading ?
                 <div className='w-full flex justify-center mt-7 bg-white'><OrbitProgress variant="dotted" color="#33658A" size="medium" text="" textColor="" /></div>
                 :
@@ -327,7 +330,7 @@ const ProvincialDashboardPage = ({ mainRole }) => {
                     // } />}
                     mainComponent={< ProvincialDashboardChart mainRole={mainRole} updateFilter={updateFilter} provincesResData={provincesResData} filterss={filters} data={data} />} /></div>
             }
-            {mainRole === "setad" ? null
+            {mainRole === "setad" || mainRole === "daryayi" ? null
                 :
                 <div className="grid grid-cols-2 h800:grid-cols-1 gap-5 mt-5">
                     <div className="col-span-1">

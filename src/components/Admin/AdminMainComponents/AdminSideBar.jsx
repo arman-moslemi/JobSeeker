@@ -128,7 +128,7 @@ const AdminSideBar = ({ setIsOpen, isOpen }) => {
                                         : "text-white font-IRANYekanMedium"
                                     }`}
                             >
-                                درخواست‌های جدید
+                                درخواست‌های واصله
                             </p>
                         </div>
 
@@ -222,7 +222,7 @@ const AdminSideBar = ({ setIsOpen, isOpen }) => {
                         </Link>
                     }
                 </li> */}
-                 <li className="w-full h-[56px] mb-2">
+                <li className="w-full h-[56px] mb-2">
                     {isActive("/admin/support") ?
                         <Link to="/admin/report" className="w-full h-full flex justify-start items-center px-3 bg-lightBlue rounded-[15px]">
                             <LicensesIcon color={"#33658A"} />

@@ -73,7 +73,7 @@ const tableColumns1 = [
     name: "personType",
     title: (
       <div className="w-full flex justify-center">
-        <p>نوع شخص</p>
+        <p>نوع شخصیت</p>
       </div>
     ),
   },
@@ -293,7 +293,7 @@ const ProvincialMemberNewRequests = () => {
         <div className="w-full grid grid-cols-6 gap-2 mt-2">
           <div className="col-span-1">
             <MainInput2
-              label={"نوع شخص"}
+              label={"نوع شخصیت"}
               listBox
               listItems={personTypeList}
               listBoxHolder={"انتخاب کنید"}

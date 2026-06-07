@@ -113,7 +113,7 @@ const baseColumns = [
   { name: "trackingCode", title: <div className="w-full flex justify-center"><p>کد رهگیری</p></div> },
   { name: "employmentType", title: <div className="w-full flex justify-center"><p>نوع کاریابی</p></div> },
   { name: "requestType", title: <div className="w-full flex justify-center"><p>نوع درخواست</p></div> },
-  { name: "personType", title: <div className="w-full flex justify-center"><p>نوع شخص</p></div> },
+  { name: "personType", title: <div className="w-full flex justify-center"><p>نوع شخصیت</p></div> },
   { name: "nationalCode", title: <div className="w-full flex justify-center"><p>کدملی</p></div> },
   { name: "agencyName", title: <div className="w-full flex justify-center"><p>نام کاریابی</p></div> },
   { name: "city", title: <div className="w-full flex justify-center"><p>شهرستان</p></div> },
@@ -177,7 +177,7 @@ const baseRows = [
 ];
 
 const ProvencialInternalInitialReview = ({ isDakheli, mainRole }) => {
-  const { requestType,ostanCode } = useParams();
+  const { requestType, ostanCode } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
   const statusTitle = location.state?.statusTitle;
@@ -210,7 +210,7 @@ const ProvencialInternalInitialReview = ({ isDakheli, mainRole }) => {
   const getTableData = async () => {
     setTableLoading(true);
     try {
-      const response = await axiosReq("expert/GetKaryabiListByStatus?pageNumber=" + page + "&pageSize=" + row + "&karyabiTypeCo=" + filters.employmentType + "&vaziatCode=" + requestType + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate + "&reqType=" + filters.requestType + "&noeShakhsCo=" + filters.noeShakhsCo + "&search=" + filters.search + "&ostanCode=" +ostanCode , "get");
+      const response = await axiosReq("expert/GetKaryabiListByStatus?pageNumber=" + page + "&pageSize=" + row + "&karyabiTypeCo=" + filters.employmentType + "&vaziatCode=" + requestType + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate + "&reqType=" + filters.requestType + "&noeShakhsCo=" + filters.noeShakhsCo + "&search=" + filters.search + "&ostanCode=" + ostanCode, "get");
       console.log("Response from getTableData API:");
       console.log(response?.data?.data?.data)
 
@@ -420,8 +420,8 @@ const ProvencialInternalInitialReview = ({ isDakheli, mainRole }) => {
           <div className="w-full flex justify-between" >
             <p className="font-IRANYekanExtra text-lg">{statusTitle}</p>
             <div>
-              < MainButton label="گزارش‌گیری" icon={< Analysis color={"#86BBD8"} />} 
-                            onClick={() => setExcelOpen(true)} 
+              < MainButton label="گزارش‌گیری" icon={< Analysis color={"#86BBD8"} />}
+                onClick={() => setExcelOpen(true)}
               />
             </div>
           </div>
@@ -460,7 +460,7 @@ const ProvencialInternalInitialReview = ({ isDakheli, mainRole }) => {
           </div> */}
           <div className="col-span-1 ">
             <MainInput2
-              label={'نوع شخص'}
+              label={'نوع شخصیت'}
               listBox={true}
               listBoxHolder={'انتخاب کنید'}
               listItems={list3}
