@@ -164,12 +164,36 @@ const RequestInformationUploadDocumentsPage = ({ data, requestType }) => {
             console.error("Error downloading file:", error);
         }
     };
+const downloadBase64File = (base64Data, fileName) => {
+  const byteCharacters = atob(base64Data);
+  const byteNumbers = new Array(byteCharacters.length);
 
+  for (let i = 0; i < byteCharacters.length; i++) {
+    byteNumbers[i] = byteCharacters.charCodeAt(i);
+  }
+
+  const byteArray = new Uint8Array(byteNumbers);
+  const blob = new Blob([byteArray], {
+    type: "application/pdf",
+  });
+
+  const url = window.URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+
+  document.body.appendChild(link);
+  link.click();
+
+  document.body.removeChild(link);
+  window.URL.revokeObjectURL(url);
+};
     const tableData1 = data?.existingUploaded?.map((item) => ({
         name: <p className="text-[14px] font-IRANYekanMedium">{item.fileName}</p>,
         type: <p className="text-[14px] font-IRANYekanMedium">{item.fileShowName}</p>,
         Operation: <div className='flex justify-end items-center pl-[46px]'>
-            <button onClick={() => download(item.fileName)} className='w-[30px] h-[30px] rounded-full bg-lightBlue flex justify-center items-center ml-[6px]'><Download /></button>
+            <button onClick={() =>item?.fileBase?downloadBase64File(item?.fileBase,item.fileName)  : download(item.fileName)} className='w-[30px] h-[30px] rounded-full bg-lightBlue flex justify-center items-center ml-[6px]'><Download /></button>
             <button onClick={() => {item?.fileBase?setSignPreview("data:image/{"+item.fileName+"};base64,"+item?.fileBase)
                 : loadSignatureImage(item.fileName); setShowPicModal(true); }} className='w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center ml-[6px]'><Eye color={'#F6AE2D'} /></button>
         </div>,
