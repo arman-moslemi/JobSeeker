@@ -131,7 +131,7 @@ const Box4 = ({ provinceKey, provinceName }) => {
       <div className="w-full bg-white rounded-[15px] pt-[24px] pb-[32px] px-[24px]">
 
         <p className="font-IRANYekanBold mb-6 text-lg">
-          مجوزهای صادره به تفکیک نوع شخص - استان {provinceName}
+          مجوزهای صادره به تفکیک نوع شخصیت - استان {provinceName}
         </p>
 
         {/* FILTERS */}
