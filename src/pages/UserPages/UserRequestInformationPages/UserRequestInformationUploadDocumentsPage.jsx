@@ -227,7 +227,31 @@ const UserRequestInformationUploadDocumentsPage = () => {
             setLoading(false);
         }
     };
+const downloadBase64File = (base64Data, fileName) => {
+  const byteCharacters = atob(base64Data);
+  const byteNumbers = new Array(byteCharacters.length);
 
+  for (let i = 0; i < byteCharacters.length; i++) {
+    byteNumbers[i] = byteCharacters.charCodeAt(i);
+  }
+
+  const byteArray = new Uint8Array(byteNumbers);
+  const blob = new Blob([byteArray], {
+    type: "application/pdf",
+  });
+
+  const url = window.URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+
+  document.body.appendChild(link);
+  link.click();
+
+  document.body.removeChild(link);
+  window.URL.revokeObjectURL(url);
+};
 
     // const handleFinalSubmit = async () => {
     //     try {
@@ -281,7 +305,7 @@ const UserRequestInformationUploadDocumentsPage = () => {
 
             Operation: (
                 <div className="flex justify-end items-center pl-[46px]">
-                    <button onClick={() => { handleDownload(item.fileName); }} className="w-[30px] h-[30px] rounded-full bg-lightBlue flex justify-center items-center ml-[6px]">
+                    <button onClick={() => {item?.fileBase?downloadBase64File(item?.fileBase,item.fileName)  : handleDownload(item.fileName); }} className="w-[30px] h-[30px] rounded-full bg-lightBlue flex justify-center items-center ml-[6px]">
                         <Download />
                     </button>
 
