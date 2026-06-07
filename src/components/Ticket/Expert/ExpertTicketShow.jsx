@@ -4,7 +4,7 @@
 
 // AgentTicketPage.jsx (function-based)
 import React, { useState ,useEffect} from "react";
-import { TicketCreateForm,ChatList } from "../..";              // فرم پاسخ (replyMode)
+import { TicketCreateForm,ChatList, MainButton } from "../..";              // فرم پاسخ (replyMode)
 import { Link,useLocation } from "react-router-dom";
 import { axiosReq } from "../../../commons/axiosReq";
 
@@ -36,7 +36,7 @@ function SuccessModal({ open, onClose, autoCloseMs = 2500 }) {
         
         <div className="mt-4 flex items-center justify-center gap-2" dir="rtl">
           <button onClick={onClose}
-            className="h-10 px-4 font-IRANYekanBold rounded-xl border border-gray-300 bg-white text-sm hover:bg-gray-50 active:scale-95">
+            className="h-10 px-4 font-IRANYekanBold rounded-xl border border-gray-300text-sm hover:bg-gray-50 active:scale-95">
             بستن
           </button>
         </div>
@@ -254,28 +254,28 @@ console.log(state)
               {meta.title}
             </h1>
             <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-gray-700">
-              <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 bg-gray-50 border-gray-200">
+              <span className="inline-flex font-IRANYekanBold items-center gap-1 rounded-full border px-2 py-0.5 bg-gray-50 border-gray-200">
                 دپارتمان: <b className="font-IRANYekanBold">{meta.department}</b>
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 bg-gray-50 border-gray-200">
+              <span className="inline-flex font-IRANYekanBold items-center gap-1 rounded-full border px-2 py-0.5 bg-gray-50 border-gray-200">
                 تاریخ ثبت: <b className="font-IRANYekanBold">{formatFaDate(meta.createdAt)}</b>
               </span>
               <StatusBadge value={meta.status} />
             </div>
           </div>
 
-          <button
+          <MainButton
             type="button"
             onClick={closeTicket}
             disabled={isClosed}
-            className={`h-10 px-4 rounded-lg text-sm font-IRANYekanBold transition
-              ${isClosed
-                ? "bg-gray-200 text-gray-500 cursor-not-allowed"
-                : "bg-rose-600 text-white hover:opacity-95 active:scale-95"}`}
+            // className={`h-10 px-4 rounded-lg text-sm font-IRANYekanBold transition
+            //   ${isClosed
+            //     ? "bg-gray-200 text-gray-500 cursor-not-allowed"
+            //     : "bg-rose-600 text-white hover:opacity-95 active:scale-95"}`}
             title="بستن تیکت"
           >
-            {isClosed ? "تیکت بسته شده" : "بستن تیکت"}
-          </button>
+            {isClosed ? "تیکت بسته شده" : "بستن تیکdxdcت"}
+          </MainButton>
         </div>
 
         {/* لیست چت */}

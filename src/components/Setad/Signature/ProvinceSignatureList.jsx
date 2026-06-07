@@ -265,30 +265,13 @@ console.log(res)
     <>
       {/* هدر و دکمه نمایش همه استان‌ها / بازگشت به نقشه */}
       <div className="flex flex-col items-center justify-between mb-4">
-        <p className="font-IRANYekanBold w-full text-[18px]">
-          استان مورد نظر خود را انتخاب کنید و یا برای نمایش کل استان ها روی دکمه نمایش کل کلیک کنید.
-        </p>
-        <div className="w-full flex justify-end mt-4">
-          <div className="w-[240px]">
-            {viewMode === "map" ? (
-              <MainButton
-                label="نمایش کل استان‌ها"
-                icon={<Analysis />}
-                onClick={() => setViewMode("all")}
-              />
-            ) : (
-              <MainButton
-                label="بازگشت به نقشه"
-                onClick={() => setViewMode("map")}
-              />
-            )}
-          </div>
-        </div>
+     
+     
       </div>
 
       {loading && (
         <p className="text-center mt-6 font-IRANYekanMedium">
-          در حال بارگذاری اطلاعات نقشه...
+          در حال بارگذاری اطلاعات ...
         </p>
       )}
 
@@ -303,7 +286,7 @@ console.log(res)
           {viewMode === "map" && (
             <div className="w-full overflow-x-auto flex flex-col items-center relative">
               {/* نقشه ایران */}
-              <IranMap
+              {/* <IranMap
                 data={mapData}
                 width={650}
                 colorRange="51, 101, 138"
@@ -313,7 +296,7 @@ console.log(res)
                 defaultSelectedProvince="tehran"
                 textColor="#000"
                 selectProvinceHandler={handleSelectProvince}
-              />
+              /> */}
 
 
 

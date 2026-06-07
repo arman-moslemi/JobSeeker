@@ -153,7 +153,7 @@ const ProvincialInternalRecruitmentDashboard = ({ isDakheli, mainRole }) => {
   const getProvincesList = async () => {
     if (provincesResData) return;
     try {
-      const res = await axiosReq("baseInfo/GetProvinces", "get");
+      const res = await axiosReq("baseInfo/GetAllOstans", "get");
       if ((res?.status === 200 || res?.status === 204)) {
         var prov = [];
         res.data.data.forEach(item => {
@@ -331,7 +331,7 @@ const ProvincialInternalRecruitmentDashboard = ({ isDakheli, mainRole }) => {
 
         <div className="grid grid-cols-2 md:grid-cols-1 gap-5 mt-5">
           {requests.map((card, index) => (
-            <RequestTypeCard mainRole={mainRole} key={index} {...card} />
+            <RequestTypeCard mainRole={mainRole} ostanCode={filters.province} key={index} {...card} />
           ))}
         </div>
       }

@@ -26,10 +26,10 @@ const SetadSideBar = ({ setIsOpen, isOpen }) => {
     const [openOldRequests, setOpenOldRequests] = useState(false);
     const isRequestsActive = requestsPaths.includes(location.pathname);
     return (
-        <div className={`${isOpen ? "b1115:absolute b1115:z-10 w-[310px] h-screen min-h-screen" : "b1115:hidden w-[360px] h-screen min-h-screen"} top-0 sticky bg-darkBlue`}>
+        <div className={`${isOpen ? "b1115:absolute b1115:z-10 w-[310px] h-full min-h-screen" : "b1115:hidden w-[360px] h-screen min-h-screen"} top-0 sticky bg-darkBlue`}>
             <div onClick={() => setIsOpen(false)} className="hidden b1115:flex justify-end pt-2 pl-2 cursor-pointer "><X color={'#86BBD8'} /></div>
             <div className="w-full flex justify-center">
-                <img src={pic} alt="img" className="w-[170px] mt-[42px] mb-[36px]" />
+                <img src={pic} alt="img" className="w-[100px] mt-[20px] mb-[3px]" />
             </div>
             <ul className="px-[20px]">
                 <li onClick={() => setIsOpen(false)} className="w-full h-[56px] mb-2">
@@ -151,7 +151,7 @@ const SetadSideBar = ({ setIsOpen, isOpen }) => {
                         </Link>
                     }
                 </li>
-                <li onClick={() => setIsOpen(false)} className="w-full h-[56px] mb-2">
+                {/* <li onClick={() => setIsOpen(false)} className="w-full h-[56px] mb-2">
                     {isActive("/user/support") ?
                         <Link to="/user/support" className="w-full h-full flex justify-start items-center px-3 bg-lightBlue rounded-[15px]">
                             <SupportIcon color={"#33658A"} />
@@ -163,21 +163,21 @@ const SetadSideBar = ({ setIsOpen, isOpen }) => {
                             <p className="mr-[15px] text-[16px] text-white font-IRANYekanMedium ">تیکت و پشتیبانی</p>
                         </Link>
                     }
-                </li>
+                </li> */}
 
-                {/* <li onClick={() => setIsOpen(false)} className="w-full h-[56px] mb-2">
-                    {isActive("/user/protests") ?
-                        <Link to="/user/protests" className="w-full h-full flex justify-start items-center px-3 bg-lightBlue rounded-[15px]">
+                <li onClick={() => setIsOpen(false)} className="w-full h-[56px] mb-2">
+                    {isActive("/setad/karyabiList") ?
+                        <Link to="/setad/karyabiList" className="w-full h-full flex justify-start items-center px-3 bg-lightBlue rounded-[15px]">
                             <ProtestsIcon color={"#33658A"} />
-                            <p className="mr-[15px] text-[16px] text-mainBlue font-IRANYekanExtra ">نظرسنجی</p>
+                            <p className="mr-[15px] text-[16px] text-mainBlue font-IRANYekanExtra ">لیست کاریابی‌ها</p>
                         </Link>
                         :
-                        <Link to="/user/protests" className="w-full h-full flex justify-start items-center px-3 bg-none rounded-[15px]">
+                        <Link to="/setad/karyabiList" className="w-full h-full flex justify-start items-center px-3 bg-none rounded-[15px]">
                             <ProtestsIcon />
-                            <p className="mr-[15px] text-[16px] text-white font-IRANYekanMedium ">نظرسنجی</p>
+                            <p className="mr-[15px] text-[16px] text-white font-IRANYekanMedium ">لیست کاریابی‌ها</p>
                         </Link>
                     }
-                </li> */}
+                </li> 
 
 
                 <li onClick={() => setIsOpen(false)} className="w-full h-[56px] mb-2">

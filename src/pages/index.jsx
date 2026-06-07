@@ -104,3 +104,5 @@ export { default as AdminIncreaseTime } from "./Admin/AdminIncreaseTime";
 export { default as AdminSetadUsers } from "./Admin/AdminSetadUsers";
 export { default as AdminOnlyUsers } from "./Admin/AdminOnlyUsers";
 export { default as AdminProvinceUsers } from "./Admin/AdminProvinceUsers";
+export { default as AdminSupportPage } from "./Admin/AdminSupportPage";
+export { default as AdminNewTicketPage } from "./Admin/AdminNewTicketPage";

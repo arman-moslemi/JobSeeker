@@ -10,8 +10,8 @@ const list1 = [
 
 const RequestInformationEmploymentView = ({ data }) => {
   return (
-    <div className="w-full pb-[40px] pt-[24px] px-[60px] grid grid-cols-3 gap-3">
-      <div className="col-span-1">
+    <div className="w-full pb-[40px] pt-[24px] px-[60px] z940:px-[5px] grid grid-cols-3 gap-3">
+      <div className="col-span-1 z940:col-span-3">
         <MainInput2
           label={"نام کاریابی"}
           disable={true}
@@ -21,7 +21,7 @@ const RequestInformationEmploymentView = ({ data }) => {
         />
       </div>
 
-      <div className="col-span-1">
+      <div className="col-span-1 z940:col-span-3">
         <MainInput2
           label={"نوع فعالیت"}
           disable={true}
@@ -29,7 +29,7 @@ const RequestInformationEmploymentView = ({ data }) => {
         />
       </div>
 
-      <div className="col-span-1">
+      <div className="col-span-1 z940:col-span-3">
         <MainInput2
           label={"نوع کاریابی تخصصی"}
           disable={true}
@@ -37,7 +37,7 @@ const RequestInformationEmploymentView = ({ data }) => {
         />
       </div>
 
-      <div className="col-span-1 mt-[25px]">
+      <div className="col-span-1 z940:col-span-3 mt-[25px]">
         <MainInput2
           label={"آدرس سایت"}
           value={data?.website}
@@ -45,7 +45,7 @@ const RequestInformationEmploymentView = ({ data }) => {
         />
       </div>
 
-      <div className="col-span-1 mt-[25px]">
+      <div className="col-span-1 z940:col-span-3 mt-[25px]">
         <MainInput2
           label={"استان محل فعالیت"}
           disable={true}
@@ -53,7 +53,7 @@ const RequestInformationEmploymentView = ({ data }) => {
         />
       </div>
 
-      <div className="col-span-1 mt-[25px]">
+      <div className="col-span-1 z940:col-span-3 mt-[25px]">
         <MainInput2
           label={"شهرستان محل فعالیت"}
           disable={true}
@@ -61,7 +61,7 @@ const RequestInformationEmploymentView = ({ data }) => {
         />
       </div>
 
-      <div className="col-span-1 mt-[25px]">
+      <div className="col-span-1 z940:col-span-3 mt-[25px]">
         <MainInput2
           label={"کد پستی محل  کاریابی"}
           value={data?.codePosti}
@@ -70,7 +70,7 @@ const RequestInformationEmploymentView = ({ data }) => {
       </div>
 
 
-      <div className="col-span-3 mt-[25px]">
+      <div className="col-span-3 z940:col-span-3 mt-[25px]">
         <div className="w-full">
           <p className="text-[15px] font-IRANYekanBold mb-1">
             آدرس استعلام گرفته شده

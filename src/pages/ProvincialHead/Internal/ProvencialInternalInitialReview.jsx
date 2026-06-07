@@ -1,4 +1,4 @@
-import { MainInput2, MainTable2, MainButton } from "../../../components";
+import { MainInput2, MainTable2, MainButton, MainModal } from "../../../components";
 import Date from "../../../assets/icons/UserIcon/Date";
 import Eye from "../../../assets/icons/UserIcon/Eye";
 import Analysis from "../../../assets/icons/UserIcon/Analysis";
@@ -6,6 +6,7 @@ import { useRef, useState, useEffect, useMemo } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { axiosReq } from "../../../commons/axiosReq";
 import { OrbitProgress } from 'react-loading-indicators';
+import ExportExcel from "../../../components/Setad/ExcelExportModal";
 
 
 
@@ -176,7 +177,7 @@ const baseRows = [
 ];
 
 const ProvencialInternalInitialReview = ({ isDakheli, mainRole }) => {
-  const { requestType } = useParams();
+  const { requestType,ostanCode } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
   const statusTitle = location.state?.statusTitle;
@@ -189,6 +190,7 @@ const ProvencialInternalInitialReview = ({ isDakheli, mainRole }) => {
   // const [requestStatusResData, setRequestStatusResData] = useState(null);
   // const [personTypeResData, setPersonTypeResData] = useState(null);
   const [tableLoading, setTableLoading] = useState(true);
+  const [excelOpen, setExcelOpen] = useState(false);
 
   const [filters, setFilters] = useState({
     requestType: 0,
@@ -208,7 +210,7 @@ const ProvencialInternalInitialReview = ({ isDakheli, mainRole }) => {
   const getTableData = async () => {
     setTableLoading(true);
     try {
-      const response = await axiosReq("expert/GetKaryabiListByStatus?pageNumber=" + page + "&pageSize=" + row + "&karyabiTypeCo=" + filters.employmentType + "&vaziatCode=" + requestType + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate + "&reqType=" + filters.requestType + "&noeShakhsCo=" + filters.noeShakhsCo + "&search=" + filters.search, "get");
+      const response = await axiosReq("expert/GetKaryabiListByStatus?pageNumber=" + page + "&pageSize=" + row + "&karyabiTypeCo=" + filters.employmentType + "&vaziatCode=" + requestType + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate + "&reqType=" + filters.requestType + "&noeShakhsCo=" + filters.noeShakhsCo + "&search=" + filters.search + "&ostanCode=" +ostanCode , "get");
       console.log("Response from getTableData API:");
       console.log(response?.data?.data?.data)
 
@@ -280,25 +282,7 @@ const ProvencialInternalInitialReview = ({ isDakheli, mainRole }) => {
       console.error("❌ Error fetching alerts:", err);
     }
   };
-  // const getRequestStatusList = async (employmentTypeId) => {
-  //   if (!employmentTypeId) return;
-  //   try {
-  //     const res = await axiosReq(`baseInfo/GetVaziat/${employmentTypeId}`, "get");
-  //     if ((res?.status === 200 || res?.status === 204)) {
-  //       var prov = [];
-  //       res.data.data.forEach(item => {
 
-  //         prov.push({ id: item.code, name: item.desc1 })
-  //       });
-  //       setRequestStatusResData(prov);
-  //       console.log(res.data.data);
-  //     } else {
-  //       console.warn("Unexpected API structure:", res);
-  //     }
-  //   } catch (err) {
-  //     console.error("❌ Error fetching alerts:", err);
-  //   }
-  // };
 
   useEffect(() => {
     getTableData();
@@ -402,7 +386,23 @@ const ProvencialInternalInitialReview = ({ isDakheli, mainRole }) => {
     };
   });
 
-
+  const exportUrl = useMemo(() => {
+    return (
+      "expert/GetKaryabiListByStatus?karyabiTypeCo=" + filters.employmentType +
+      "&vaziatCode=" + requestType +
+      "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate +
+      "&reqType=" + filters.requestType + "&noeShakhsCo=" + filters.noeShakhsCo +
+      "&search=" + filters.search +
+      "&pageNumber=" + 1 +
+      "&pageSize=" + 100000
+    );
+  }, [
+    filters.employmentType, filters.requestStatus,
+    filters.fromDate, filters.toDate, filters.requestType,
+    filters.search, filters.noeShakhsCo,
+    page,
+    row,
+  ]);
   return (
     <div className="w-full px-[23px] pt-[57px] pb-[70px]">
       <div className="w-full rounded-[15px] bg-white px-[24px] pt-[30px] pb-[70px]">
@@ -420,7 +420,9 @@ const ProvencialInternalInitialReview = ({ isDakheli, mainRole }) => {
           <div className="w-full flex justify-between" >
             <p className="font-IRANYekanExtra text-lg">{statusTitle}</p>
             <div>
-              < MainButton label="گزارش‌گیری" icon={< Analysis color={"#86BBD8"} />} />
+              < MainButton label="گزارش‌گیری" icon={< Analysis color={"#86BBD8"} />} 
+                            onClick={() => setExcelOpen(true)} 
+              />
             </div>
           </div>
         </div>
@@ -498,6 +500,38 @@ const ProvencialInternalInitialReview = ({ isDakheli, mainRole }) => {
           }
         </div>
       </div>
+      {excelOpen && (
+        <MainModal
+          mid
+          setShowModal={setExcelOpen}
+          title="انتخاب ستون‌های خروجی اکسل"
+          text={
+            <ExportExcel
+              apiUrl={exportUrl}
+              columns={tableColumns1}
+              fileName="درخواستها.xlsx"
+              onClose={() => setExcelOpen(false)}
+              mapData={(apiData) =>
+                apiData.map((u, idx) => ({
+                  row: idx + 1,
+                  fullName: u.fullName,
+                  trackingCode: u.rahgiriCo,
+                  employmentType: u.karyabiType,
+                  requestType: u.requestType,
+                  personType: u.noeShakhsId === 1 ? "حقیقی" : u.noeShakhsId === 2 ? "حقوقی" : "",
+                  nationalCode: u.nationalCode,
+                  agencyName: u.karyabiName,
+                  city: u.shahrestanName,
+                  lastChangeDate: u.lastModifiedDate,
+                  remainingTime: u.leftDays,
+                  operation: u.idm,
+                }))
+              }
+            />
+          }
+        />
+
+      )}
     </div>
   )
 }

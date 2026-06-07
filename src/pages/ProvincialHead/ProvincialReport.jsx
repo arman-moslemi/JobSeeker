@@ -5,6 +5,7 @@ import Analysis from "../../assets/icons/UserIcon/Analysis";
 import { axiosReq } from "../../commons/axiosReq";
 import { OrbitProgress } from 'react-loading-indicators';
 import Info from '../../assets/icons/UserIcon/InfoTab';
+import ExportExcel from "../../components/Setad/ExcelExportModal";
 
 
 const tableColumns = [
@@ -55,6 +56,7 @@ const ProvincialReport = () => {
   const [tableLoading, setTableLoading] = useState(true);
   const [selectedStatus, setSelectedStatus] = useState("");
   const [viewInfoModal, setViewInfoModal] = useState(false);
+  const [excelOpen, setExcelOpen] = useState(false);
 
   const [filters, setFilters] = useState({
     nationalCode: "",
@@ -136,7 +138,16 @@ const ProvincialReport = () => {
       <div className='w-full flex justify-center'><div onClick={() => { setSelectedStatus(row.lastVaziat); setViewInfoModal(true); }} className='cursor-pointer'><Info /></div></div>
     ),
   }));
-
+ const exportUrl = useMemo(() => {
+    return (
+     "expert/GetEstelam?pageNumber=" + 1 +
+      "&pageSize=" + 100000 + "&nationalCode="+filters.nationalCode + "&rahgiriCode=" + filters.trackingCode +
+      "&karyabiName=" + filters.agencyName 
+      
+    );
+  }, [
+   filters.nationalCode , filters.trackingCode, filters.agencyName
+  ]);
 
   return (
     <div className="w-full px-[23px] pt-[57px] pb-[70px]">
@@ -151,7 +162,7 @@ const ProvincialReport = () => {
             <MainButton
               label="گزارش‌گیری"
               icon={<Analysis color={"#86BBD8"} />}
-              onClick={() => console.log("TODO: گزارش‌گیری")}
+              onClick={() => setExcelOpen(true)}
             />
           </div>
         </div>
@@ -209,6 +220,38 @@ const ProvincialReport = () => {
           }
         </div>
       </div>
+
+  {excelOpen && (
+        <MainModal
+          mid
+          setShowModal={setExcelOpen}
+          title="انتخاب ستون‌های خروجی اکسل"
+          text={
+            <ExportExcel
+              apiUrl={exportUrl}
+              columns={tableColumns}
+              fileName="گزارش.xlsx"
+              onClose={() => setExcelOpen(false)}
+              mapData={(apiData) =>
+                apiData.map((u, idx) => ({
+                  row: idx + 1,
+                  id: u.row ?? idx,
+          fullName: u.fullName,
+          trackingCode: u.rahgiriCode,
+          nationalCode: u.nationalCode,
+          agencyName: u.karyabiName,
+          city: u.shahrestanName,
+          karyabiType: u.karyabiType,
+          lastModidiedDate: u.lastModidiedDate,
+          lastVaziat: u.lastVaziat,
+                }))
+              }
+            />
+          }
+        />
+
+      )}
+
       {viewInfoModal && (
         <MainModal
           title={'آخرین وضعیت'}

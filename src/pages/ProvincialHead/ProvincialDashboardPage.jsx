@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Cookies from "universal-cookie";
 import { axiosReq } from "../../commons/axiosReq";
 import { OrbitProgress } from 'react-loading-indicators';
@@ -11,7 +11,8 @@ import Bell from "../../assets/icons/UserIcon/Bell";
 import Lock from "../../assets/icons/UserIcon/Lock";
 import moment from 'jalali-moment';
 
-import { MainNotificationPanel, DashboardTopBox, ProvincialHeadDashboardMainBox, MainButton, ProvincialDashboardChart, MainRequestCard, MainLogTable } from "../../components";
+import { MainNotificationPanel, DashboardTopBox, ProvincialHeadDashboardMainBox, MainButton, ProvincialDashboardChart, MainRequestCard, MainLogTable, MainModal } from "../../components";
+import ExportExcel from "../../components/Setad/ExcelExportModal";
 const notifications = [
     {
         id: 1,
@@ -80,6 +81,7 @@ const ProvincialDashboardPage = ({ mainRole }) => {
     const [data, setData] = useState(true);
     const [loading, setLoading] = useState(true);
     const [tableLoading, setTableLoading] = useState([]);
+    const [excelOpen, setExcelOpen] = useState(false);
     const [filters, setFilters] = useState({
         fromDate: "",
         toDate: "",
@@ -281,7 +283,21 @@ const ProvincialDashboardPage = ({ mainRole }) => {
             console.error("❌ Error fetching alerts:", err);
         }
     };
+    // const exportUrl = useMemo(() => {
+    //     return (
+    //         "expert/GetExpertDashboardChart?shahrestan=" + filters.city +
+    //         "&startDate=" + filters.fromDate +
+    //         "&endDate=" + filters.toDate +
+    //         "&pageNumber=" + 1 +
+    //         "&pageSize=" + 100000
+    //     );
+    // }, [
+    //     filters.employmentType, filters.requestStatus,
+    //     filters.fromDate, filters.toDate, filters.requestType,
+    //     filters.search, filters.noeShakhsCo,
 
+    // ]);
+  
     return (
         <div className="w-full pt-[32px] px-[23px]">
             <div className="w-full grid grid-cols-4 z940:grid-cols-2 xs:grid-cols-1 gap-6">
@@ -305,10 +321,10 @@ const ProvincialDashboardPage = ({ mainRole }) => {
                         } />}
 
                     title={mainRole === "setad" ? "گزارش نموداری کاریابی‌ها" : "گزارش نموداری کاریابی‌های استان"}
-                    buttonComponent={< MainButton label="گزارش‌گیری" icon={< Analysis color={
-                        "#86BBD8"
-                    } />
-                    } />}
+                    // buttonComponent={< MainButton label="گزارش‌گیری" icon={< Analysis color={
+                    //     "#86BBD8"
+                    // } />
+                    // } />}
                     mainComponent={< ProvincialDashboardChart mainRole={mainRole} updateFilter={updateFilter} provincesResData={provincesResData} filterss={filters} data={data} />} /></div>
             }
             {mainRole === "setad" ? null
@@ -356,6 +372,35 @@ const ProvincialDashboardPage = ({ mainRole }) => {
                 <div className="col-span-2 z940:col-span-5 h-full"><ProvincialHeadDashboardMainBox icon={<Lock />} title={'تاریخچه ورود به سامانه'} mainComponent={<MainLogTable data={adminLoginData} />} /></div>
 
             </div>
+            {/* {excelOpen && (
+                <MainModal
+                    mid
+                    setShowModal={setExcelOpen}
+                    title="انتخاب ستون‌های خروجی اکسل"
+                    text={
+                        <ExportExcel
+                            apiUrl={exportUrl}
+                            columns={columns}
+                            fileName="گزارش نظرات حراست.xlsx"
+                            onClose={() => setExcelOpen(false)}
+                            mapData={(apiData) =>
+                                apiData.map((x, idx) => ({
+                                    row: idx + 1,
+                                    id: x.row ?? idx,
+                                    karyabiTypeId: x.karyabiTypeId,
+                                    type: x.type,
+                                    total: x.total,
+                                    sodoor: x.sodoor,
+                                    tamdid: x.tamdid,
+                                    ebtal: x.ebtal,
+                                    laghv: x.laghv
+                                }))
+                            }
+                        />
+                    }
+                />
+
+            )} */}
         </div>
     )
 }

@@ -86,18 +86,20 @@ const SecuritySideBar = ({ setIsOpen, isOpen, mainRole }) => {
                                     کاریابی داخلی
                                 </Link>
                             </li>
-                            <li onClick={() => setIsOpen(false)}>
-                                <Link
-                                    to={mainRole === "daryayi" ? "/daryayi/external/dashboard" : "/security/external/dashboard"}
-                                    className={`text-[14px] font-IRANYekanMedium flex py-1 
-                                        ${isActive(mainRole === "daryayi" ? "/daryayi/external/dashboard" : "/security/external/dashboard")
-                                            ? "text-lightBlue"
-                                            : "text-white hover:text-lightBlue"
-                                        }`}
-                                >
-                                    کاریابی خارجی
-                                </Link>
-                            </li>
+                            {mainRole?.toLowerCase().trim() !== "daryayi" && (
+                                <li onClick={() => setIsOpen(false)}>
+                                    <Link
+                                        to={mainRole === "daryayi" ? "/daryayi/external/dashboard" : "/security/external/dashboard"}
+                                        className={`text-[14px] font-IRANYekanMedium flex py-1 
+                                            ${isActive(mainRole === "daryayi" ? "/daryayi/external/dashboard" : "/security/external/dashboard")
+                                                ? "text-lightBlue"
+                                                : "text-white hover:text-lightBlue"
+                                            }`}
+                                    >
+                                        کاریابی خارجی
+                                    </Link>
+                                </li>
+                            )}
                         </ul>
                     )}
                 </li>
@@ -116,7 +118,7 @@ const SecuritySideBar = ({ setIsOpen, isOpen, mainRole }) => {
                 </li> */}
 
 
-                <li onClick={() => setIsOpen(false)} className="w-full h-[56px] mb-2">
+                {/* <li onClick={() => setIsOpen(false)} className="w-full h-[56px] mb-2">
                     {isActive("/user/protests") ?
                         <Link to="/user/protests" className="w-full h-full flex justify-start items-center px-3 bg-lightBlue rounded-[15px]">
                             <ProtestsIcon color={"#33658A"} />
@@ -128,7 +130,7 @@ const SecuritySideBar = ({ setIsOpen, isOpen, mainRole }) => {
                             <p className="mr-[15px] text-[16px] text-white font-IRANYekanMedium hover:text-lightBlue">نظرسنجی</p>
                         </Link>
                     }
-                </li>
+                </li> */}
                 <li onClick={() => setIsOpen(false)} className="w-full h-[56px] mb-2">
                     {isActive("/user/documentation") ?
                         <Link to="/user/documentation" className="w-full h-full flex justify-start items-center px-3 bg-lightBlue rounded-[15px]">

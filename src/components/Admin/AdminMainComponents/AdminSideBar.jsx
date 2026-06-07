@@ -222,6 +222,19 @@ const AdminSideBar = ({ setIsOpen, isOpen }) => {
                         </Link>
                     }
                 </li> */}
+                 <li className="w-full h-[56px] mb-2">
+                    {isActive("/admin/support") ?
+                        <Link to="/admin/report" className="w-full h-full flex justify-start items-center px-3 bg-lightBlue rounded-[15px]">
+                            <LicensesIcon color={"#33658A"} />
+                            <p className="mr-[15px] text-[16px]  text-mainBlue font-IRANYekanExtra hover:text-darkBlue">تیکت ها</p>
+                        </Link>
+                        :
+                        <Link to="/admin/support" className="w-full h-full flex justify-start items-center px-3 bg-none rounded-[15px]">
+                            <LicensesIcon />
+                            <p className="mr-[15px] text-[16px] text-white font-IRANYekanMedium hover:text-lightBlue">تیکت ها</p>
+                        </Link>
+                    }
+                </li>
                 <li className="w-full h-[56px] mb-2">
                     {isActive("/admin/changePassword") ?
                         <Link to="/admin/changePassword" className="w-full h-full flex justify-start items-center px-3 bg-lightBlue rounded-[15px]">

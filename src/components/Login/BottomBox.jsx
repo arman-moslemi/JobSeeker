@@ -23,9 +23,9 @@ const BottomBox = ({ mode }) => {
     };
 
     return (
-        <div className={`${mode ? "bg-mainBlue" : "bg-[#15367B]"} h-[65px] px-[100px] py-[25px] grid  grid-cols-5 sticky bottom-0`}>
+        <div className={`${mode ? "bg-mainBlue" : "bg-[#15367B]"} h-[65px] px-[100px] lg:h-auto lg:px-[10px] py-[25px] grid  grid-cols-5 lg:grid-cols-3 sticky bottom-0`}>
             <span className="text-white text-[14px] font-IRANYekanMedium">
-                بازدید کل : {resData?.totalViews}
+               کاربران سامانه : {resData?.totalViews}
             </span>
             <span className="text-white text-[14px] text-center font-IRANYekanMedium">
                 آمار بازدید امروز : {resData?.todayViews}
@@ -33,10 +33,10 @@ const BottomBox = ({ mode }) => {
             <span className="text-white text-[14px] text-center font-IRANYekanMedium">
                 کاربران آنلاین : 1
             </span>
-            <span className="text-white text-[14px] text-center font-IRANYekanMedium">
+            <span className="text-white text-[14px] text-center font-IRANYekanMedium lg:mt-[20px]">
                 نمایش آی‌پی : {resData?.ip}
             </span>
-            <span className="text-white text-[14px] font-IRANYekanMedium text-left">
+            <span className="text-white text-[14px] font-IRANYekanMedium text-left lg:mt-[20px]">
                 مرورگر : {resData?.browser}
             </span>
         </div>

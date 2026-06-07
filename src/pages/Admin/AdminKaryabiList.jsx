@@ -433,10 +433,7 @@ const AdminKaryabiList = () => {
 
   return (
     <>
-      <MainHeader />
-      <div className="c550:hidden">
-        <LoginNavbar />
-      </div>
+   
 
       <div className="px-[25px] mb-4 py-[25px] w-[90%] mx-auto bg-white rounded-[10px]">
 
