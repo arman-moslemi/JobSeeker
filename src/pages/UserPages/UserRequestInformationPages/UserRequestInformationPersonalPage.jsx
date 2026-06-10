@@ -27,13 +27,13 @@ const tableColumns1 = [
         name: 'university',
         title: <div className='w-full flex justify-center'><p className='text-[18px] font-IRANYekanExtra'>دانشگاه</p></div>,
     },
-    {
-        name: 'date',
-        title: <div className='w-full flex justify-center'><p className='text-[18px] font-IRANYekanExtra'>تاریخ اخذ مدرک</p></div>,
-    },
+    // {
+    //     name: 'date',
+    //     title: <div className='w-full flex justify-center'><p className='text-[18px] font-IRANYekanExtra'>تاریخ اخذ مدرک</p></div>,
+    // },
     {
         name: 'Operation',
-        title: <div className='w-full flex justify-end pl-16'><p className='text-[18px] font-IRANYekanExtra'>عملیات</p></div>,
+        title: <div className='w-full flex justify-center '><p className='text-[18px] font-IRANYekanExtra'>عملیات</p></div>,
     },
 
 ];
@@ -176,14 +176,14 @@ const UserRequestInformationPersonalPage = () => {
         field: Yup.object().required("این فیلد الزامی است"),
         degree: Yup.object().required("این فیلد الزامی است"),
         university: Yup.string().required("این فیلد الزامی است"),
-        date: Yup.string().required("این فیلد الزامی است"),
+        // date: Yup.string().required("این فیلد الزامی است"),
     });
 
     const degreeTechnicalSchema = Yup.object({
         field: Yup.object().required("این فیلد الزامی است"),
         degree: Yup.object().required("این فیلد الزامی است"),
         university: Yup.string().required("این فیلد الزامی است"),
-        date: Yup.string().required("این فیلد الزامی است"),
+        // date: Yup.string().required("این فیلد الزامی است"),
     });
 
     const [userForm, setUserForm] = useState(
@@ -329,6 +329,11 @@ const UserRequestInformationPersonalPage = () => {
                     secure: window.location.protocol === "https:",
                     sameSite: "Strict",
                 });
+                cookies.set("userVaziatCo", res.data.data?.vaziatCo, {
+                    path: "/",
+                    secure: window.location.protocol === "https:",
+                    sameSite: "Strict",
+                });
                 window.dispatchEvent(new Event("rahgiriUpdated"));
                 console.log('ccccccc');
                 console.log(res.data.data?.rahgirico);
@@ -399,27 +404,63 @@ const UserRequestInformationPersonalPage = () => {
 
                 });
                 setResData(res.data.data);
-                const mappedUserDegrees = res.data.data?.madarek.map(item => ({
+                if (res.data.data?.vaziatCo === null) {
+                    const userDegreeRes = await axiosReq(
+                        "/g4b/CertificateInquiry",
+                        "post",
+                        {
+                            codemelli: res.data.data?.codeMelli
+                        }
+                    );
+
+                    const mappedUserDegrees =
+                        userDegreeRes?.data?.data?.map(item => ({
+                            idm: item.idm ?? 0,
+                            reshtehTahsiliId: item.reshtehTahsili?.id?.toString(),
+                            reshtehTitle: item.reshtehTahsili?.title,
+                            maghtaTahsiliId: item.maghtaTahsili?.id,
+                            maghtaTitle: item.maghtaTahsili?.title,
+                            universityName: item.universityName,
+                            date: moment(item.date, "M/D/YYYY")
+                                .locale("fa")
+                                .format("YYYY/MM/DD"),
+                            isMain: item.isMain,
+                        })) || [];
+
+                    setDegrees(mappedUserDegrees);
+
+                } else {
+
+                    const mappedUserDegrees = res.data.data?.madarek?.map(item => ({
+                        idm: item.idm ?? 0,
+                        reshtehTahsiliId: item.reshtehTahsili?.id?.toString(),
+                        reshtehTitle: item.reshtehTahsili?.title,
+                        maghtaTahsiliId: item.maghtaTahsili?.id,
+                        maghtaTitle: item.maghtaTahsili?.title,
+                        universityName: item.universityName,
+                        date: moment(item.date, "M/D/YYYY")
+                            .locale("fa")
+                            .format("YYYY/MM/DD"),
+                        isMain: item.isMain,
+                    })) || [];
+
+                    setDegrees(mappedUserDegrees);
+                }
+
+                // فقط یک بار
+                const mappedModirDegrees = res.data.data?.madarekModir?.map(item => ({
                     idm: item.idm ?? 0,
-                    reshtehTahsiliId: item.reshtehTahsili?.id.toString(),
+                    reshtehTahsiliId: item.reshtehTahsili?.id?.toString(),
                     reshtehTitle: item.reshtehTahsili?.title,
                     maghtaTahsiliId: item.maghtaTahsili?.id,
                     maghtaTitle: item.maghtaTahsili?.title,
                     universityName: item.universityName,
-                    date: moment(item.date, "M/D/YYYY").locale("fa").format("YYYY/MM/DD"),
+                    date: moment(item.date, "M/D/YYYY")
+                        .locale("fa")
+                        .format("YYYY/MM/DD"),
                     isMain: item.isMain,
-                }));
-                setDegrees(mappedUserDegrees);
-                const mappedModirDegrees = res.data.data?.madarekModir?.map(item => ({
-                    idm: item.idm ?? 0,
-                    reshtehTahsiliId: item.reshtehTahsili?.id.toString(),
-                    reshtehTitle: item.reshtehTahsili?.title,
-                    maghtaTahsiliId: item.maghtaTahsili?.id,
-                    maghtaTitle: item.maghtaTahsili?.title,
-                    universityName: item?.universityName,
-                    date: moment(item.date, "M/D/YYYY").locale("fa").format("YYYY/MM/DD"),
-                    isMain: item.isMain,
-                }));
+                })) || [];
+
                 setTechDegrees(mappedModirDegrees);
 
             } else {
@@ -433,6 +474,7 @@ const UserRequestInformationPersonalPage = () => {
             // console.log(err)
         }
     };
+    const isDisable = ![null, "D000", "K000", "D91", "K91"].includes(resData?.vaziatCo);
 
     const getData2 = async () => {
         try {
@@ -653,14 +695,14 @@ const UserRequestInformationPersonalPage = () => {
                 {item.universityName}
             </p>
         ),
-        date: (
-            <p className="text-[14px] font-IRANYekanMedium">
-                {item.date}
-            </p>
-        ),
+        // date: (
+        //     <p className="text-[14px] font-IRANYekanMedium">
+        //         {item.date}
+        //     </p>
+        // ),
         Operation: (
             <div className='flex justify-center pr-3'>
-                {item.isMain ?
+                {item.isMain || isDisable ?
                     <p>----</p>
                     :
                     <button onClick={() => handleDeleteDegree(index)} className="w-[40px] h-[40px] rounded-full bg-lightRed flex justify-center items-center">
@@ -727,6 +769,7 @@ const UserRequestInformationPersonalPage = () => {
         degreeTechnicalFormik.resetForm();
         // degreeTechnicalFormik.resetForm({ values: degreeTechnicalFormik.initialValues });
     };
+
     const tableData2 = techDegrees?.map((item, index) => ({
         fieldOfStudy: (
             <p className="text-[14px] font-IRANYekanMedium">
@@ -743,14 +786,14 @@ const UserRequestInformationPersonalPage = () => {
                 {item.universityName}
             </p>
         ),
-        date: (
-            <p className="text-[14px] font-IRANYekanMedium">
-                {item.date}
-            </p>
-        ),
+        // date: (
+        //     <p className="text-[14px] font-IRANYekanMedium">
+        //         {item.date}
+        //     </p>
+        // ),
         Operation: (
             <div className='flex justify-center pr-3'>
-                {item.isMain ?
+                {(item.isMain || isDisable) ?
                     <p>----</p>
                     :
                     <button onClick={() => handleDeleteTechDegree(index)} className="w-[40px] h-[40px] rounded-full bg-lightRed flex justify-center items-center">
@@ -864,7 +907,7 @@ const UserRequestInformationPersonalPage = () => {
                 reshtehTahsiliId: item.reshtehTahsiliId?.toString(),
                 maghtaTahsiliId: item.maghtaTahsiliId,
                 // date: item.date ? moment(item.date, "M/D/YYYY").locale("fa").format("YYYY/MM/DD") : "",
-                date: item.date,
+                // date: item.date,
                 universityName: item.universityName,
                 isMain: false
             })),
@@ -876,7 +919,7 @@ const UserRequestInformationPersonalPage = () => {
                     reshtehTahsiliId: item.reshtehTahsiliId?.toString(),
                     maghtaTahsiliId: item.maghtaTahsiliId,
                     // date: item.date ? moment(item.date, "M/D/YYYY").locale("fa").format("YYYY/MM/DD") : "",
-                    date: item.date,
+                    // date: item.date,
                     universityName: item.universityName,
                     isMain: false
                 })) : []
@@ -950,10 +993,17 @@ const UserRequestInformationPersonalPage = () => {
                         }
                     };
 
+
+
                     return (
 
                         <div className="py-[40px] px-[100px] z940:px-[25px] grid grid-cols-3 minxl:grid-cols-2 h800:grid-cols-1 gap-3">
                             <div className="col-span-1 mt-[25px]"><MainInput2 label={'نوع شخصیت'} value={resData?.userType} disable={true} /></div>
+                            {needModir ?
+                                <div className="col-span-1 mt-[25px]"><MainInput2 label={'نام شرکت'} value={resData?.companyName} disable={true} /></div>
+                                :
+                                null
+                            }
                             <div className="col-span-1 mt-[25px]"><MainInput2 label={'شماره تلفن همراه'} value={resData?.mobile} disable={true} /></div>
                             <div className="col-span-1 mt-[25px]">
                                 <MainInput2
@@ -963,6 +1013,7 @@ const UserRequestInformationPersonalPage = () => {
                                     // onBlur={() => setFieldTouched("email", true)}
                                     error={touched.email && errors.email}
                                     holder="ایمیل خود را وارد کنید"
+                                    disable={isDisable}
                                 />
                             </div>
                             <div className="col-span-1 mt-[25px]"><MainInput2 label={'نام'} value={resData?.name} disable={true} /></div>
@@ -975,7 +1026,8 @@ const UserRequestInformationPersonalPage = () => {
                                     onChange={e => setFieldValue("shenasname", e.target.value)}
                                     // onBlur={() => setFieldTouched("shenasname", true)}
                                     error={touched.shenasname && errors.shenasname}
-                                    holder={'مثلا 183'} />
+                                    holder={'مثلا 183'}
+                                    disable={isDisable} />
                             </div>
                             <div className="col-span-1 mt-[25px]"><MainInput2 label={'نام پدر'} value={resData?.fatherName} disable={true} /></div>
                             <div className="col-span-1 mt-[25px]"><MainInput2 label={'تاریخ تولد'} value={resData?.birthDate} disable={true} /></div>
@@ -987,6 +1039,7 @@ const UserRequestInformationPersonalPage = () => {
                                     text1={'مجرد'}
                                     text2={'متاهل'}
                                     value1={'single'}
+                                    disabled={isDisable}
                                     value2={'married'}
                                     smallBlack={true}
                                     selectedValue={values.maritalStatus}
@@ -1007,6 +1060,8 @@ const UserRequestInformationPersonalPage = () => {
                                     error={touched.religion && errors.religion}
                                     listItems={userReligionResData}
                                     listBoxHolder={'انتخاب کنید'}
+                                    disable={isDisable}
+
                                 />
                             </div>
                             <div className="col-span-1 mt-[25px]">
@@ -1024,13 +1079,13 @@ const UserRequestInformationPersonalPage = () => {
                                     error={touched.province && errors.province}
                                     listItems={userProvincesResData}
                                     listBoxHolder={'انتخاب کنید'}
-
+                                    disable={isDisable}
                                 />
                             </div>
                             <div className="col-span-1 mt-[25px]">
 
                                 <MainInput2
-                                    disable={!values?.province}
+                                    disable={!values?.province || isDisable}
                                     label={'محل صدور (شهرستان) *'}
                                     listBox={true}
                                     value={userCityResData?.find(c => c?.id == values?.city) || null}
@@ -1042,7 +1097,7 @@ const UserRequestInformationPersonalPage = () => {
                                 />
                             </div>
 
-                            {!openDegree && <div className="col-span-1 mt-[25px]">
+                            {(!openDegree && resData?.vaziatCo === null) && <div className="col-span-1 mt-[25px]">
                                 <div className="w-full">
                                     <p className=" text-[15px] font-IRANYekanBold mb-2">مدرک تحصیلی *</p>
                                     <button
@@ -1053,19 +1108,21 @@ const UserRequestInformationPersonalPage = () => {
                                     </button>
                                 </div>
                             </div>}
-                            {openDegree && <div className="col-span-3 minxl:col-span-2 h800:col-span-1 mt-[50px] px-[28px]">
+                            {(openDegree || isDisable) && <div className="col-span-3 minxl:col-span-2 h800:col-span-1 mt-[50px] px-[28px]">
                                 <div className='flex justify-between md:flex-col-reverse'>
                                     <p className="text-[18px] font-IRANYekanExtra mb-[11px]">لیست مدارک تحصیلی</p>
                                     <div className='md:w-full md:flex md:justify-end'>
-                                        <button
-                                            type="button"
-                                            onClick={() => setShowAddEducationalDegreeModal(true)}
-                                            className="h-[40px] md:w-[200px] px-[18px] rounded-[6px] mb-2 md:mb-3 bg-mainOrange shadow-mainBlueButtonShadow flex items-center justify-center"
-                                        >
-                                            <p className="text-[14px] text-white font-IRANYekanBold">
-                                                + افزودن مدرک تحصیلی
-                                            </p>
-                                        </button>
+                                        {!isDisable &&
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowAddEducationalDegreeModal(true)}
+                                                className="h-[40px] md:w-[200px] px-[18px] rounded-[6px] mb-2 md:mb-3 bg-mainOrange shadow-mainBlueButtonShadow flex items-center justify-center"
+                                            >
+                                                <p className="text-[14px] text-white font-IRANYekanBold">
+                                                    + افزودن مدرک تحصیلی
+                                                </p>
+                                            </button>
+                                        }
                                     </div>
                                 </div>
                                 <div className="w-full"><DashboardTable1 data={tableData} columns={tableColumns1} /></div>
@@ -1132,6 +1189,7 @@ const UserRequestInformationPersonalPage = () => {
                                             // onBlur={() => setFieldTouched("nationalCode", true)}
                                             error={touched.nationalCode && errors.nationalCode}
                                             holder={'مثلا 0020698547'}
+                                            disable={isDisable}
                                         />
                                     </div>
                                     <div className="col-span-1 mt-[25px]">
@@ -1142,6 +1200,7 @@ const UserRequestInformationPersonalPage = () => {
                                             onChange={e => setFieldValue("birthDay", e)}
                                             error={touched.birthDay && errors.birthDay}
                                             date={true}
+                                            disable={isDisable}
                                         />
                                     </div>
                                     <div className="col-span-1 mt-[25px]">
@@ -1152,6 +1211,7 @@ const UserRequestInformationPersonalPage = () => {
                                             // onBlur={() => setFieldTouched("email", true)}
                                             error={touched.email && errors.email}
                                             holder={'مثلا info@yahoo.com'}
+                                            disable={isDisable}
                                         />
                                     </div>
                                     <div className="col-span-1 mt-[25px]">
@@ -1167,6 +1227,7 @@ const UserRequestInformationPersonalPage = () => {
                                             onChange={val => setFieldValue("maritalStatus", val)}
                                             // onBlur={() => setFieldTouched("maritalStatus", true)}
                                             error={touched.maritalStatus && errors.maritalStatus}
+                                            disabled={isDisable}
                                         />
                                     </div>
                                     <div className="col-span-1 mt-[25px]">
@@ -1181,6 +1242,7 @@ const UserRequestInformationPersonalPage = () => {
                                             error={touched.religion && errors.religion}
                                             listItems={techReligionResData}
                                             listBoxHolder={'انتخاب کنید'}
+                                            disable={isDisable}
                                         />
                                     </div>
                                     <div className="col-span-1 mt-[25px]">
@@ -1199,11 +1261,13 @@ const UserRequestInformationPersonalPage = () => {
                                             error={touched.province && errors.province}
                                             listItems={techProvincesResData}
                                             listBoxHolder={'انتخاب کنید'}
+                                            disable={isDisable}
                                         />
                                     </div>
                                     <div className="col-span-1 mt-[25px]">
                                         <MainInput2
                                             // disable={!values.province?.id}
+                                            disable={!values?.province || isDisable}
                                             label={'محل صدور (شهرستان) *'}
                                             listBox={true}
                                             value={techCityResData?.find(c => c?.id == values?.city) || null}
@@ -1222,7 +1286,10 @@ const UserRequestInformationPersonalPage = () => {
                                             onChange={e => setFieldValue("shenasname", e.target.value)}
                                             // onBlur={() => setFieldTouched("shenasname", true)}
                                             error={touched.shenasname && errors.shenasname}
-                                            holder={'مثلا 183'} />
+                                            holder={'مثلا 183'}
+                                            disable={isDisable}
+                                        />
+
                                     </div>
                                     <div className="col-span-1 mt-[25px]">
                                         <MainInput2
@@ -1232,9 +1299,10 @@ const UserRequestInformationPersonalPage = () => {
                                             // onBlur={() => setFieldTouched("mobile", true)}
                                             error={touched.mobile && errors.mobile}
                                             holder={'مثلا 09120869362'}
+                                            disable={isDisable}
                                         />
                                     </div>
-                                    {!openDegreeRepresentative && <div className="col-span-1 mt-[25px]">
+                                    {(!openDegreeRepresentative && resData?.vaziatCo === null) && <div className="col-span-1 mt-[25px]">
                                         <div className="w-full">
                                             <p className=" text-[15px] font-IRANYekanBold mb-2">مدرک تحصیلی *</p>
                                             <button onClick={handleTechDegreeCheck} className="w-full h-[40px] bg-mainOrange shadow-mainBlueButtonShadow rounded-[5px] flex justify-center items-center">
@@ -1242,19 +1310,21 @@ const UserRequestInformationPersonalPage = () => {
                                             </button>
                                         </div>
                                     </div>}
-                                    {openDegreeRepresentative && <div className="col-span-3 minxl:col-span-2 h800:col-span-1 mt-[50px] px-[28px]">
+                                    {(openDegreeRepresentative || isDisable) && <div className="col-span-3 minxl:col-span-2 h800:col-span-1 mt-[50px] px-[28px]">
                                         <div className='flex justify-between md:flex-col-reverse'>
-                                            <p className="text-[18px] font-IRANYekanExtra mb-[11px]">لیست مدارک تحصیلی</p>
+                                            <p className="text-[18px] font-IRANYekanExtra mb-[11px]">لیست مدارک تحصیلی مدیر</p>
                                             <div className='md:w-full md:flex md:justify-end'>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setShowAddManagerEducationalDegreeModal(true)}
-                                                    className="h-[40px] md:w-[200px] px-[18px] rounded-[6px] mb-2 md:mb-3 bg-mainOrange shadow-mainBlueButtonShadow flex items-center justify-center"
-                                                >
-                                                    <p className="text-[14px] text-white font-IRANYekanBold">
-                                                        + افزودن مدرک تحصیلی
-                                                    </p>
-                                                </button>
+                                                {!isDisable &&
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setShowAddManagerEducationalDegreeModal(true)}
+                                                        className="h-[40px] md:w-[200px] px-[18px] rounded-[6px] mb-2 md:mb-3 bg-mainOrange shadow-mainBlueButtonShadow flex items-center justify-center"
+                                                    >
+                                                        <p className="text-[14px] text-white font-IRANYekanBold">
+                                                            + افزودن مدرک تحصیلی
+                                                        </p>
+                                                    </button>
+                                                }
                                             </div>
                                         </div>
                                         <div className="w-full"><DashboardTable1 data={tableData2} columns={tableColumns1} /></div>
@@ -1269,12 +1339,22 @@ const UserRequestInformationPersonalPage = () => {
 
                 </div>}
                 <div className="mt-[22px] pl-8 w-full flex justify-end">
-                    <div>
-                        {((technicalRepresentativeDefinition && needModir) || !needModir) && <button onClick={submitAll} className="h-[48px] py-[9px] px-[22px] flex justify-center items-center rounded-[5px] shadow-mainBlueButtonShadow bg-mainBlue">
-                            <p className="text-[18px] text-white font-IRANYekanExtra">ثبت و رفتن به گام بعدی</p>
-                        </button>}
-                        <p className='text-darkRed font-IRANYekanBold pt-2'>{backError}</p>
-                    </div>
+                    {isDisable ?
+                        <div>
+                            <button onClick={() => navigate("/user/requestInformation/additional")} className="h-[48px] py-[9px] px-[22px] flex justify-center items-center rounded-[5px] shadow-mainBlueButtonShadow bg-mainBlue">
+                                <p className="text-[18px] text-white font-IRANYekanExtra">گام بعدی</p>
+                            </button>
+
+                        </div>
+                        :
+
+                        <div>
+                            {((technicalRepresentativeDefinition && needModir) || !needModir) && <button onClick={submitAll} className="h-[48px] py-[9px] px-[22px] flex justify-center items-center rounded-[5px] shadow-mainBlueButtonShadow bg-mainBlue">
+                                <p className="text-[18px] text-white font-IRANYekanExtra">ثبت و رفتن به گام بعدی</p>
+                            </button>}
+                            <p className='text-darkRed font-IRANYekanBold pt-2'>{backError}</p>
+                        </div>
+                    }
 
                 </div>
 
@@ -1328,7 +1408,7 @@ const UserRequestInformationPersonalPage = () => {
                                     listBoxHolder={'انتخاب کنید'}
                                 />
                             </div>
-                            <div className="col-span-5 sm:col-span-12 mt-[20px]">
+                            <div className="col-span-6 sm:col-span-12 mt-[20px]">
                                 <MainInput2
                                     label={'دانشگاه *'}
                                     value={degreeFormik.values.university}
@@ -1337,7 +1417,7 @@ const UserRequestInformationPersonalPage = () => {
                                     error={degreeFormik.touched.university && degreeFormik.errors.university}
                                     holder={'دانشگاه'} />
                             </div>
-                            <div className="col-span-5 sm:col-span-8 mt-[20px]">
+                            {/* <div className="col-span-5 sm:col-span-8 mt-[20px]">
                                 <MainInput2
                                     label={'تاریخ اخذ مدرک *'}
                                     value={degreeFormik.values.date}
@@ -1345,7 +1425,7 @@ const UserRequestInformationPersonalPage = () => {
                                     error={degreeFormik.touched.date && degreeFormik.errors.date}
                                     date={true}
                                 />
-                            </div>
+                            </div> */}
                             <div className='col-span-2 sm:col-span-4 mt-[20px] flex justify-center items-end'>
                                 <button onClick={handleAddDegree} className={`w-full h-[40px] ${(degreeFormik.touched.university && degreeFormik.errors.university) || (degreeFormik.touched.date && degreeFormik.errors.date) ? 'mb-[22px]' : 'mb-0'}  rounded-md bg-mainOrange flex justify-center items-center text-[18px] text-white font-IRANYekanBold`}>+ افزودن</button>
                             </div>
@@ -1414,7 +1494,7 @@ const UserRequestInformationPersonalPage = () => {
                                     listBoxHolder={'انتخاب کنید'}
                                 />
                             </div>
-                            <div className="col-span-5 mt-[20px]">
+                            <div className="col-span-6 mt-[20px]">
                                 <MainInput2
                                     label={'دانشگاه *'}
                                     value={degreeTechnicalFormik.values.university}
@@ -1423,7 +1503,7 @@ const UserRequestInformationPersonalPage = () => {
                                     error={degreeTechnicalFormik.touched.university && degreeTechnicalFormik.errors.university}
                                     holder={'دانشگاه'} />
                             </div>
-                            <div className="col-span-5 mt-[20px]">
+                            {/* <div className="col-span-5 mt-[20px]">
                                 <MainInput2
                                     label={'تاریخ اخذ مدرک *'}
                                     value={degreeTechnicalFormik.values.date}
@@ -1431,7 +1511,7 @@ const UserRequestInformationPersonalPage = () => {
                                     error={degreeTechnicalFormik.touched.date && degreeTechnicalFormik.errors.date}
                                     date={true}
                                 />
-                            </div>
+                            </div> */}
                             <div className='col-span-2 mt-[20px] flex justify-center items-end'>
                                 <button onClick={handleAddDegreeTechnical} className={`w-full h-[40px] ${(degreeTechnicalFormik.touched.university && degreeTechnicalFormik.errors.university) || (degreeTechnicalFormik.touched.date && degreeTechnicalFormik.errors.date) ? 'mb-[22px]' : 'mb-0'}  rounded-md bg-mainOrange flex justify-center items-center text-[18px] text-white font-IRANYekanBold`}>+ افزودن</button>
                             </div>

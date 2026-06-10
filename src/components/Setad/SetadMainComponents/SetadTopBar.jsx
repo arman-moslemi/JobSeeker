@@ -51,6 +51,7 @@ const SetadTopBar = ({ setIsOpen }) => {
                 {isActive("/setad/signList") && (<p className="text-[18px] font-IRANYekanExtra">بارگذاری امضا مدیرکل استان‌ها</p>)}
                 {isActive("/setad/staticalReport") && (<p className="text-[18px] font-IRANYekanExtra">گزارشات آماری استانی</p>)}
                 {isActive("/setad/detailReport") && (<p className="text-[18px] font-IRANYekanExtra">گزارشات جزئیات پرونده‌ها</p>)}
+                {isActive("/setad/report") && (<p className="text-[18px] font-IRANYekanExtra">استعلام</p>)}
                 {isActive("/setad/message") && (<p className="text-[18px] font-IRANYekanExtra">لیست پیام‌های ارسالی</p>)}
                 {isActive("/setad/changepassword") && (<p className="text-[18px] font-IRANYekanExtra">تغییر رمزعبور</p>)}
             </div>

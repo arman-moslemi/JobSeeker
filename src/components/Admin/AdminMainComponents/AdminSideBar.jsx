@@ -22,6 +22,7 @@ const AdminSideBar = ({ setIsOpen, isOpen }) => {
     ]
     const [openRequests, setOpenRequests] = useState(false);
     const [openRequests2, setOpenRequests2] = useState(false);
+    const [openRequests3, setOpenRequests3] = useState(false);
     const [openOldRequests, setOpenOldRequests] = useState(false);
     const isRequestsActive = requestsPaths.includes(location.pathname);
 
@@ -183,18 +184,71 @@ const AdminSideBar = ({ setIsOpen, isOpen }) => {
                         </Link>
                     }
                 </li> */}
-                <li className="w-full h-[56px] mb-2">
-                    {isActive("/admin/report") ?
-                        <Link to="/admin/report" className="w-full h-full flex justify-start items-center px-3 bg-lightBlue rounded-[15px]">
-                            <LicensesIcon color={"#33658A"} />
-                            <p className="mr-[15px] text-[16px]  text-mainBlue font-IRANYekanExtra hover:text-darkBlue">گزارشات و استعلام</p>
-                        </Link>
-                        :
-                        <Link to="/admin/report" className="w-full h-full flex justify-start items-center px-3 bg-none rounded-[15px]">
-                            <LicensesIcon />
-                            <p className="mr-[15px] text-[16px] text-white font-IRANYekanMedium hover:text-lightBlue">گزارشات و استعلام</p>
-                        </Link>
-                    }
+                <li className="w-full mb-2">
+                    <button
+                        onClick={() => setOpenRequests3(!openRequests3)}
+                        className={`w-full h-[56px] flex items-center justify-between px-3 rounded-[15px] 
+                        ${(openRequests3 || isRequestsActive) ? "bg-lightBlue" : ""}`}
+                    >
+                        <div className="flex items-center">
+                            <Analysis color={(openRequests3 || isRequestsActive) ? "#33658A" : "#86BBD8"} />
+                            <p
+                                className={`mr-[15px] text-[16px]  
+                                ${(openRequests3 || isRequestsActive)
+                                        ? "text-mainBlue font-IRANYekanExtra"
+                                        : "text-white font-IRANYekanMedium"
+                                    }`}
+                            >
+                                گزارشات و استعلام
+                            </p>
+                        </div>
+
+                        <BlueDown
+                            className={`w-4 h-4 duration-300 ${(openRequests3 || isRequestsActive) ? "rotate-180" : ""}`}
+                            color={`${(openRequests3 || isRequestsActive) ? "#2F4858 " : "#86BBD8"}`}
+                        />
+                    </button>
+
+                    {(openRequests3 || isRequestsActive) && (
+                        <ul className="mt-2 mr-10 flex flex-col pr-[30px] gap-1 transition-all">
+                            <li onClick={() => setIsOpen(false)}>
+                                <Link
+                                    to="/admin/staticalReport"
+                                    className={`text-[14px] font-IRANYekanMedium flex py-1 
+                                        ${isActive("/admin/staticalReport")
+                                            ? "text-lightBlue"
+                                            : "text-white "
+                                        }`}
+                                >
+                                    گزارشات آماری استانی
+                                </Link>
+                            </li>
+                            <li onClick={() => setIsOpen(false)}>
+                                <Link
+                                    to="/admin/detailReport"
+                                    className={`text-[14px] font-IRANYekanMedium flex py-1 
+                                        ${isActive("/admin/detailReport")
+                                            ? "text-lightBlue"
+                                            : "text-white "
+                                        }`}
+                                >
+                                    گزارشات جزئیات پرونده‌ها
+                                </Link>
+                            </li>
+                            <li onClick={() => setIsOpen(false)}>
+                                <Link
+                                    to="/admin/report"
+                                    className={`text-[14px] font-IRANYekanMedium flex py-1 
+                                        ${isActive("/admin/report")
+                                            ? "text-lightBlue"
+                                            : "text-white"
+                                        }`}
+                                >
+                                    استعلام
+                                </Link>
+                            </li>
+                        </ul>
+                    )}
                 </li>
                 {/* <li className="w-full h-[56px] mb-2">
                     {isActive("/admin/increaseTime") ?

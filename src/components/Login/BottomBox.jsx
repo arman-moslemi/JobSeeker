@@ -1,12 +1,21 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { axiosReq } from "../../commons/axiosReq";
+import Cookies from "universal-cookie";
 
-const BottomBox = ({ mode }) => {
+const BottomBox = ({ mode, getFromCookie }) => {
 
     const [resData, setResData] = useState(null);
 
+
     useEffect(() => {
-        getFooterProps();
+        console.log(getFromCookie);
+        if (getFromCookie) {
+            const cookies = new Cookies();
+            const data = cookies.get("FooterData");
+            setResData(data ?? null);
+        } else {
+            getFooterProps();
+        }
     }, []);
 
     const getFooterProps = async () => {
@@ -22,10 +31,11 @@ const BottomBox = ({ mode }) => {
         }
     };
 
+
     return (
         <div className={`${mode ? "bg-mainBlue" : "bg-[#15367B]"} h-[65px] px-[100px] lg:h-auto lg:px-[10px] py-[25px] grid  grid-cols-5 lg:grid-cols-3 sticky bottom-0`}>
             <span className="text-white text-[14px] font-IRANYekanMedium">
-               کاربران سامانه : {resData?.totalViews}
+                کاربران سامانه : {resData?.totalViews}
             </span>
             <span className="text-white text-[14px] text-center font-IRANYekanMedium">
                 آمار بازدید امروز : {resData?.todayViews}

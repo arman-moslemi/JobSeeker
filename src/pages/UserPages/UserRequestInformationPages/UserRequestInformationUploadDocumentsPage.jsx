@@ -13,6 +13,8 @@ import { axiosReq } from "../../../commons/axiosReq";
 import { Formik, useFormik, validateYupSchema } from "formik";
 import Cookies from 'universal-cookie';
 import { apiUrl } from '../../../commons/inFormTypes';
+import Info from '../../../assets/icons/UserIcon/Info';
+import samplePdf from "../../../files/dasturAmalDaryayi.docx";
 
 
 const list1 = [
@@ -116,9 +118,11 @@ const UserRequestInformationUploadDocumentsPage = () => {
     const [fileData, setFileData] = useState(null);
     const [karyabiType, setKaryabiType] = useState(null);
     const [loading, setLoading] = useState(false);
+    const [getloading, setGetloading] = useState(false);
     const [editable, setEditable] = useState(true);
     const [signPreview, setSignPreview] = useState("");
     const [showPicModal, setShowPicModal] = useState(false);
+    const [userKaryabiType, setUserKaryabiType] = useState("");
 
     const mainListFormikRef = React.useRef(null);
 
@@ -140,12 +144,18 @@ const UserRequestInformationUploadDocumentsPage = () => {
     });
 
     useEffect(() => {
+        const cookies = new Cookies();
+        setUserKaryabiType(cookies.get("userKaryabiType"));
+    }, []);
+
+    useEffect(() => {
         getFileList();
     }, []);
 
     useEffect(() => {
         const fetchInitialData = async () => {
             try {
+                setGetloading(true);
                 const url = `request/file/${savedView}`;
                 const res = await axiosReq(url, "get");
 
@@ -160,6 +170,7 @@ const UserRequestInformationUploadDocumentsPage = () => {
                         setIsFile(false);
                     }
                     setEditable(res.data?.data?.isEditable)
+                    setGetloading(false);
 
                 }
             } catch (error) {
@@ -172,6 +183,7 @@ const UserRequestInformationUploadDocumentsPage = () => {
 
     const getFileList = async () => {
         try {
+            setGetloading(true);
             const res = await axiosReq(`request/file/${savedView}`, "get");
 
             if (res?.status === 200 || res?.status === 204) {
@@ -198,6 +210,7 @@ const UserRequestInformationUploadDocumentsPage = () => {
                 setFileResData(remaining);
 
                 setIsFile(data.existingUploaded?.length > 0);
+                setGetloading(false);
 
             }
         } catch (err) {
@@ -227,31 +240,31 @@ const UserRequestInformationUploadDocumentsPage = () => {
             setLoading(false);
         }
     };
-const downloadBase64File = (base64Data, fileName) => {
-  const byteCharacters = atob(base64Data);
-  const byteNumbers = new Array(byteCharacters.length);
+    const downloadBase64File = (base64Data, fileName) => {
+        const byteCharacters = atob(base64Data);
+        const byteNumbers = new Array(byteCharacters.length);
 
-  for (let i = 0; i < byteCharacters.length; i++) {
-    byteNumbers[i] = byteCharacters.charCodeAt(i);
-  }
+        for (let i = 0; i < byteCharacters.length; i++) {
+            byteNumbers[i] = byteCharacters.charCodeAt(i);
+        }
 
-  const byteArray = new Uint8Array(byteNumbers);
-  const blob = new Blob([byteArray], {
-    type: "application/pdf",
-  });
+        const byteArray = new Uint8Array(byteNumbers);
+        const blob = new Blob([byteArray], {
+            type: "application/pdf",
+        });
 
-  const url = window.URL.createObjectURL(blob);
+        const url = window.URL.createObjectURL(blob);
 
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = fileName;
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = fileName;
 
-  document.body.appendChild(link);
-  link.click();
+        document.body.appendChild(link);
+        link.click();
 
-  document.body.removeChild(link);
-  window.URL.revokeObjectURL(url);
-};
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
+    };
 
     // const handleFinalSubmit = async () => {
     //     try {
@@ -305,12 +318,12 @@ const downloadBase64File = (base64Data, fileName) => {
 
             Operation: (
                 <div className="flex justify-end items-center pl-[46px]">
-                    <button onClick={() => {item?.fileBase?downloadBase64File(item?.fileBase,item.fileName)  : handleDownload(item.fileName); }} className="w-[30px] h-[30px] rounded-full bg-lightBlue flex justify-center items-center ml-[6px]">
+                    <button onClick={() => { item?.fileBase ? downloadBase64File(item?.fileBase, item.fileName) : handleDownload(item.fileName); }} className="w-[30px] h-[30px] rounded-full bg-lightBlue flex justify-center items-center ml-[6px]">
                         <Download />
                     </button>
 
-                    <button  onClick={() => {item?.fileBase?setSignPreview("data:image/{"+item.fileName+"};base64,"+item?.fileBase):loadSignatureImage(item.fileName); setShowPicModal(true); }} className="w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center">
-                        <Eye  color={'#F6AE2D'} />
+                    <button onClick={() => { item?.fileBase ? setSignPreview("data:image/{" + item.fileName + "};base64," + item?.fileBase) : loadSignatureImage(item.fileName); setShowPicModal(true); }} className="w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center">
+                        <Eye color={'#F6AE2D'} />
                     </button>
                 </div>
             ),
@@ -456,6 +469,12 @@ const downloadBase64File = (base64Data, fileName) => {
 
                     return (
                         <div className="w-full pb-[40px] pt-[40px] px-[100px] z940:px-[25px]">
+                            {userKaryabiType === 4 ?
+                                <div className="col-span-3 flex items-center">
+                                    <a href={samplePdf} download className="font-IRANYekanBold text-mainBlue mr-1 cursor-pointer">دانلود کاربرگ دستورالعمل کاریابی دریایی</a>
+                                </div>
+                                : null
+                            }
                             {!protest && editable && <p className="w-full text-[18px] font-IRANYekanExtra mb-[35px]">با توجه به نوع درخواست شما بارگذاری تمامی مدارک داخل لیست زیر اجباری است. ابتدا نوع فایل را  انتخاب کرده سپس فایل خود را آپلود کنید و بعد از هر آپلود دکمه ثبت را بزنید.</p>}
                             {protest && <div className='w-full bg-darkRed rounded-[10px] shadow-mainBlueButtonShadow p-[14px]'><p className="text-[15px] font-IRANYekanBold text-white">عکس پرسنلی بارگذاری شده وضوح و کیفیت کافی را ندارد لطفا آن را مجددا بارگذاری نمایید .</p></div>}
 
@@ -492,20 +511,22 @@ const downloadBase64File = (base64Data, fileName) => {
                                 {isFile &&
                                     <div className="col-span-3 mt-[50px] ">
                                         <p className="text-[18px] font-IRANYekanExtra mb-[11px] px-[28px]">مدارک و مستندات بارگذاری شده</p>
-                                        <div className="w-full px-[28px]"><DashboardTable1 data={tableData1} columns={tableColumns1} /></div>
+                                        <div className="w-full px-[28px]"><DashboardTable1 data={tableData1} columns={tableColumns1} loading={getloading} /></div>
                                         {!protest && <div className='w-full mt-10 flex justify-end items-center'>
-                                            <button onClick={() => navigate("/user/requestInformation/employment")} className='h-[48px] px-[26px] rounded-[5px] bg-lightBlue shadow-mainBlueButtonShadow ml-2'>
+                                            <button onClick={() => navigate("/user/requestInformation/form")} className='h-[48px] px-[26px] rounded-[5px] bg-lightBlue shadow-mainBlueButtonShadow ml-2'>
                                                 <p className='text-[18px] text-white font-IRANYekanExtra'>گام قبلی</p>
                                             </button>
-                                            <button
-                                                onClick={handleFinalSubmit}
-                                                disabled={loading}
-                                                className={`h-[48px] px-[26px] rounded-[5px] bg-mainBlue shadow-mainBlueButtonShadow`}
-                                            >
-                                                <p className='text-[18px] text-white font-IRANYekanExtra'>
-                                                    {loading ? "در حال ثبت..." : "ثبت نهایی"}
-                                                </p>
-                                            </button>
+                                            {editable ?
+                                                <button
+                                                    onClick={handleFinalSubmit}
+                                                    disabled={loading}
+                                                    className={`h-[48px] px-[26px] rounded-[5px] bg-mainBlue shadow-mainBlueButtonShadow`}
+                                                >
+                                                    <p className='text-[18px] text-white font-IRANYekanExtra'>
+                                                        {loading ? "در حال ثبت..." : "ثبت نهایی"}
+                                                    </p>
+                                                </button>
+                                                : null}
 
                                         </div>
                                         }
@@ -612,7 +633,7 @@ const downloadBase64File = (base64Data, fileName) => {
                             <p className='text-[18px] text-white font-IRANYekanExtra'>ثبت اعتراض</p>
                         </button>
                     </div>
-                    <div className="w-full mt-5"><DashboardTable1 data={tableData2} columns={tableColumns2} /></div>
+                    <div className="w-full mt-5"><DashboardTable1 data={tableData2} columns={tableColumns2} loading={getloading} /></div>
 
                 </div>
             }

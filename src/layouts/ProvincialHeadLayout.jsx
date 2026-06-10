@@ -35,7 +35,7 @@ const ProvincialHeadLayout = () => {
                     <div className="flex-grow pb-10">
                         <Outlet />
                     </div>
-                    <BottomBox mode={true} />
+                    <BottomBox mode={true} getFromCookie={true} />
                 </div>
             </div>
         </>

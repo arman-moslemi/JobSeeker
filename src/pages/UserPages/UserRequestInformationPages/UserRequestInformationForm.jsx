@@ -1,12 +1,14 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { MainInput2 } from "../../../components";
 import { axiosReq } from "../../../commons/axiosReq";
 import * as Yup from "yup";
 import { useFormik } from "formik";
 import { useNavigate } from "react-router-dom";
+import Cookies from "universal-cookie";
 
 const UserRequestInformationForm = () => {
   const navigate = useNavigate();
+  const [userVaziatCoo, setUserVaziatCoo] = useState("");
 
   const getCookie = (name) => {
     const value = `; ${document.cookie}`;
@@ -80,6 +82,13 @@ const UserRequestInformationForm = () => {
   });
 
   useEffect(() => {
+    const cookies = new Cookies();
+    setUserVaziatCoo(cookies.get("userVaziatCo"));
+  }, []);
+
+  const isDisable = ![null, "D000", "K000", "D91", "K91"].includes(userVaziatCoo);
+
+  useEffect(() => {
     const fetchInitialData = async () => {
       try {
         const url = `request/des/${savedView}`;
@@ -120,7 +129,8 @@ const UserRequestInformationForm = () => {
             به طور خلاصه بیان کنید.*
           </p>
           <MainInput2
-            longText={true}
+            longText={true && !isDisable}
+            longTextDisable={isDisable}
             value={mainListFormik.values.q01}
             onChange={e => mainListFormik.setFieldValue("q01", e.target.value)}
             onBlur={() => mainListFormik.setFieldTouched("q01", true)}
@@ -136,7 +146,8 @@ const UserRequestInformationForm = () => {
             بیان نمایید.*
           </p>
           <MainInput2
-            longText={true}
+            longText={true && !isDisable}
+            longTextDisable={isDisable}
             value={mainListFormik.values.q02}
             onChange={e => mainListFormik.setFieldValue("q02", e.target.value)}
             onBlur={() => mainListFormik.setFieldTouched("q02", true)}
@@ -152,7 +163,8 @@ const UserRequestInformationForm = () => {
             ارائه نمایید.*
           </p>
           <MainInput2
-            longText={true}
+            longText={true && !isDisable}
+            longTextDisable={isDisable}
             value={mainListFormik.values.q03}
             onChange={e => mainListFormik.setFieldValue("q03", e.target.value)}
             onBlur={() => mainListFormik.setFieldTouched("q03", true)}
@@ -168,7 +180,8 @@ const UserRequestInformationForm = () => {
             دربرگیرنده چه مواردی می‌باشد؟ *
           </p>
           <MainInput2
-            longText={true}
+            longText={true && !isDisable}
+            longTextDisable={isDisable}
             value={mainListFormik.values.q04}
             onChange={e => mainListFormik.setFieldValue("q04", e.target.value)}
             onBlur={() => mainListFormik.setFieldTouched("q04", true)}
@@ -184,7 +197,8 @@ const UserRequestInformationForm = () => {
             بکارگماری و اعزام نیروی کار به کشور هدف چیست؟ *
           </p>
           <MainInput2
-            longText={true}
+            longText={true && !isDisable}
+            longTextDisable={isDisable}
             value={mainListFormik.values.q05}
             onChange={e => mainListFormik.setFieldValue("q05", e.target.value)}
             onBlur={() => mainListFormik.setFieldTouched("q05", true)}
@@ -200,7 +214,8 @@ const UserRequestInformationForm = () => {
             دانش‌آموختگان وجود دارد؟ توضیح دهید.*
           </p>
           <MainInput2
-            longText={true}
+            longText={true && !isDisable}
+            longTextDisable={isDisable}
             value={mainListFormik.values.q06}
             onChange={e => mainListFormik.setFieldValue("q06", e.target.value)}
             onBlur={() => mainListFormik.setFieldTouched("q06", true)}
@@ -216,7 +231,8 @@ const UserRequestInformationForm = () => {
             چیست؟ *
           </p>
           <MainInput2
-            longText={true}
+            longText={true && !isDisable}
+            longTextDisable={isDisable}
             value={mainListFormik.values.q07}
             onChange={e => mainListFormik.setFieldValue("q07", e.target.value)}
             onBlur={() => mainListFormik.setFieldTouched("q07", true)}
@@ -232,7 +248,8 @@ const UserRequestInformationForm = () => {
             سالانه چند نفر است و در چه رسته‌های شغلی می‌باشد؟ *
           </p>
           <MainInput2
-            longText={true}
+            longText={true && !isDisable}
+            longTextDisable={isDisable}
             value={mainListFormik.values.q08}
             onChange={e => mainListFormik.setFieldValue("q08", e.target.value)}
             onBlur={() => mainListFormik.setFieldTouched("q08", true)}
@@ -248,7 +265,8 @@ const UserRequestInformationForm = () => {
             recruitment agencies.*
           </p>
           <MainInput2
-            longText={true}
+            longText={true && !isDisable}
+            longTextDisable={isDisable}
             value={mainListFormik.values.q09}
             onChange={e => mainListFormik.setFieldValue("q09", e.target.value)}
             onBlur={() => mainListFormik.setFieldTouched("q09", true)}
@@ -264,7 +282,8 @@ const UserRequestInformationForm = () => {
             destination country you are familiar with.*
           </p>
           <MainInput2
-            longText={true}
+            longText={true && !isDisable}
+            longTextDisable={isDisable}
             value={mainListFormik.values.q10}
             onChange={e => mainListFormik.setFieldValue("q10", e.target.value)}
             onBlur={() => mainListFormik.setFieldTouched("q10", true)}
@@ -280,7 +299,8 @@ const UserRequestInformationForm = () => {
             abroad? *
           </p>
           <MainInput2
-            longText={true}
+            longText={true && !isDisable}
+            longTextDisable={isDisable}
             value={mainListFormik.values.q11}
             onChange={e => mainListFormik.setFieldValue("q11", e.target.value)}
             onBlur={() => mainListFormik.setFieldTouched("q11", true)}
@@ -293,9 +313,15 @@ const UserRequestInformationForm = () => {
         <button onClick={() => navigate("/user/requestInformation/employment")} className='h-[48px] px-[26px] xs:ml-0 xs:mt-2 rounded-[5px] bg-lightBlue shadow-mainBlueButtonShadow ml-2'>
           <p className='text-[18px] text-white font-IRANYekanExtra'>گام قبلی</p>
         </button>
-        <button onClick={mainListFormik.handleSubmit} className='h-[48px] q339:h-[60px] px-[26px] rounded-[5px] bg-mainBlue shadow-mainBlueButtonShadow'>
-          <p className='text-[18px] text-white font-IRANYekanExtra'>ثبت و رفتن به گام بعدی</p>
-        </button>
+        {isDisable ?
+          <button onClick={() => navigate("/user/requestInformation/uploadDocuments")} className='h-[48px] q339:h-[60px] px-[26px] rounded-[5px] bg-mainBlue shadow-mainBlueButtonShadow'>
+            <p className='text-[18px] text-white font-IRANYekanExtra'>گام بعدی</p>
+          </button>
+          :
+          <button onClick={mainListFormik.handleSubmit} className='h-[48px] q339:h-[60px] px-[26px] rounded-[5px] bg-mainBlue shadow-mainBlueButtonShadow'>
+            <p className='text-[18px] text-white font-IRANYekanExtra'>ثبت و رفتن به گام بعدی</p>
+          </button>
+        }
       </div>
     </div>
 

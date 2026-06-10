@@ -40,7 +40,7 @@ import {
     SecurityDashboardPage, SecurityInternalRequests, CentralDashboardPage, CentralSubmittedAppeals,
     CentralSubmittedAppealsDetail, ProvincialMemberNewRequest, ProvincialMemberRequestDetail, ProvincialMemberRequestHistory,
     SetadMessageDetail, SetadMessageList, KaryabiList, UserNewTicketPage, ProvincialHeadViewRequestsStepsPage, UserRequestInformationForeign,
-    AdminOnlyUsers, AdminProvinceUsers, AdminSetadUsers,AdminNewTicketPage,AdminSupportPage
+    AdminOnlyUsers, AdminProvinceUsers, AdminSetadUsers, AdminNewTicketPage, AdminSupportPage
 } from "../pages";
 import AdminLayout from "../layouts/AdminLayout";
 import ProvincialKaryabiList from "../pages/ProvincialHead/ProvincialKaryabiList";
@@ -278,6 +278,9 @@ export const router = createBrowserRouter([
         children: [
 
             { path: 'dashboard', element: <ProvincialHeadDashboard mainRole={"setad"} /> },
+            // { path: 'report', element: <ProvincialReport mainRole={"setad"} /> },
+            { path: 'staticalReport', element: <SetadStatisticalReportsPage /> },
+            { path: 'detailReport', element: <SetadDetailReport /> },
             { path: 'report', element: <ProvincialReport mainRole={"setad"} /> },
             { path: 'changePassword', element: <SetadChangePassPage mainRole={"admin"} /> },
             { path: 'users', element: <AdminOnlyUsers /> },
@@ -287,7 +290,7 @@ export const router = createBrowserRouter([
             { path: 'internal/dashboard', element: <ProvincialInternalRecruitmentDashboard isDakheli={true} mainRole={"admin"} /> },
             { path: 'external/dashboard', element: <ProvincialInternalRecruitmentDashboard isDakheli={false} mainRole={"admin"} /> },
             { path: 'request/:requestType/:ostanCode', element: <ProvencialInternalInitialReview mainRole={"admin"} /> },
-            { path: 'request/:requestType/:requestId', element: <ProvencialInternalInitialReviewDetail mainRole={"admin"} /> },
+            { path: 'request/detail/:requestType/:requestId', element: <ProvencialInternalInitialReviewDetail mainRole={"admin"} /> },
             { path: 'usersList', element: <AdminUsersList /> },
             { path: 'increaseTime', element: <AdminIncreaseTime /> },
             { path: 'support', element: <AdminSupportPage /> },
