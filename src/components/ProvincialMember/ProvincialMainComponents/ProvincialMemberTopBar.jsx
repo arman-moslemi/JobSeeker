@@ -49,7 +49,7 @@ const ProvincialMemberTopBar = ({ setIsOpen }) => {
             <div className="flex w-full justify-start items-center sm:mt-3">
                 <div onClick={() => setIsOpen(true)} className="hidden cursor-pointer b1115:flex pl-3"><More /></div>
                 {isActive("/provincialMember/requestHistory") && (<p className="text-[18px] font-IRANYekanExtra">تاریخچه درخواست‌ها</p>)}
-                {isActive("/provincialMember/newRequest") && (<p className="text-[18px] font-IRANYekanExtra">درخواست‌های جدید</p>)}
+                {isActive("/provincialMember/newRequest") && (<p className="text-[18px] font-IRANYekanExtra">درخواست‌های واصله</p>)}
                 {isActive("/provincialMember/request/detail") && (<p className="text-[18px] font-IRANYekanExtra">مشاهده درخواست</p>)}
             </div>
 

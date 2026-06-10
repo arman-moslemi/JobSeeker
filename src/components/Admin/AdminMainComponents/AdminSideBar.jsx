@@ -141,7 +141,7 @@ const AdminSideBar = ({ setIsOpen, isOpen }) => {
 
                     {(openRequests2 || isRequestsActive) && (
                         <ul className="mt-2 mr-10 flex flex-col pr-[30px] gap-1 transition-all">
-                            <li onClick={() => setIsOpen(false)}>
+                            <li onClick={() => setIsOpen(false)} className="">
                                 <Link
                                     to="/admin/internal/dashboard"
                                     className={`text-[14px] font-IRANYekanMedium flex py-1 

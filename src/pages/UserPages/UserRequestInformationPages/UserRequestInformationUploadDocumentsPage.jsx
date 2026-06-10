@@ -470,8 +470,8 @@ const UserRequestInformationUploadDocumentsPage = () => {
                     return (
                         <div className="w-full pb-[40px] pt-[40px] px-[100px] z940:px-[25px]">
                             {userKaryabiType === 4 ?
-                                <div className="col-span-3 flex items-center">
-                                    <a href={samplePdf} download className="font-IRANYekanBold text-mainBlue mr-1 cursor-pointer">دانلود کاربرگ دستورالعمل کاریابی دریایی</a>
+                                <div className="col-span-3 flex items-center bg-lightYellow p-[12px] border-mainYellow border-r-[4px] rounded-[5px]">
+                                    <a href={samplePdf} download className="font-IRANYekanBold text-mainYellow  mr-1 cursor-pointer border-b border-dashed">دانلود کاربرگ دستورالعمل کاریابی دریایی</a>
                                 </div>
                                 : null
                             }

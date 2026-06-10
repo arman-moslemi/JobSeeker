@@ -49,7 +49,7 @@ const ProvincialMemberSideBar = ({ setIsOpen, isOpen }) => {
                                         : "text-white font-IRANYekanMedium"
                                     }`}
                             >
-                                درخواست‌های جدید
+                                درخواست‌های واصله
                             </p>
                         </div>
 
