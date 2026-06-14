@@ -35,6 +35,8 @@ const DetailBox2 = ({ provinceKey, provinceName }) => {
   const [searchText, setSearchText] = useState("");
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
+  const [userCityResData, setUserCityResData] = useState(null);
+  const [selectedCity, setSelectedCity] = useState(null);
 
   const [page, setPage] = useState(1);
   const [row, setRow] = useState(10);
@@ -42,8 +44,28 @@ const DetailBox2 = ({ provinceKey, provinceName }) => {
   const [rows, setRows] = useState([]);
   const [count, setCount] = useState(0);
   const [loading, setLoading] = useState(false);
-const [excelOpen, setExcelOpen] = useState(false);
+  const [excelOpen, setExcelOpen] = useState(false);
+  const getCityList = async (provinceId) => {
 
+    try {
+      const res = await axiosReq(`baseInfo/GetCitiesByOstan/${provinceKey}`, "get");
+      if (res?.status === 200 || res?.status === 204) {
+        var cit = [{ id: 0, name: "همه شهرستانها" }]
+        res.data.data.map(item => (
+
+          cit.push({
+            id: item.code,
+            name: item.name,
+          })));
+        setUserCityResData(cit);
+      }
+    } catch (err) {
+      console.error("❌ Error fetching user cities:", err);
+    }
+  };
+    useEffect(() => {
+      getCityList();
+    }, [])
   // ✅ API CALL
   const getList = async () => {
     setLoading(true);
@@ -53,8 +75,9 @@ const [excelOpen, setExcelOpen] = useState(false);
         "?ostanCode=" + (provinceKey || "") +
         "&search=" + (searchText || "") +
         "&karyabiTypeId=" + (selectedJobType?.id || 0) +
+        "&shahrestanCode=" + (selectedCity?.id || 0) +
         "&requestTypeId=" + (selectedLicenseType?.id || 0) +
-        "&noeShakhsCo=" + (activeTab=="legal"?1 :activeTab=="real"?2:0) +
+        "&noeShakhsCo=" + (activeTab == "legal" ? 1 : activeTab == "real" ? 2 : 0) +
         "&startDate=" + (fromDate || "") +
         "&endDate=" + (toDate || "") +
         "&pageNumber=" + page +
@@ -122,7 +145,7 @@ const [excelOpen, setExcelOpen] = useState(false);
       console.error("❌ API Error:", err);
       setRows([]);
       setCount(0);
-            setLoading(false);
+      setLoading(false);
 
     } finally {
       setLoading(false);
@@ -143,21 +166,23 @@ const [excelOpen, setExcelOpen] = useState(false);
     page,
     row,
     activeTab,
+    selectedCity
   ]);
-const exportUrl = useMemo(() => {
-  return (
-    apiUrl+"setad/GetIssuedLicenseByMoarefiname" +
-        "?ostanCode=" + (provinceKey || "") +
-        "&search=" + (searchText || "") +
-        "&karyabiTypeId=" + (selectedJobType?.id || 0) +
-        "&requestTypeId=" + (selectedLicenseType?.id || 0) +
-        "&noeShakhsCo=" + (activeTab=="legal"?1 :activeTab=="real"?2:0) +
-        "&startDate=" + (fromDate || "") +
-        "&endDate=" + (toDate || "") +
-        "&pageNumber=" + 1 +
-        "&pageSize=" + 10000
-  );
-}, [
+  const exportUrl = useMemo(() => {
+    return (
+      apiUrl + "setad/GetIssuedLicenseByMoarefiname" +
+      "?ostanCode=" + (provinceKey || "") +
+      "&search=" + (searchText || "") +
+      "&karyabiTypeId=" + (selectedJobType?.id || 0) +
+      "&shahrestanCode=" + (selectedCity?.id || 0) +
+      "&requestTypeId=" + (selectedLicenseType?.id || 0) +
+      "&noeShakhsCo=" + (activeTab == "legal" ? 1 : activeTab == "real" ? 2 : 0) +
+      "&startDate=" + (fromDate || "") +
+      "&endDate=" + (toDate || "") +
+      "&pageNumber=" + 1 +
+      "&pageSize=" + 10000
+    );
+  }, [
     provinceKey,
     searchText,
     selectedJobType,
@@ -167,7 +192,8 @@ const exportUrl = useMemo(() => {
     page,
     row,
     activeTab,
-]);
+    selectedCity
+  ]);
   const identityLabel =
     activeTab === "real" ? "کد ملی" : "شناسه ملی / شماره ثبت";
 
@@ -197,29 +223,27 @@ const exportUrl = useMemo(() => {
   };
 
   return (
-     <div className="w-full pt-[32px] pb-[40px] border-t mt-10 border-dGray">
+    <div className="w-full pt-[32px] pb-[40px] border-t mt-10 border-dGray">
       <div className="w-full bg-white rounded-[15px] pt-[24px] pb-[32px] px-[24px]">
         {/* تب‌ها */}
         <div className="w-full flex justify-center mb-8 gap-2">
           <button
             type="button"
-            onClick={() => {setActiveTab("real");setPage(1)}}
-            className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra text-[15px] transition-colors ${
-              activeTab === "real"
+            onClick={() => { setActiveTab("real"); setPage(1) }}
+            className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra text-[15px] transition-colors ${activeTab === "real"
                 ? "bg-mainBlue text-white"
                 : "bg-[#E5E5E5] text-black"
-            }`}
+              }`}
           >
             شخص حقیقی
           </button>
           <button
             type="button"
-            onClick={() => {setActiveTab("legal");setPage(1)}}
-            className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra text-[15px] transition-colors ${
-              activeTab === "legal"
+            onClick={() => { setActiveTab("legal"); setPage(1) }}
+            className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra text-[15px] transition-colors ${activeTab === "legal"
                 ? "bg-mainBlue text-white"
                 : "bg-[#E5E5E5] text-black"
-            }`}
+              }`}
           >
             شخص حقوقی
           </button>
@@ -240,6 +264,16 @@ const exportUrl = useMemo(() => {
         {/* فیلترها + دکمه اکسل */}
         <div className="w-full flex flex-wrap items-end justify-between gap-4 mb-6">
           <div className="flex flex-wrap gap-4 justify-start">
+            <div className="w-[300px]">
+
+              <MainInput2
+                label={'(شهرستان)'}
+                listBox={true}
+                onChange={setSelectedCity}
+                listItems={userCityResData}
+                listBoxHolder={'انتخاب کنید'}
+              />
+            </div>
             <div className="w-[200px]">
               <MainInput2
                 label="نوع کاریابی"
@@ -283,8 +317,8 @@ const exportUrl = useMemo(() => {
             <MainButton
               label="دانلود خروجی اکسل"
               icon={<Analysis />}
-             
-             
+
+
               onClick={() => setExcelOpen(true)}
             />
           </div>
@@ -302,41 +336,41 @@ const exportUrl = useMemo(() => {
           loading={loading}
         />
       </div>
-       {excelOpen && (
-      <MainModal
+      {excelOpen && (
+        <MainModal
           mid
           setShowModal={setExcelOpen}
           title="انتخاب ستون‌های خروجی اکسل"
           text={
             <ExportExcel
-    apiUrl={exportUrl}
-    columns={columns}
-    fileName="گزارش مجوزهای صادره به تفکیک معرفی‌نامه.xlsx"
-    onClose={() => setExcelOpen(false)} 
-     mapData={(apiData) =>
-      apiData.map((x, idx) => ({
-        row: idx + 1,
-        id: x.row ?? idx,
-        city: x.ostan,
+              apiUrl={exportUrl}
+              columns={columns}
+              fileName="گزارش مجوزهای صادره به تفکیک معرفی‌نامه.xlsx"
+              onClose={() => setExcelOpen(false)}
+              mapData={(apiData) =>
+                apiData.map((x, idx) => ({
+                  row: idx + 1,
+                  id: x.row ?? idx,
+                  city: x.ostan,
 
-        fullName:x.fullName,
-        nationalId: x.nationalCode,
-        agencyName:x.karyabiName
-        ,
-        jobType:x.karyabiType,
-        licenseType: x.requestType
-        ,
-        mobile: x.mobile
-        ,
-        specialty:x.takhasos,
-        referredBy: x.moarefiTitle,
-      }))
-    } 
-  />
+                  fullName: x.fullName,
+                  nationalId: x.nationalCode,
+                  agencyName: x.karyabiName
+                  ,
+                  jobType: x.karyabiType,
+                  licenseType: x.requestType
+                  ,
+                  mobile: x.mobile
+                  ,
+                  specialty: x.takhasos,
+                  referredBy: x.moarefiTitle,
+                }))
+              }
+            />
           }
         />
-  
-)}
+
+      )}
     </div>
   );
 };
