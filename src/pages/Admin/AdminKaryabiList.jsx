@@ -120,7 +120,7 @@ const tableColumns = [
     name: "personType",
     title: (
       <div className="w-full flex justify-center text-center">
-        <p>نوع شخص</p>
+        <p>نوع شخصیت</p>
       </div>
     ),
   },
@@ -473,7 +473,7 @@ const AdminKaryabiList = () => {
 
           <div className="col-span-1">
             <MainInput2
-              label={"نوع شخص"}
+              label={"نوع شخصیت"}
               listBox={true}
               listItems={personTypeList}
               listBoxHolder={'انتخاب کنید'}

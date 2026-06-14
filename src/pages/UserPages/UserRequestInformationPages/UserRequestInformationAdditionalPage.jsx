@@ -5,6 +5,7 @@ import Pen from '../../../assets/icons/UserIcon/Pen';
 import { axiosReq } from "../../../commons/axiosReq";
 import * as Yup from "yup";
 import { Formik, useFormik, validateYupSchema } from "formik";
+import Cookies from "universal-cookie";
 
 const sacrificeList = [
     { id: 1, name: "آزاده" },
@@ -60,6 +61,7 @@ const UserRequestInformationAdditionalPage = () => {
     const [postalCodeInquiry, setPostalCodeInquiry] = useState(false);
     const [normalAdressInput, setNormalAdressInput] = useState(false);
     const [provincesResData, setProvincesResData] = useState(null);
+    const [userVaziatCoo, setUserVaziatCoo] = useState("");
     const [cityResData, setCityResData] = useState(null);
 
     const mainListFormikRef = React.useRef(null);
@@ -95,6 +97,13 @@ const UserRequestInformationAdditionalPage = () => {
     });
 
     useEffect(() => {
+        const cookies = new Cookies();
+        setUserVaziatCoo(cookies.get("userVaziatCo"));
+    }, []);
+
+    const isDisable = ![null, "D000", "K000", "D91", "K91"].includes(userVaziatCoo);
+
+    useEffect(() => {
         const fetchInitialData = async () => {
             try {
                 await getProvincesList();
@@ -110,7 +119,7 @@ const UserRequestInformationAdditionalPage = () => {
                     getCityList(d?.sodoorPlace?.substring(0, 2) + "00000000")
 
                     const sacrificeArray = d.vazIsargariCo
-                        ? d.vazIsargariCo.split(",").map((x) => Number(x))
+                        ? d.vazIsargariCo.split("").map(Number)
                         : [];
 
                     setMainListForm({
@@ -231,7 +240,7 @@ const UserRequestInformationAdditionalPage = () => {
                         // طبق curl
                         sodoorPlace: values.city,        // اگر فقط id نیاز است
                         vazIsargariCo: values.sacrifice?.length
-                            ? values.sacrifice.join(",")
+                            ? values.sacrifice.join("")
                             : "", // اگر باید string باشد اینجا تبدیل کن
                         codePosti: values.postCode,
                         addres: values.adress,
@@ -314,6 +323,7 @@ const UserRequestInformationAdditionalPage = () => {
                                             className="w-[22px] h-[22px] border-[1px] rounded-2xl ml-[6px]"
                                             checked={values.sacrifice.includes(item.id)}
                                             onChange={() => handleSacrifice(item.id)}
+                                            disabled={isDisable}
                                         />
                                         <label className="font-IRANYekanBold text-[15px]">{item.name}</label>
                                     </div>
@@ -340,11 +350,12 @@ const UserRequestInformationAdditionalPage = () => {
                                 defaultVal={values?.province}
                                 listItems={provincesResData}
                                 listBoxHolder={'انتخاب کنید'}
+                                disable={isDisable}
                             />
                         </div>
                         <div className="col-span-1 mt-[25px]">
                             <MainInput2
-                                disable={!values?.province}
+                                disable={!values?.province || isDisable}
                                 onClick={getProvincesList}
                                 necessary
                                 label={'شهرستان محل سکونت متقاضی'}
@@ -367,6 +378,7 @@ const UserRequestInformationAdditionalPage = () => {
                                 onBlur={() => setFieldTouched("phone", true)}
                                 error={touched.phone && errors.phone}
                                 holder={'مثلا 021225698745'}
+                                disable={isDisable}
                             />
                         </div>
                         <div className="col-span-1 mt-[25px]">
@@ -378,6 +390,7 @@ const UserRequestInformationAdditionalPage = () => {
                                 onBlur={() => setFieldTouched("postCode", true)}
                                 error={touched.postCode && errors.postCode}
                                 holder={'مثلا 1456987853'}
+                                disable={isDisable}
                             />
                         </div>
                         {!postalCodeInquiry && <div className="col-span-1 mt-[25px] flex items-end">
@@ -387,7 +400,11 @@ const UserRequestInformationAdditionalPage = () => {
                         </div>}
                         {postalCodeInquiry && <div className='col-span-3 minxl:col-span-2 h800:col-span-1 mt-[25px]'>
                             <div className='w-full'>
-                                <p className='text-[15px] font-IRANYekanBold mb-1'>آدرس استعلام گرفته شده * (در صورت نیاز می‌توانید این آدرس را ویرایش کنید)</p>
+                                {isDisable ?
+                                    <p className='text-[15px] font-IRANYekanBold mb-1'>آدرس استعلام گرفته شده * </p>
+                                    :
+                                    <p className='text-[15px] font-IRANYekanBold mb-1'>آدرس استعلام گرفته شده * (در صورت نیاز می‌توانید این آدرس را ویرایش کنید)</p>
+                                }
                                 <div className='w-full flex'>
                                     {!normalAdressInput && <div className='w-full'><MainInput2 longText={true} disable={true} value={values.adress} /></div>}
                                     {normalAdressInput && <div className='w-full'>
@@ -400,21 +417,29 @@ const UserRequestInformationAdditionalPage = () => {
                                             holder={'تهران،تهران،منطقه 5،اشرفی اصفهانی،خیابان نوری،کوچه زارع،پلاک 5 واحد 3'}
                                         />
                                     </div>}
-                                    <button onClick={() => setNormalAdressInput(prev => !prev)} className='h-[40px] px-[20px] rounded-[5px] bg-mainOrange shadow-mainBlueButtonShadow mr-3 mt-2 flex justify-center items-center'>
-                                        <Pen />
-                                        <p className='text-[18px] text-white font-IRANYekanExtra mr-[6px]'>ویرایش</p>
-                                    </button>
+                                    {isDisable ? null :
+                                        <button onClick={() => setNormalAdressInput(prev => !prev)} className='h-[40px] px-[20px] rounded-[5px] bg-mainOrange shadow-mainBlueButtonShadow mr-3 mt-2 flex justify-center items-center'>
+                                            <Pen />
+                                            <p className='text-[18px] text-white font-IRANYekanExtra mr-[6px]'>ویرایش</p>
+                                        </button>
+                                    }
 
                                 </div>
 
                             </div>
                             <div className='w-full mt-10 flex justify-end items-center xs:flex-col-reverse xs:items-end'>
-                                <button onClick={() => navigate("/user/requestInformation/personal")} className='h-[48px] px-[26px] xs:ml-0 xs:mt-2 rounded-[5px] bg-lightBlue shadow-mainBlueButtonShadow ml-2'>
+                                <button onClick={() => navigate(`/user/requestInformation/personal?edit=${savedView}`)} className='h-[48px] px-[26px] xs:ml-0 xs:mt-2 rounded-[5px] bg-lightBlue shadow-mainBlueButtonShadow ml-2'>
                                     <p className='text-[18px] text-white font-IRANYekanExtra'>گام قبلی</p>
                                 </button>
-                                <button onClick={handleNextStep} className='h-[48px] xs:h-[60px] px-[26px] rounded-[5px] bg-mainBlue shadow-mainBlueButtonShadow'>
-                                    <p className='text-[18px] text-white font-IRANYekanExtra'>ثبت و رفتن به گام بعدی</p>
-                                </button>
+                                {isDisable ?
+                                    <button onClick={() => navigate("/user/requestInformation/job")} className='h-[48px] xs:h-[60px] px-[26px] rounded-[5px] bg-mainBlue shadow-mainBlueButtonShadow'>
+                                        <p className='text-[18px] text-white font-IRANYekanExtra'>گام بعدی</p>
+                                    </button>
+                                    :
+                                    <button onClick={handleNextStep} className='h-[48px] xs:h-[60px] px-[26px] rounded-[5px] bg-mainBlue shadow-mainBlueButtonShadow'>
+                                        <p className='text-[18px] text-white font-IRANYekanExtra'>ثبت و رفتن به گام بعدی</p>
+                                    </button>
+                                }
 
                             </div>
                         </div>}

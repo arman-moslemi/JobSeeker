@@ -265,7 +265,7 @@ const actionButtons = [
   },
   {
     key: "issuedByPersonType",
-    label: "مجوزهای صادره به تفکیک نوع شخص",
+    label: "مجوزهای صادره به تفکیک نوع شخصیت",
   },
   {
     key: "specialAgenciesByField",
@@ -338,7 +338,7 @@ const MapBox = () => {
       case "licenseReceiversAgency":
         return (
           <Box1
-       provinceKey={ostanCode}
+            provinceKey={ostanCode}
             provinceName={faName}        // مثلاً "تهران"
           />
         );
@@ -352,32 +352,32 @@ const MapBox = () => {
       case "issuedByAgencyType":
         return (
           <Box3
-     provinceKey={ostanCode}
+            provinceKey={ostanCode}
             provinceName={faName}
           />
         );
       case "issuedByPersonType":
         return (
           <Box4
-                provinceKey={ostanCode}
+            provinceKey={ostanCode}
             provinceName={faName}
           />
         );
       case "specialAgenciesByField":
-        return <Box5      provinceKey={ostanCode}
-            provinceName={faName} />;
+        return <Box5 provinceKey={ostanCode}
+          provinceName={faName} />;
 
       case "agenciesByReferral":
-        return <Box6      provinceKey={ostanCode}
-            provinceName={faName} />;
+        return <Box6 provinceKey={ostanCode}
+          provinceName={faName} />;
 
       case "internalRequest": // یا هر کی‌ای که برای باکس ۷ می‌خوای
-        return <Box7 p     provinceKey={ostanCode}
-            provinceName={faName}/>;
+        return <Box7 p provinceKey={ostanCode}
+          provinceName={faName} />;
       case "agenciesByGender":
         return (
           <Box8
-               provinceKey={ostanCode}
+            provinceKey={ostanCode}
             provinceName={faName}
           />
         );
@@ -448,19 +448,19 @@ const MapBox = () => {
   //   setLoading(false);
   // }, []);
   const provinceFaToKey = Object.fromEntries(
-  Object.entries(provinceFaNames).map(([key, value]) => [value, key])
-);
-  const getOstans = async() => {
-     setLoading(true);
+    Object.entries(provinceFaNames).map(([key, value]) => [value, key])
+  );
+  const getOstans = async () => {
+    setLoading(true);
     setError("");
 
     const res = await axiosReq("setad/GetKaryabiMapRequestReport", "get");
 
-try {
-  
+    try {
+
 
       const rows = res?.data?.data || res?.data || [];
-console.log(res)
+      console.log(res)
       const totalsObj = { ...initialProvincesTotal };
 
       rows.forEach((item) => {
@@ -475,22 +475,22 @@ console.log(res)
 
       setMapData(totalsObj);
       setLoading(false);
-}
-    catch{
+    }
+    catch {
       setError("خطا در دریافت اطلاعات");
       setLoading(false);
     };
-  
+
   }
 
   useEffect(() => {
-   getOstans()
-}, []);
+    getOstans()
+  }, []);
   // کلیک روی استان در نقشه
   const handleSelectProvince = (province) => {
     if (province?.name) {
       setSelectedProvince(province.name);
-            setOstanCode(ostanList[province?.name])
+      setOstanCode(ostanList[province?.name])
 
       setActiveSection(null); // با انتخاب استان جدید، دکمه قبلی ریست شود
       setViewMode("map");

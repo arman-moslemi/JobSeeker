@@ -60,7 +60,7 @@ const tableColumns = [
     name: "personType",
     title: (
       <div className="w-full flex justify-center">
-        <p>نوع شخص</p>
+        <p>نوع شخصیت</p>
       </div>
     ),
   },
@@ -129,7 +129,7 @@ const ProvincialMemberRequestHistory = () => {
 
   const [page, setPage] = useState(1);
   const [row, setRow] = useState(10);
-const navigate = useNavigate();
+  const navigate = useNavigate();
   // دیتای نمونه جدول (تایید شده / رد شده)
   const rawData = [
     {
@@ -220,17 +220,17 @@ const navigate = useNavigate();
         )}
       </div>
     ),
-//     operation: (
-//       <div className="w-full flex justify-center">
-//         <button onClick={() =>
-//   navigate(`/security/internalRequest/detail/${row.id}`, {
-//     state: { requestStatus: row.status }, // "approved" یا "rejected"
-//   })
-// } className="w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center">
-//           <Eye color={"#F6AE2D"} />
-//         </button>
-//       </div>
-//     ),
+    //     operation: (
+    //       <div className="w-full flex justify-center">
+    //         <button onClick={() =>
+    //   navigate(`/security/internalRequest/detail/${row.id}`, {
+    //     state: { requestStatus: row.status }, // "approved" یا "rejected"
+    //   })
+    // } className="w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center">
+    //           <Eye color={"#F6AE2D"} />
+    //         </button>
+    //       </div>
+    //     ),
   }));
 
   return (
@@ -246,10 +246,10 @@ const navigate = useNavigate();
 
 
         <div className="w-full mb-4 flex items-center">
- 
+
           <div className="w-[50%]">
             <MainInput2
-            label={'جستجو'}
+              label={'جستجو'}
               holder={
                 "جستجو بر اساس نام و نام خانوادگی، کدملی و نام کاریابی و ..."
               }
@@ -271,7 +271,7 @@ const navigate = useNavigate();
           </div>
           <div className="col-span-1">
             <MainInput2
-              label={"نوع شخص"}
+              label={"نوع شخصیت"}
               listBox
               listItems={personTypeList}
               listBoxHolder={"انتخاب کنید"}

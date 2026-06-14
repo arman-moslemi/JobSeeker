@@ -138,15 +138,15 @@ const ProvincialReport = () => {
       <div className='w-full flex justify-center'><div onClick={() => { setSelectedStatus(row.lastVaziat); setViewInfoModal(true); }} className='cursor-pointer'><Info /></div></div>
     ),
   }));
- const exportUrl = useMemo(() => {
+  const exportUrl = useMemo(() => {
     return (
-     "expert/GetEstelam?pageNumber=" + 1 +
-      "&pageSize=" + 100000 + "&nationalCode="+filters.nationalCode + "&rahgiriCode=" + filters.trackingCode +
-      "&karyabiName=" + filters.agencyName 
-      
+      "expert/GetEstelam?pageNumber=" + 1 +
+      "&pageSize=" + 100000 + "&nationalCode=" + filters.nationalCode + "&rahgiriCode=" + filters.trackingCode +
+      "&karyabiName=" + filters.agencyName
+
     );
   }, [
-   filters.nationalCode , filters.trackingCode, filters.agencyName
+    filters.nationalCode, filters.trackingCode, filters.agencyName
   ]);
 
   return (
@@ -173,7 +173,7 @@ const ProvincialReport = () => {
           <div className="col-span-4 md:col-span-6 xs:col-span-12">
             <MainInput2
               label="جستجو"
-              holder="مثلاً فراپویش..."
+              holder="بر اساس نام،نام خانوادگی،نام کاریابی"
               value={filters.agencyName}
               onChange={(e) => updateFilter('agencyName', e.target.value)}
 
@@ -221,7 +221,7 @@ const ProvincialReport = () => {
         </div>
       </div>
 
-  {excelOpen && (
+      {excelOpen && (
         <MainModal
           mid
           setShowModal={setExcelOpen}
@@ -236,14 +236,14 @@ const ProvincialReport = () => {
                 apiData.map((u, idx) => ({
                   row: idx + 1,
                   id: u.row ?? idx,
-          fullName: u.fullName,
-          trackingCode: u.rahgiriCode,
-          nationalCode: u.nationalCode,
-          agencyName: u.karyabiName,
-          city: u.shahrestanName,
-          karyabiType: u.karyabiType,
-          lastModidiedDate: u.lastModidiedDate,
-          lastVaziat: u.lastVaziat,
+                  fullName: u.fullName,
+                  trackingCode: u.rahgiriCode,
+                  nationalCode: u.nationalCode,
+                  agencyName: u.karyabiName,
+                  city: u.shahrestanName,
+                  karyabiType: u.karyabiType,
+                  lastModidiedDate: u.lastModidiedDate,
+                  lastVaziat: u.lastVaziat,
                 }))
               }
             />

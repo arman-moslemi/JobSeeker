@@ -35,7 +35,7 @@ const SecurityLayout = ({ mainRole }) => {
                         <Outlet />
                     </div>
 
-                    <BottomBox mode={true} />
+                    <BottomBox mode={true} getFromCookie={true} />
                 </div>
             </div>
         </>

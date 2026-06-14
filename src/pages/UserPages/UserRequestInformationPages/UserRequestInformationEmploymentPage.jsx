@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { MainInput2 } from "../../../components";
 import Pen from "../../../assets/icons/UserIcon/Pen";
 import { axiosReq } from "../../../commons/axiosReq";
+import Info from '../../../assets/icons/UserIcon/Info';
 import * as Yup from "yup";
 import { Formik, useFormik, validateYupSchema } from "formik";
 import Cookies from "universal-cookie";
@@ -74,6 +75,7 @@ const UserRequestInformationEmploymentPage = () => {
 
   const [selectedJobType, setSelectedJobType] = useState(null);
   const [customJobTypeTitle, setCustomJobTypeTitle] = useState("");
+  const [userVaziatCoo, setUserVaziatCoo] = useState("");
 
   const mainListFormikRef = React.useRef(null);
 
@@ -173,6 +175,14 @@ const UserRequestInformationEmploymentPage = () => {
     postCode: "",
     adress: "",
   });
+
+  useEffect(() => {
+    const cookies = new Cookies();
+    setUserVaziatCoo(cookies.get("userVaziatCo"));
+  }, []);
+
+  const isDisable = ![null, "D000", "K000", "D91", "K91"].includes(userVaziatCoo);
+  const isDisableInAdress = ![null, "D000", "K000", "D91", "K91", "D051", "K051"].includes(userVaziatCoo);
 
   useEffect(() => {
     getEmploymentTypeList();
@@ -531,6 +541,13 @@ const UserRequestInformationEmploymentPage = () => {
         return (
           <div className="w-full pb-[96px] pt-[40px] px-[100px] z940:px-[25px] minxl:grid-cols-2 sm:grid-cols-1 grid grid-cols-3 gap-3">
             {/* ردیف اول: استان و شهرستان */}
+            {userVaziatCoo === "D051" || userVaziatCoo === "K051" ?
+              <div className="col-span-3 flex items-center">
+                <Info red />
+                <p className="font-IRANYekanBold text-darkRed mr-1">اطلاعات مکانی کاریابی رد شده. میتوانید آن را ویرایش کنید.</p>
+              </div>
+              : null
+            }
             <div className="col-span-1 mt-[25px]">
               <MainInput2
 
@@ -550,11 +567,12 @@ const UserRequestInformationEmploymentPage = () => {
                 defaultVal={values?.province}
                 listItems={provincesResData}
                 listBoxHolder={"انتخاب کنید"}
+                disable={isDisable}
               />
             </div>
             <div className="col-span-1 mt-[25px]">
               <MainInput2
-                disable={!values?.province}
+                disable={!values?.province || isDisable}
                 label={"شهرستان محل فعالیت"}
                 necessary
                 onClick={getProvincesList}
@@ -585,6 +603,7 @@ const UserRequestInformationEmploymentPage = () => {
                     listItems={countryResData}
                     defaultVal={values?.country}
                     listBoxHolder={"انتخاب کنید"}
+                    disable={isDisable}
 
                   />
                 </div>
@@ -601,7 +620,8 @@ const UserRequestInformationEmploymentPage = () => {
                     onChange={e => setFieldValue("employmentEngName", e.target.value)}
                     onBlur={() => setFieldTouched("employmentEngName", true)}
                     error={touched.employmentEngName && errors.employmentEngName}
-                    holder={"Name in English"} />
+                    holder={"Name in English"}
+                    disable={isDisable} />
                 </div>
                 : null}
             <div className="col-span-1 mt-[25px]">
@@ -619,7 +639,7 @@ const UserRequestInformationEmploymentPage = () => {
                   error={touched.employmentName && errors.employmentName}
                 /> */}
               <MainInput2
-                disable={!values?.province}
+                disable={!values?.province || isDisable}
                 label={"نام کاریابی"}
                 necessary
                 holder={"مثلا کاریابی نوین "}
@@ -687,6 +707,7 @@ const UserRequestInformationEmploymentPage = () => {
                     defaultVal={values?.activityType}
                     // onBlur={() => mainListFormik.setFieldTouched("specializedEmploymentType", true)}
                     listItems={employmentTypeResData}
+                    disable={isDisable}
                     listBoxHolder={"انتخاب کنید"}
                     label={"نوع فعالیت"}
                     error={touched.activityType && errors.activityType} />
@@ -708,6 +729,7 @@ const UserRequestInformationEmploymentPage = () => {
               <div className="mt-[25px] col-span-1">
                 <MainInput2
                   label={"عنوان نوع فعالیت (سایر)"}
+                  disable={isDisable}
                   necessary
                   holder={"عنوان مورد نظر خود را وارد کنید"}
                   value={values.karyabiActionTypeNameDesc}
@@ -789,6 +811,7 @@ const UserRequestInformationEmploymentPage = () => {
                 onBlur={() => setFieldTouched("siteAddress", true)}
                 error={touched.siteAddress && errors.siteAddress}
                 holder={"مثلا www.abcd.ir"}
+                disable={isDisable}
               />
             </div>
             <div className="col-span-1 mt-[25px]">
@@ -799,7 +822,8 @@ const UserRequestInformationEmploymentPage = () => {
                 onChange={e => setFieldValue("phone", e.target.value)}
                 onBlur={() => setFieldTouched("phone", true)}
                 error={touched.phone && errors.phone}
-                holder={"مثلا 22*****"} />
+                holder={"مثلا 22*****"}
+                disable={isDisableInAdress} />
             </div>
 
             {/* آدرس و کد پستی */}
@@ -812,6 +836,7 @@ const UserRequestInformationEmploymentPage = () => {
                 onBlur={() => setFieldTouched("postCode", true)}
                 error={touched.postCode && errors.postCode}
                 holder={"مثلا 1456987853"}
+                disable={isDisableInAdress}
               />
             </div>
 
@@ -858,15 +883,17 @@ const UserRequestInformationEmploymentPage = () => {
                         />
                       </div>
                     )}
-                    <button
-                      onClick={() => setNormalAdressInput((prev) => !prev)}
-                      className="h-[40px] px-[20px] rounded-[5px] bg-mainOrange shadow-mainBlueButtonShadow mr-3 mt-2 flex justify-center items-center"
-                    >
-                      <Pen />
-                      <p className="text-[18px] text-white font-IRANYekanExtra mr-[6px]">
-                        ویرایش
-                      </p>
-                    </button>
+                    {isDisableInAdress ? null :
+                      <button
+                        onClick={() => setNormalAdressInput((prev) => !prev)}
+                        className="h-[40px] px-[20px] rounded-[5px] bg-mainOrange shadow-mainBlueButtonShadow mr-3 mt-2 flex justify-center items-center"
+                      >
+                        <Pen />
+                        <p className="text-[18px] text-white font-IRANYekanExtra mr-[6px]">
+                          ویرایش
+                        </p>
+                      </button>
+                    }
                   </div>
                 </div>
 
@@ -879,21 +906,31 @@ const UserRequestInformationEmploymentPage = () => {
                       گام قبلی
                     </p>
                   </button>
-                  <button
-                    // onClick={() =>
-                    //   !isDuplicate &&
-                    //   navigate("/user/requestInformation/uploadDocuments")
-                    // }
-                    onClick={handleNextStep}
-                    className={`h-[48px] px-[26px] q339:h-[60px] rounded-[5px] shadow-mainBlueButtonShadow ${isDuplicate
-                      ? "bg-[#B0B0B0] cursor-not-allowed"
-                      : "bg-mainBlue"
-                      }`}
-                  >
-                    <p className="text-[18px] text-white font-IRANYekanExtra">
-                      ثبت و رفتن به گام بعدی
-                    </p>
-                  </button>
+                  {isDisableInAdress ?
+                    <button
+                      onClick={() => navigate("/user/requestInformation/form")}
+                      className={`h-[48px] px-[26px] q339:h-[60px] rounded-[5px] shadow-mainBlueButtonShadow ${isDuplicate
+                        ? "bg-[#B0B0B0] cursor-not-allowed"
+                        : "bg-mainBlue"
+                        }`}
+                    >
+                      <p className="text-[18px] text-white font-IRANYekanExtra">
+                        گام بعدی
+                      </p>
+                    </button>
+                    :
+                    <button
+                      onClick={handleNextStep}
+                      className={`h-[48px] px-[26px] q339:h-[60px] rounded-[5px] shadow-mainBlueButtonShadow ${isDuplicate
+                        ? "bg-[#B0B0B0] cursor-not-allowed"
+                        : "bg-mainBlue"
+                        }`}
+                    >
+                      <p className="text-[18px] text-white font-IRANYekanExtra">
+                        ثبت و رفتن به گام بعدی
+                      </p>
+                    </button>
+                  }
                 </div>
               </div>
             )}

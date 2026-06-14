@@ -45,18 +45,24 @@ const AdminTopBar = ({ setIsOpen }) => {
 
     return (
         <div className="w-full h-[80px] px-6 flex justify-between items-center bg-white">
-            <div onClick={() => setIsOpen(true)} className="hidden cursor-pointer b1115:flex pl-3"><More /></div>
-            {isActive("/admin/dashboard") && (<p className="text-[18px] font-IRANYekanExtra">داشبورد</p>)}
-            {isActive("/admin/setadUsers") && (<p className="text-[18px] font-IRANYekanExtra">کاربران ستادی</p>)}
-            {isActive("/admin/provinceUsers") && (<p className="text-[18px] font-IRANYekanExtra">کاربران استانی</p>)}
-            {isActive("/admin/users") && (<p className="text-[18px] font-IRANYekanExtra">متقاضیان</p>)}
-            {/* {isActive("/admin/usersList") && (<p className="text-[18px] font-IRANYekanExtra">کاربران سامانه</p>)} */}
-            {isActive("/admin/report") && (<p className="text-[18px] font-IRANYekanExtra">گزارشات و استعلام</p>)}
-            {isActive("/admin/changePassword") && (<p className="text-[18px] font-IRANYekanExtra">تغییر رمزعبور</p>)}
-            {/* {isActive("/admin/increaseTime") && (<p className="text-[18px] font-IRANYekanExtra">افزایش مهلت بررسی تقاضاها</p>)} */}
-            {isActive("/admin/usersList/add") && (<p className="text-[18px] font-IRANYekanExtra">مدیریت کاربران</p>)}
-            {isActive("/admin/internal/dashboard") && (<p className="text-[18px] font-IRANYekanExtra">کاریابی داخلی</p>)}
-            {isActive("/admin/external/dashboard") && (<p className="text-[18px] font-IRANYekanExtra">کاریابی خارجی</p>)}
+            <div className="flex w-full justify-start items-center sm:mt-2">
+                <div onClick={() => setIsOpen(true)} className="hidden cursor-pointer b1115:flex pl-3"><More /></div>
+                {isActive("/admin/dashboard") && (<p className="text-[18px] font-IRANYekanExtra">داشبورد</p>)}
+                {isActive("/admin/setadUsers") && (<p className="text-[18px] font-IRANYekanExtra">کاربران ستادی</p>)}
+                {isActive("/admin/provinceUsers") && (<p className="text-[18px] font-IRANYekanExtra">کاربران استانی</p>)}
+                {isActive("/admin/users") && (<p className="text-[18px] font-IRANYekanExtra">متقاضیان</p>)}
+                {/* {isActive("/admin/usersList") && (<p className="text-[18px] font-IRANYekanExtra">کاربران سامانه</p>)} */}
+                {/* {isActive("/admin/report") && (<p className="text-[18px] font-IRANYekanExtra">گزارشات و استعلام</p>)} */}
+                {isActive("/admin/staticalReport") && (<p className="text-[18px] font-IRANYekanExtra">گزارشات آماری استانی</p>)}
+                {isActive("/admin/detailReport") && (<p className="text-[18px] font-IRANYekanExtra">گزارشات جزئیات پرونده‌ها</p>)}
+                {isActive("/admin/report") && (<p className="text-[18px] font-IRANYekanExtra">استعلام</p>)}
+                {isActive("/admin/changePassword") && (<p className="text-[18px] font-IRANYekanExtra">تغییر رمزعبور</p>)}
+                {isActive("/admin/support") && (<p className="text-[18px] font-IRANYekanExtra">تیکت ها</p>)}
+                {/* {isActive("/admin/increaseTime") && (<p className="text-[18px] font-IRANYekanExtra">افزایش مهلت بررسی تقاضاها</p>)} */}
+                {isActive("/admin/usersList/add") && (<p className="text-[18px] font-IRANYekanExtra">مدیریت کاربران</p>)}
+                {isActive("/admin/internal/dashboard") && (<p className="text-[18px] font-IRANYekanExtra">کاریابی داخلی</p>)}
+                {isActive("/admin/external/dashboard") && (<p className="text-[18px] font-IRANYekanExtra">کاریابی خارجی</p>)}
+            </div>
 
 
             <div className="flex items-center">

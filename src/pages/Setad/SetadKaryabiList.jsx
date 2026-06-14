@@ -120,7 +120,7 @@ const tableColumns = [
     name: "personType",
     title: (
       <div className="w-full flex justify-center text-center">
-        <p>نوع شخص</p>
+        <p>نوع شخصیت</p>
       </div>
     ),
   },
@@ -434,125 +434,125 @@ const SetadKaryabiList = () => {
   return (
     <>
 
-   
-<div className="w-full  pt-[20px] pb-[70px] mt-[20px]">
-      <div className="">
-      <div className="px-[25px] mx-auto mb-4 py-[25px] w-[95%]  bg-white rounded-[10px]">
 
-        <p className="text-[20px] font-IRANYekanExtra mb-5">
-          فهرست کاریابی‌های مجاز
-        </p>
+      <div className="w-full  pt-[20px] pb-[70px] mt-[20px]">
+        <div className="">
+          <div className="px-[25px] mx-auto mb-4 py-[25px] w-[95%]  bg-white rounded-[10px]">
 
-
-        <div className="grid grid-cols-5 gap-3 mb-6">
-
-          <div className="col-span-5">
-            <MainInput2
-              label={"جستجو بر اساس نام کاریابی و یا نام مدیر کاریابی"}
-              holder={"مثلاً توسعه هوشمند ورنا ایرانیان یا علی حاتمی"}
-              value={filters.search}
-              onChange={(e) => updateFilter("search", e.target.value)}
-            />
-          </div>
+            <p className="text-[20px] font-IRANYekanExtra mb-5">
+              فهرست کاریابی‌های مجاز
+            </p>
 
 
-          <div className="col-span-1">
-            <MainInput2
-              label={"وضعیت کاریابی"}
-              listBox={true}
-              listItems={statusOptions}
-              listBoxHolder={'انتخاب کنید'}
-              value={statusOptions?.find(x => x.id === filters.status)}
-              onChange={(item) => {
-                updateFilter('status', item.id);
-                // updateFilter('requestStatus', null);
-                // setRequestStatusResData(null);
-                // getRequestStatusList(item.id);
-              }}
-            />
-          </div>
+            <div className="grid grid-cols-5 gap-3 mb-6">
+
+              <div className="col-span-5">
+                <MainInput2
+                  label={"جستجو بر اساس نام کاریابی و یا نام مدیر کاریابی"}
+                  holder={"مثلاً توسعه هوشمند ورنا ایرانیان یا علی حاتمی"}
+                  value={filters.search}
+                  onChange={(e) => updateFilter("search", e.target.value)}
+                />
+              </div>
 
 
-          <div className="col-span-1">
-            <MainInput2
-              label={"نوع شخص"}
-              listBox={true}
-              listItems={personTypeList}
-              listBoxHolder={'انتخاب کنید'}
-              value={personTypeList?.find(x => x.id === filters.noeShakhsCo)}
-              onChange={(item) => {
-                updateFilter('noeShakhsCo', item.id);
-                // updateFilter('requestStatus', null);
-                // setRequestStatusResData(null);
-                // getRequestStatusList(item.id);
-              }}
-            />
-          </div>
+              <div className="col-span-1">
+                <MainInput2
+                  label={"وضعیت کاریابی"}
+                  listBox={true}
+                  listItems={statusOptions}
+                  listBoxHolder={'انتخاب کنید'}
+                  value={statusOptions?.find(x => x.id === filters.status)}
+                  onChange={(item) => {
+                    updateFilter('status', item.id);
+                    // updateFilter('requestStatus', null);
+                    // setRequestStatusResData(null);
+                    // getRequestStatusList(item.id);
+                  }}
+                />
+              </div>
 
 
-          <div className="col-span-1">
-            <MainInput2
-              label={"نوع کاریابی"}
-              listBox={true}
-              listBoxHolder={'انتخاب کنید'}
-              listItems={employmentTypeResData}
-              value={employmentTypeResData?.find(x => x.id === filters.employmentType)}
-              onChange={(item) => {
-                updateFilter('employmentType', item.id);
-                // updateFilter('requestStatus', null);
-                // setRequestStatusResData(null);
-                // getRequestStatusList(item.id);
-              }}
-            />
-          </div>
+              <div className="col-span-1">
+                <MainInput2
+                  label={"نوع شخصیت"}
+                  listBox={true}
+                  listItems={personTypeList}
+                  listBoxHolder={'انتخاب کنید'}
+                  value={personTypeList?.find(x => x.id === filters.noeShakhsCo)}
+                  onChange={(item) => {
+                    updateFilter('noeShakhsCo', item.id);
+                    // updateFilter('requestStatus', null);
+                    // setRequestStatusResData(null);
+                    // getRequestStatusList(item.id);
+                  }}
+                />
+              </div>
 
 
-          <div className="col-span-1">
-            <MainInput2
-              label={"استان"}
-              listBox={true}
-              listItems={provincesResData}
-              listBoxHolder={'انتخاب کنید'}
-              value={provincesResData?.find(x => x.id === filters.provinces)}
-              onChange={(item) => {
-                updateFilter('provinces', item.id);
-                getCityList(item.id);
-                updateFilter("city", null);
-              }}
+              <div className="col-span-1">
+                <MainInput2
+                  label={"نوع کاریابی"}
+                  listBox={true}
+                  listBoxHolder={'انتخاب کنید'}
+                  listItems={employmentTypeResData}
+                  value={employmentTypeResData?.find(x => x.id === filters.employmentType)}
+                  onChange={(item) => {
+                    updateFilter('employmentType', item.id);
+                    // updateFilter('requestStatus', null);
+                    // setRequestStatusResData(null);
+                    // getRequestStatusList(item.id);
+                  }}
+                />
+              </div>
 
-            />
-          </div>
+
+              <div className="col-span-1">
+                <MainInput2
+                  label={"استان"}
+                  listBox={true}
+                  listItems={provincesResData}
+                  listBoxHolder={'انتخاب کنید'}
+                  value={provincesResData?.find(x => x.id === filters.provinces)}
+                  onChange={(item) => {
+                    updateFilter('provinces', item.id);
+                    getCityList(item.id);
+                    updateFilter("city", null);
+                  }}
+
+                />
+              </div>
 
 
-          <div className="col-span-1">
-            <MainInput2
-              label={"شهرستان"}
-              listBox={true}
-              listItems={cityResData}
-              listBoxHolder={'انتخاب کنید'}
-              disable={!filters.provinces}
-              value={cityResData?.find(x => x.id === filters.city)}
-              onChange={(item) => {
-                updateFilter('city', item.id);
-              }}
+              <div className="col-span-1">
+                <MainInput2
+                  label={"شهرستان"}
+                  listBox={true}
+                  listItems={cityResData}
+                  listBoxHolder={'انتخاب کنید'}
+                  disable={!filters.provinces}
+                  value={cityResData?.find(x => x.id === filters.city)}
+                  onChange={(item) => {
+                    updateFilter('city', item.id);
+                  }}
+                />
+              </div>
+            </div>
+
+
+            <MainTable2
+              data={tableData2}
+              columns={tableColumns}
+              page={page}
+              setPage={setPage}
+              row={row}
+              setRow={setRow}
+              count={count}
+              loading={tableLoading}
             />
           </div>
         </div>
-
-
-        <MainTable2
-          data={tableData2}
-          columns={tableColumns}
-          page={page}
-          setPage={setPage}
-          row={row}
-          setRow={setRow}
-          count={count}
-          loading={tableLoading}
-        />
       </div>
-</div>
-</div>
     </>
   );
 };

@@ -101,7 +101,7 @@ const MainInput2 = ({ label, leftIcon, necessary, disable, value, holder, listBo
             </div>
             {disable ?
                 <div className={`border-[1px]  h-[40px] bg-borderGray w-full mt-2  ${error ? 'border-redError' : 'border-inputBorderGreen'}  rounded-[6px] flex justify-start items-center px-2`}>
-                    <input onChange={onChange} className="h-[34px] bg-borderGray w-full focus-visible:outline-none font-IRANYekanBold text-[15px] " value={value} type="text" disabled name="" id="" />
+                    <input onChange={onChange} className="h-[34px] bg-borderGray w-full focus-visible:outline-none font-IRANYekanBold text-[15px] " value={listBox ? value?.name : value} type="text" disabled name="" id="" />
                     <div className="mr-3">{leftIcon}</div>
                 </div>
 
@@ -269,7 +269,7 @@ const MainInput2 = ({ label, leftIcon, necessary, disable, value, holder, listBo
                             <textarea value={value || ""} onChange={onChange} className="border-[1px] p-2 w-full mt-2 border-inputBorderGreen rounded-[6px] focus-visible:outline-none font-IRANYekanMedium text-[15px]" placeholder={holder} rows={5} name="" id=""></textarea>
                             :
                             longTextDisable ?
-                                <textarea value={value || ""} onChange={onChange} disabled className="border-[1px] p-2 w-full mt-2 border-inputBorderGreen rounded-[6px] focus-visible:outline-none font-IRANYekanMedium text-[15px]" placeholder={holder} rows={5} name="" id=""></textarea>
+                                <textarea value={value || ""} onChange={onChange} disabled className="border-[1px] p-2 w-full mt-2 border-inputBorderGreen bg-borderGray rounded-[6px] focus-visible:outline-none font-IRANYekanMedium text-[15px]" placeholder={holder} rows={5} name="" id=""></textarea>
                                 :
                                 search ?
                                     <div className="border-[1px] h-[40px] w-full mt-2 border-borderGray rounded-[50px] shadow-searchShadow flex justify-start items-center px-4">

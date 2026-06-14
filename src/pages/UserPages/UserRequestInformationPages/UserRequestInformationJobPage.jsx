@@ -7,12 +7,14 @@ import * as Yup from "yup";
 import { useFormik } from "formik";
 import moment from 'jalali-moment';
 import { OrbitProgress } from 'react-loading-indicators';
+import Cookies from "universal-cookie";
 
 
 
 const UserRequestInformationJobPage = () => {
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
+    const [userVaziatCoo, setUserVaziatCoo] = useState("");
 
     const getCookie = (name) => {
         const value = `; ${document.cookie}`;
@@ -84,6 +86,13 @@ const UserRequestInformationJobPage = () => {
     });
 
     useEffect(() => {
+        const cookies = new Cookies();
+        setUserVaziatCoo(cookies.get("userVaziatCo"));
+    }, []);
+
+    const isDisable = ![null, "D000", "K000", "D91", "K91"].includes(userVaziatCoo);
+
+    useEffect(() => {
         const fetchInitialData = async () => {
             try {
                 setLoading(true)
@@ -132,6 +141,7 @@ const UserRequestInformationJobPage = () => {
                         onBlur={() => mainListFormik.setFieldTouched("jobTitle", true)}
                         error={mainListFormik.touched.jobTitle && mainListFormik.errors.jobTitle}
                         holder={'مثلا تدریس زبان انگلیسی'}
+                        disable={isDisable}
                     />
                 </div>
                 {/* <div className="col-span-3 minxl:col-span-3 mt-[25px]">
@@ -153,6 +163,7 @@ const UserRequestInformationJobPage = () => {
                         onBlur={() => mainListFormik.setFieldTouched("servicePlace", true)}
                         error={mainListFormik.touched.servicePlace && mainListFormik.errors.servicePlace}
                         holder={'مثلا موسسه زبان نیکو'}
+                        disable={isDisable}
                     />
                 </div>
                 {/* <div className="col-span-3 minxl:col-span-3 mt-[25px]">
@@ -185,6 +196,7 @@ const UserRequestInformationJobPage = () => {
                     <MainRadioInput
                         radioName={'servicePlaceType'}
                         title={'نوع محل خدمت *'}
+                        disabled={isDisable}
                         text1={'خصوصی'}
                         text2={'تعاونی'}
                         value1={"2"}
@@ -199,6 +211,7 @@ const UserRequestInformationJobPage = () => {
                 <div className="col-span-3 sh1570:col-span-4  sm:col-span-3 mt-[25px]">
                     <MainInput2
                         date={true}
+                        disable={isDisable}
                         necessary
                         leftIcon={<Date />}
                         value={mainListFormik.values.startDate}
@@ -214,6 +227,7 @@ const UserRequestInformationJobPage = () => {
                             date={true}
                             leftIcon={<Date />}
                             necessary={!mainListFormik.values.busyWorking}
+                            disable={mainListFormik.values.busyWorking || isDisable}
                             value={mainListFormik.values.endDate}
                             // defaultVal={mainListFormik.values.endDate}
                             defaultVal={mainListFormik.values ? mainListFormik.values.endDate : ""}
@@ -229,8 +243,17 @@ const UserRequestInformationJobPage = () => {
                         <div className='flex items-center mt-[38px] y408:mt-0'>
                             <input
                                 type="checkbox"
+                                disabled={isDisable}
                                 checked={mainListFormik.values.busyWorking}
-                                onChange={e => mainListFormik.setFieldValue("busyWorking", e.target.checked)}
+                                onChange={e => {
+                                    const checked = e.target.checked;
+
+                                    mainListFormik.setFieldValue("busyWorking", checked);
+
+                                    if (checked) {
+                                        mainListFormik.setFieldValue("endDate", "");
+                                    }
+                                }}
                                 className="w-[22px] h-[22px] border-[1px] rounded-2xl ml-[6px]"
                             />
                             <label className="font-IRANYekanBold text-[15px]">مشغول به کار</label>
@@ -241,9 +264,15 @@ const UserRequestInformationJobPage = () => {
                     <button onClick={() => navigate("/user/requestInformation/additional")} className='h-[48px] px-[26px] xs:ml-0 xs:mt-2 rounded-[5px] bg-lightBlue shadow-mainBlueButtonShadow ml-2'>
                         <p className='text-[18px] text-white font-IRANYekanExtra'>گام قبلی</p>
                     </button>
-                    <button onClick={mainListFormik.handleSubmit} className='h-[48px] q339:h-[60px] px-[26px] rounded-[5px] bg-mainBlue shadow-mainBlueButtonShadow'>
-                        <p className='text-[18px] text-white font-IRANYekanExtra'>ثبت و رفتن به گام بعدی</p>
-                    </button>
+                    {isDisable ?
+                        <button onClick={() => navigate("/user/requestInformation/employment")} className='h-[48px] q339:h-[60px] px-[26px] rounded-[5px] bg-mainBlue shadow-mainBlueButtonShadow'>
+                            <p className='text-[18px] text-white font-IRANYekanExtra'>گام بعدی</p>
+                        </button>
+                        :
+                        <button onClick={mainListFormik.handleSubmit} className='h-[48px] q339:h-[60px] px-[26px] rounded-[5px] bg-mainBlue shadow-mainBlueButtonShadow'>
+                            <p className='text-[18px] text-white font-IRANYekanExtra'>ثبت و رفتن به گام بعدی</p>
+                        </button>
+                    }
                 </div>
 
             </div>

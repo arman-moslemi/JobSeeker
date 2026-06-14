@@ -62,7 +62,7 @@ const SecuritySideBar = ({ setIsOpen, isOpen, mainRole }) => {
                                         : "text-white font-IRANYekanMedium"
                                     }`}
                             >
-                                درخواست‌های جدید
+                                درخواست‌های واصله
                             </p>
                         </div>
 
