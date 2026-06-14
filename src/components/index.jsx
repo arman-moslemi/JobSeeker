@@ -13,12 +13,7 @@ export { default as MainModal } from "./Main/MainModal";
 export { default as MainTable2 } from "./Main/MainTable2";
 export { default as MainCheckBox } from "./Main/MainCheckBox";
 export { default as MainAlert } from "./Main/MainAlert";
-
-
-
-
-
-
+export { default as Pishnevis } from "./ProvincialHead/Pishnevis";
 
 
 /**********Ticket**********/

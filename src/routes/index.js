@@ -45,6 +45,7 @@ import {
 import AdminLayout from "../layouts/AdminLayout";
 import ProvincialKaryabiList from "../pages/ProvincialHead/ProvincialKaryabiList";
 import SetadKaryabiList from "../pages/Setad/SetadKaryabiList";
+import { Pishnevis } from "../components";
 
 export const router = createBrowserRouter([
 
@@ -126,7 +127,7 @@ export const router = createBrowserRouter([
             <h3 className="text-center">Nothing !</h3>
         ),
         children: [
-
+            { path: 'pishnevis', element: <div className="w-full h-full flex justify-center py-10"><Pishnevis /></div> },
             { path: 'dashboard', element: <UserDashboardPage /> },
             { path: 'requestsHistory', element: <UserRequestsHistoryPage /> },
             { path: 'licenses', element: <UserLicensesPage /> },
