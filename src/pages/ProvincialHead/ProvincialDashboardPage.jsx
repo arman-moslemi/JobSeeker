@@ -83,56 +83,56 @@ const ProvincialDashboardPage = ({ mainRole }) => {
     const [tableLoading, setTableLoading] = useState([]);
     const [excelOpen, setExcelOpen] = useState(false);
 
-const columns = [
-    {
-      name: "row",
-      title: (
-        <div className="w-full flex justify-start">
-          <p>ردیف</p>
-        </div>
-      ),
-    },
-    {
-      name: "type",
-      title: (
-        <div className="w-full flex justify-start">
-          <p>نوع</p>
-        </div>
-      ),
-    },
-    {
-      name: "sodoor",
-      title: (
-        <div className="w-full flex justify-start">
-          <p>صدور</p>
-        </div>
-      ),
-    },
-    {
-      name: "tamdid",
-      title: (
-        <div className="w-full flex justify-start">
-          <p>تمدید</p>
-        </div>
-      ),
-    },
-    {
-      name: "ebtal",
-      title: (
-        <div className="w-full flex justify-start">
-          <p>ابطال</p>
-        </div>
-      ),
-    },
-    {
-      name: "laghv",
-      title: (
-        <div className="w-full flex justify-center">
-          <p>لغو</p>
-        </div>
-      ),
-    }
-  ];
+    const columns = [
+        {
+            name: "row",
+            title: (
+                <div className="w-full flex justify-start">
+                    <p>ردیف</p>
+                </div>
+            ),
+        },
+        {
+            name: "type",
+            title: (
+                <div className="w-full flex justify-start">
+                    <p>نوع</p>
+                </div>
+            ),
+        },
+        {
+            name: "sodoor",
+            title: (
+                <div className="w-full flex justify-start">
+                    <p>صدور</p>
+                </div>
+            ),
+        },
+        {
+            name: "tamdid",
+            title: (
+                <div className="w-full flex justify-start">
+                    <p>تمدید</p>
+                </div>
+            ),
+        },
+        {
+            name: "ebtal",
+            title: (
+                <div className="w-full flex justify-start">
+                    <p>ابطال</p>
+                </div>
+            ),
+        },
+        {
+            name: "laghv",
+            title: (
+                <div className="w-full flex justify-center">
+                    <p>لغو</p>
+                </div>
+            ),
+        }
+    ];
 
 
     const [filters, setFilters] = useState({
@@ -337,20 +337,20 @@ const columns = [
         }
     };
     const exportUrl = useMemo(() => {
-                        var ostan = filters.city ? filters.city : "9800000000";
-var urll=mainRole === "setad"?"setad/GetSetadDashboardChart":"expert/GetExpertDashboardChart";
+        var ostan = filters.city ? filters.city : "9800000000";
+        var urll = mainRole === "setad" ? "setad/GetSetadDashboardChart" : "expert/GetExpertDashboardChart";
         return (
             // "expert/GetExpertDashboardChart?shahrestan=" + filters.city +
-            urll+"?ostan=" + ostan +
+            urll + "?ostan=" + ostan +
             "&startDate=" + filters.fromDate +
             "&endDate=" + filters.toDate +
             "&pageNumber=" + 1 +
             "&pageSize=" + 100000
         );
     }, [
-        filters.employmentType, filters.requestStatus,
+  
         filters.fromDate, filters.toDate, filters.requestType,
-        filters.search, filters.noeShakhsCo,
+        filters.ostan
 
     ]);
 
@@ -380,7 +380,7 @@ var urll=mainRole === "setad"?"setad/GetSetadDashboardChart":"expert/GetExpertDa
                         } />}
 
                     title={mainRole === "setad" ? "گزارش نموداری کاریابی‌ها" : "گزارش نموداری کاریابی‌های استان"}
-                    buttonComponent={< MainButton  onClick={() => setExcelOpen(true)} label="گزارش‌گیری" icon={< Analysis color={
+                    buttonComponent={< MainButton onClick={() => setExcelOpen(true)} label="گزارش‌گیری" icon={< Analysis color={
                         "#86BBD8"
                     } />
                     } />}

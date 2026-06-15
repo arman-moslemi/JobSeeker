@@ -41,7 +41,29 @@ const DetailBox4 = ({ provinceKey, provinceName }) => {
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
   const [excelOpen, setExcelOpen] = useState(false);
+  const [selectedCity, setSelectedCity] = useState(null);
+  const [userCityResData, setUserCityResData] = useState(null);
+  const getCityList = async (provinceId) => {
 
+    try {
+      const res = await axiosReq(`baseInfo/GetCitiesByOstan/${provinceKey}`, "get");
+      if (res?.status === 200 || res?.status === 204) {
+        var cit = [{ id: 0, name: "همه شهرستانها" }]
+        res.data.data.map(item => (
+
+          cit.push({
+            id: item.code,
+            name: item.name,
+          })));
+        setUserCityResData(cit);
+      }
+    } catch (err) {
+      console.error("❌ Error fetching user cities:", err);
+    }
+  };
+    useEffect(() => {
+      getCityList();
+    }, [])
   const [page, setPage] = useState(1);
   const [row, setRow] = useState(10);
     const navigate = useNavigate();
@@ -64,6 +86,7 @@ const DetailBox4 = ({ provinceKey, provinceName }) => {
         "setad/GetIssuedLicenseByTakhasos" +
         "?ostanCode=" + (provinceKey || "") +
         "&search=" + (searchText || "") +
+        "&shahrestanCode=" + (selectedCity?.id || 0) +
         "&karyabiTypeId=" + (selectedJobType?.id || 0) +
         "&requestTypeId=" + (selectedLicenseType?.id || 0) +
         "&noeShakhsCo=" + (activeTab == "legal" ? 1 : activeTab == "real" ? 2 : 0) +
@@ -166,6 +189,7 @@ const DetailBox4 = ({ provinceKey, provinceName }) => {
     searchText,
     selectedJobType,
     selectedLicenseType,
+    selectedCity,
     fromDate,
     toDate,
     page,
@@ -279,6 +303,7 @@ const DetailBox4 = ({ provinceKey, provinceName }) => {
        "setad/GetIssuedLicenseByTakhasos" +
       "?ostanCode=" + (provinceKey || "") +
       "&search=" + (searchText || "") +
+      "&shahrestanCode=" + (selectedCity?.id || 0) +
       "&karyabiTypeId=" + (selectedJobType?.id || 0) +
       "&requestTypeId=" + (selectedLicenseType?.id || 0) +
       "&noeShakhsCo=" + (activeTab == "legal" ? 1 : activeTab == "real" ? 2 : 0) +
@@ -337,6 +362,16 @@ const DetailBox4 = ({ provinceKey, provinceName }) => {
               }}
             />
           </div>
+                <div className="w-[300px] mx-5">
+                    
+                                  <MainInput2
+                                    label={'(شهرستان)'}
+                                    listBox={true}
+                                    onChange={setSelectedCity}
+                                    listItems={userCityResData}
+                                    listBoxHolder={'انتخاب کنید'}
+                                  />
+                                </div>
         </div>
 
         {/* فیلترها */}

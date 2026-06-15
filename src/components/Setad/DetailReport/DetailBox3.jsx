@@ -32,7 +32,29 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
   const [fromDate, setFromDate] = useState(null); // تاریخ شروع (جلالی string)
   const [toDate, setToDate] = useState(null);     // تاریخ پایان (جلالی string)
   const [excelOpen, setExcelOpen] = useState(false);
+  const [selectedCity, setSelectedCity] = useState(null);
+  const [userCityResData, setUserCityResData] = useState(null);
+  const getCityList = async (provinceId) => {
 
+    try {
+      const res = await axiosReq(`baseInfo/GetCitiesByOstan/${provinceKey}`, "get");
+      if (res?.status === 200 || res?.status === 204) {
+        var cit = [{ id: 0, name: "همه شهرستانها" }]
+        res.data.data.map(item => (
+
+          cit.push({
+            id: item.code,
+            name: item.name,
+          })));
+        setUserCityResData(cit);
+      }
+    } catch (err) {
+      console.error("❌ Error fetching user cities:", err);
+    }
+  };
+    useEffect(() => {
+      getCityList();
+    }, [])
   const [page, setPage] = useState(1);
   const [row, setRow] = useState(10);
 
@@ -59,6 +81,7 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
         "setad/AllMoteghazis" +
         "?ostanCode=" + (provinceKey || "") +
         "&search=" + (searchText || "") +
+        "&shahrestanCode=" + (selectedCity?.id || 0) +
         "&karyabiType=" + (selectedJobType?.id || 0) +
         "&requestTypeId=" + (selectedLicenseType?.id || 0) +
         "&noeShakhsCo=" + (activeTab == "legal" ? 1 : activeTab == "real" ? 2 : 0) +
@@ -171,7 +194,7 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
   useEffect(() => {
     getList();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [provinceKey, activeTab, searchText, selectedJobType, selectedLicenseType, fromDate, toDate, page, row]);
+  }, [provinceKey, activeTab, searchText, selectedJobType, selectedLicenseType,selectedCity, fromDate, toDate, page, row]);
 
   // ستون‌ها
   const columns = [
@@ -305,6 +328,7 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
       "setad/AllMoteghazis" +
       "?ostanCode=" + (provinceKey || "") +
       "&search=" + (searchText || "") +
+      "&shahrestanCode=" + (selectedCity?.id || 0) +
       "&karyabiType=" + (selectedJobType?.id || 0) +
       "&requestTypeId=" + (selectedLicenseType?.id || 0) +
       "&noeShakhsCo=" + (activeTab == "legal" ? 1 : activeTab == "real" ? 2 : 0) +
@@ -344,6 +368,7 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
         </div>
         {/* سرچ */}
         <div className="w-full flex justify-start mb-6">
+              
           <div className="w-full max-w-[560px]">
             <MainInput2
               label={"جستجو"}
@@ -355,6 +380,16 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
               }}
             />
           </div>
+           <div className="w-[300px] mx-5">
+          
+                        <MainInput2
+                          label={'(شهرستان)'}
+                          listBox={true}
+                          onChange={setSelectedCity}
+                          listItems={userCityResData}
+                          listBoxHolder={'انتخاب کنید'}
+                        />
+                      </div>
         </div>
 
         {/* فیلترها */}
