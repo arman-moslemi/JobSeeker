@@ -200,7 +200,7 @@ export const router = createBrowserRouter([
             { path: 'changepassword', element: <SetadChangePassPage /> },
             { path: 'message', element: <SetadMessageList /> },
             { path: 'message/view', element: <SetadMessageDetail /> },
-            { path: 'karyabiList', element: <SetadKaryabiList /> },
+            { path: 'karyabiList', element: <ProvincialKaryabiList /> },
 
         ],
     }, {
