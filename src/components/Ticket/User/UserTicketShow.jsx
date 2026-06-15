@@ -115,13 +115,16 @@ function StatusBadge({ value = "" }) {
   console.log(9900)
   console.log(state)
   // const isReplyMode = Boolean(meta.title && meta.department);
-
+  const cookies = new Cookies();
+      const userNationalCode = cookies.get("userNationalCode");
   const handleSubmit = async (payload) => {
     // payload در حالت ساخت: { title, body, department, files }
     // در حالت پاسخ: { body, files }
     console.log(888)
     const title = payload.title ?? meta.title;
     const department = payload.department ?? meta.department;
+    const idm = payload.idm ?? meta.idm;
+
     console.log(999)
     console.log(payload)
     const { body, files = [] } = payload;
@@ -142,10 +145,9 @@ function StatusBadge({ value = "" }) {
 
 
     try {
-      const cookies = new Cookies();
-      const userNationalCode = cookies.get("userNationalCode");
+    
       const response = await axiosReq(isReplyMode ? "ticket/CreateSubTicket" : "ticket/CreateTicket", "post", {
-        Tittle: title, DepartmentId: department == "فنی" ? 2 : 1, Text: body, TicketFiles: payload.ticketFileNames, TicketId: state?.id, NationalCode: userNationalCode.toString()
+        Tittle: title, DepartmentId: department == "فنی" ? 2 : 1, Text: body, TicketFiles: payload.ticketFileNames, TicketId: state?.id, NationalCode: userNationalCode.toString(),idm:idm
       });
       console.log(555)
       console.log(response)
@@ -276,7 +278,9 @@ function StatusBadge({ value = "" }) {
             defaultDepartment={meta.department} // اختیاری: اگر لازم شد
             onSubmit={handleSubmit}
             onSuccess={() => setShowSuccess(true)}
-            status={state?.status}/>
+            status={state?.status}
+            nationalCode={userNationalCode.toString()}
+            />
           )}
         </div>
       </div>

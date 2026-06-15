@@ -9,6 +9,7 @@ import Download from "../../../assets/icons/UserIcon/Download";
 import { axiosReq } from "../../../commons/axiosReq";
 import ExportExcel from "../ExcelExportModal";
 import { apiUrl } from "../../../commons/inFormTypes";
+import { useNavigate } from "react-router-dom";
 
 // نوع کاریابی
 const jobTypeOptions = [
@@ -43,6 +44,7 @@ const DetailBox4 = ({ provinceKey, provinceName }) => {
 
   const [page, setPage] = useState(1);
   const [row, setRow] = useState(10);
+    const navigate = useNavigate();
 
   const [rows, setRows] = useState([]);
   const [count, setCount] = useState(0);
@@ -136,10 +138,10 @@ const DetailBox4 = ({ provinceKey, provinceName }) => {
         ),
         operation: (
           <div className="w-full flex justify-center gap-2">
-            <button className="w-[40px] h-[40px] rounded-full bg-lightBlue flex items-center justify-center">
+            {/* <button className="w-[40px] h-[40px] rounded-full bg-lightBlue flex items-center justify-center">
               <Download />
-            </button>
-            <button className="w-[40px] h-[40px] rounded-full bg-lightYellow flex items-center justify-center">
+            </button> */}
+            <button onClick={()=>navigate("/setad/request/D010/"+item.id)} className="w-[40px] h-[40px] rounded-full bg-lightYellow flex items-center justify-center">
               <Eye color={"#F6AE2D"} />
             </button>
           </div>

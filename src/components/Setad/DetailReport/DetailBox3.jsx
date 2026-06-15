@@ -7,6 +7,7 @@ import Cross from "../../../assets/icons/UserIcon/Cross";
 import { axiosReq } from "../../../commons/axiosReq";
 import ExportExcel from "../ExcelExportModal";
 import { apiUrl } from "../../../commons/inFormTypes";
+import { useNavigate } from "react-router-dom";
 
 // نوع کاریابی
 const jobTypeOptions = [
@@ -39,6 +40,7 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
   const [count, setCount] = useState(0);
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("real");
+    const navigate = useNavigate();
 
 
 
@@ -147,7 +149,7 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
         ),
         view: (
           <div className="w-full flex justify-center">
-            <button className="w-[40px] h-[40px] rounded-full bg-lightYellow flex items-center justify-center">
+            <button onClick={()=>navigate("/setad/request/D010/"+item.id)} className="w-[40px] h-[40px] rounded-full bg-lightYellow flex items-center justify-center">
               <Eye color={"#F6AE2D"} />
             </button>
           </div>
@@ -301,18 +303,18 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
   const exportUrl = useMemo(() => {
     return (
       "setad/AllMoteghazis" +
-        "?ostanCode=" + (provinceKey || "") +
-        "&search=" + (searchText || "") +
-        "&karyabiType=" + (selectedJobType?.id || 0) +
-        "&requestTypeId=" + (selectedLicenseType?.id || 0) +
-        "&noeShakhsCo=" + (activeTab == "legal" ? 1 : activeTab == "real" ? 2 : 0) +
-        "&startDate=" + (fromDate || "") +
-        "&endDate=" + (toDate || "") +
-        "&pageNumber=" + 1 +
-        "&pageSize=" + 100000
+      "?ostanCode=" + (provinceKey || "") +
+      "&search=" + (searchText || "") +
+      "&karyabiType=" + (selectedJobType?.id || 0) +
+      "&requestTypeId=" + (selectedLicenseType?.id || 0) +
+      "&noeShakhsCo=" + (activeTab == "legal" ? 1 : activeTab == "real" ? 2 : 0) +
+      "&startDate=" + (fromDate || "") +
+      "&endDate=" + (toDate || "") +
+      "&pageNumber=" + 1 +
+      "&pageSize=" + 100000
     );
   }, [
- provinceKey, activeTab, searchText, selectedJobType, selectedLicenseType, fromDate, toDate, page, row
+    provinceKey, activeTab, searchText, selectedJobType, selectedLicenseType, fromDate, toDate, page, row
   ]);
   return (
     <div className="w-full pt-[32px] pb-[40px] border-t mt-10 border-dGray">
@@ -321,20 +323,20 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
         <div className="w-full flex justify-center mb-8 gap-2">
           <button
             type="button"
-            onClick={() => {setActiveTab("real");setPage(1)}}
+            onClick={() => { setActiveTab("real"); setPage(1) }}
             className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra text-[15px] transition-colors ${activeTab === "real"
-                ? "bg-mainBlue text-white"
-                : "bg-[#E5E5E5] text-black"
+              ? "bg-mainBlue text-white"
+              : "bg-[#E5E5E5] text-black"
               }`}
           >
             شخص حقیقی
           </button>
           <button
             type="button"
-            onClick={() => {setActiveTab("legal");setPage(1)}}
+            onClick={() => { setActiveTab("legal"); setPage(1) }}
             className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra text-[15px] transition-colors ${activeTab === "legal"
-                ? "bg-mainBlue text-white"
-                : "bg-[#E5E5E5] text-black"
+              ? "bg-mainBlue text-white"
+              : "bg-[#E5E5E5] text-black"
               }`}
           >
             شخص حقوقی

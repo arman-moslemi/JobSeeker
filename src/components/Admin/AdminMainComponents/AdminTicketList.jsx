@@ -67,6 +67,11 @@ const tableColumns1 = [
   {
     name: 'ticketNo',
     title: <div className='w-full flex justify-center'><p>شماره تیکت</p></div>,
+  }
+  ,
+    {
+    name: 'name',
+    title: <div className='w-full flex justify-center'><p>نام</p></div>,
   },
   {
     name: 'title',
@@ -92,54 +97,21 @@ const UserTicketList = () => {
   const [statusFilter, setStatusFilter] = useState(0);
   const [statuses, setStatuses] = useState([]);
   const [typeFilter, setTypeFilter] = useState(0);
+  const [ktypes, setKTypes] = useState([]);
+  const [ktype, setKtype] = useState(0);
   const [data, setData] = useState([]);
   const [count, setCount] = useState();
   const [page, setPage] = useState(1);
   const [row, setRow] = useState(10);
-  const columns = [
-    {
-      header: "شماره ردیف",
-      className: "w-20 text-center",
-      cell: (_val, _row, rowIndex) => rowIndex + 1,
-    },
-    { header: "شماره تیکت", accessor: "ticketNo", className: "w-40" },
-    {
-      header: "عنوان",
-      accessor: (row) => row.title,
-      className: "max-w-[420px]",
-      cell: (val) => (
-        <span className="block truncate" title={val}>{val}</span>
-      ),
-    },
-    { header: "دپارتمان", accessor: "department", className: "w-40 text-center font-IRANYekanMedium" },
-    {
-      header: "وضعیت",
-      accessor: "status",
-      className: "w-36 text-center",
-      cell: (val) => <StatusBadge value={val} />,
-    },
-    {
-      header: "مشاهده",
-      className: "w-28 text-center",
-      accessor: (row) => row.ticketId,
+  const [ticktNumber, setTicketNumber] = useState("0");
 
-      cell: (_v, row) => (
-        <button
-          onClick={() => navigate("/adminTicketShow", { state: { id: _v, title: row?.title, status: row?.statusId } })}
-          className="inline-flex items-center justify-center gap-2 rounded-full    w-[35px] h-[35px]  text-sm hover:bg-gray-50 active:scale-95 transition"
-          aria-label={`مشاهده تیکت ${row.ticketNo}`}
-        >
-          <EyeIcon />
-        </button>
-      ),
-    },
-  ];
 
 
   const getTickets = async (id) => {
     try {
       const cookies = new Cookies();
-      const response = await axiosReq("ticket/GetTicketsForAdmin?statusId=" + statusFilter + "&&departmentId=1" , "get");
+      var no=ticktNumber?ticktNumber:"0"
+      const response = await axiosReq("ticket/GetTicketsForAdmin?statusId=" + statusFilter + "&&departmentId=1" +"&&ticketNumber="+no+"&&ktype="+ktype, "get");
       console.log(555)
       console.log(response)
 
@@ -147,22 +119,26 @@ const UserTicketList = () => {
         var propss = [];
         console.log(response.data)
         response.data?.data?.data?.map((item, index) => {
+          var name=item.name+"-"
+          var type=item?.karyabiType?item?.karyabiType:""
           propss.push({
-            row: index + 1,
-            ticketNo: item.ticketId,
+            row:<div className="justify-center"> <p className="text-center">{index + 1}</p></div>,
+            ticketNo: item.ticketNumber,
             title: item.tittle,
             department: item.department,
             status: item.ticketStatus,
             statusId: item.ticketStatusId,
             type: item.workplaceNumber,
             ticketId: item?.ticketId,
-            view:    <button
+            name:name+type,
+            KaryabiTypeCo:item.KaryabiTypeCo,
+            view:  <div className="flex justify-center">  <button
           onClick={() => navigate("/admin/newTicket", { state: { id: item?.ticketId, title: item?.tittle, status: item?.ticketStatusId } })}
-          className="inline-flex items-center justify-center gap-2 rounded-full    w-[35px] h-[35px]  text-sm hover:bg-gray-50 active:scale-95 transition"
+          className="flex items-center justify-center rounded-full    w-[35px] h-[35px]  text-sm hover:bg-gray-50 active:scale-95 transition"
           aria-label={`مشاهده تیکت ${row.ticketNo}`}
         >
           <EyeIcon />
-        </button>
+        </button></div>
           })
         })
         setData(propss)
@@ -173,7 +149,24 @@ const UserTicketList = () => {
       console.error("Error fetching user data:", error);
     }
   };
+ const getEmploymentTypeList = async () => {
+    try {
+      const res = await axiosReq("baseInfo/GetKaryabiTypes", "get");
+      if ((res?.status === 200 || res?.status === 204)) {
+        var prov = [{id:0,name:"همه"}];
+        res.data.data.forEach(item => {
 
+          prov.push({ id: item.id, name: item.karyabiType })
+        });
+        setKTypes(prov);
+        console.log(res.data.data);
+      } else {
+        console.warn("Unexpected API structure:", res);
+      }
+    } catch (err) {
+      console.error("❌ Error fetching alerts:", err);
+    }
+  };
   const getStatus = async (id) => {
     try {
       const response = await axiosReq("ticket/GetTicketStatuses", "get");
@@ -196,9 +189,10 @@ const UserTicketList = () => {
   };
   useEffect(() => {
     getTickets();
-  }, [statusFilter]);
+  }, [statusFilter,ticktNumber,ktype]);
   useEffect(() => {
     getStatus();
+    getEmploymentTypeList()
   }, []);
   const logoutUser = async () => {
     try {
@@ -254,21 +248,7 @@ const UserTicketList = () => {
               defaultVal={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
             />
-            {/* <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-[5px] h-[40px] w-[100px] border border-gray-300 bg-white font-IRANYekanBold px-2 text-sm"
-            >
-              <option value={0} className="font-IRANYekanBold">همه</option>
-              {
-                statuses?.map((item) => {
-                  return (
-                    <option value={item?.statusId} className="font-IRANYekanBold">{item.status}</option>
-
-                  )
-                })
-              }
-            </select> */}
+          
           </div>
 
           <div className="w-[130px] sm:w-full sm:col-span-1">
@@ -281,23 +261,28 @@ const UserTicketList = () => {
               defaultVal={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
             />
-            {/* <select
-              value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value)}
-              className=" rounded-[5px] h-[40px] border border-gray-300 font-IRANYekanBold bg-white px-2 text-sm"
-            >
-              <option value={0} className="font-IRANYekanBold">همه</option>
-              <option value={2} className="font-IRANYekanBold">فنی</option>
-              <option value={1} className="font-IRANYekanBold">عادی</option>
-            </select> */}
+     
           </div>
-          {/* <div className="flex items-center justify-center gap-2" dir="rtl">
-            <button
-              onClick={() => logoutUser()}
-              className="h-10 px-4 font-IRANYekanBold rounded-xl border border-gray-300 bg-white text-sm hover:bg-gray-50 active:scale-95">
-              خروج از حساب کاربری
-            </button>
-          </div> */}
+        <div className="w-[200px] sm:w-full sm:col-span-1">
+            {/* <label className="text-sm text-gray-700 mr-2 ml-1 font-IRANYekanBold" >نوع:</label> */}
+            <MainInput2
+              label={'شماره تیکت'}
+              onChange={(e) => setTicketNumber(e.target.value)}
+            />
+     
+          </div>
+            <div className="w-[130px] sm:w-full sm:col-span-1 ">
+            {/* <label className="text-[15px]  ml-1 font-IRANYekanBold">وضعیت: </label> */}
+            <MainInput2
+              label={'نوع کاریابی'}
+              listBox={true}
+              listItems={ktypes}
+              listBoxHolder={'همه'}
+              // defaultVal={statusFilter}
+              onChange={(e) => setKtype(e.id)}
+            />
+          
+          </div>
         </div>
         {/* <button
           onClick={() => {
