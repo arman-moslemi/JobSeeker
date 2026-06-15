@@ -73,6 +73,15 @@ const logTableData = [
         time: "12:32",
     },
 ];
+
+const stateCoList = [
+    { id: 1, name: "همه" },
+    { id: 2, name: "مجوز های صادر شده" },
+
+];
+
+
+
 const ProvincialDashboardPage = ({ mainRole }) => {
     const [provincesResData, setProvincesResData] = useState(null);
     const [dashboardCountData, setDashboardCountData] = useState(null);
@@ -139,6 +148,7 @@ const ProvincialDashboardPage = ({ mainRole }) => {
         fromDate: "",
         toDate: "",
         city: "",
+        stateCo: "",
     });
     const updateFilter = (key, value) => {
         setFilters(prev => ({
@@ -153,7 +163,32 @@ const ProvincialDashboardPage = ({ mainRole }) => {
         getDashboardCountList();
         getNotices();
         getAdminLogin();
+        getDeadlineCount();
     }, [filters]);
+
+
+    const cookies = new Cookies();
+
+    const getDeadlineCount = async () => {
+        try {
+            const warningRes = await axiosReq("expert/NearDeadlineCount", "get");
+
+            if (warningRes?.status === 200 || warningRes?.status === 204) {
+                const data = warningRes?.data?.data;
+
+                // ذخیره در Cookie
+                cookies.set("alertNearDeadline", data?.nearDeadline ?? 0, { path: "/" });
+                cookies.set("alertNewDakheli", data?.newDakheli ?? 0, { path: "/" });
+                cookies.set("alertNewKhareji", data?.newKhareji ?? 0, { path: "/" });
+
+                console.log("Saved to cookies");
+            } else {
+                console.warn("Unexpected API structure:", warningRes);
+            }
+        } catch (err) {
+            console.error("❌ Error fetching alerts:", err);
+        }
+    };
 
 
 
@@ -166,6 +201,21 @@ const ProvincialDashboardPage = ({ mainRole }) => {
                 // const response = await axiosReq("setad/GetSetadDashboardChart?ostan=" + ostan + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate, "get");
 
                 const response = await axiosReq("setad/GetSetadDashboardChart?ostan=" + ostan + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate, "get");
+                console.log("Response from getTableData API:");
+                console.log(response?.data?.data);
+
+                if (response?.status === 200 || response?.status === 204) {
+                    const list = response?.data?.data ?? [];
+                    setData(list);
+
+                }
+            }
+            else if (mainRole === "admin") {
+                var ostan = filters.city ? filters.city : "9800000000";
+                var vaz = filters.stateCo === 2 ? "080" : "";
+                // const response = await axiosReq("setad/GetSetadDashboardChart?ostan=" + ostan + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate, "get");
+
+                const response = await axiosReq("setad/GetSetadDashboardChart?ostan=" + ostan + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate + "&vaz=" + vaz, "get");
                 console.log("Response from getTableData API:");
                 console.log(response?.data?.data)
 
@@ -202,7 +252,7 @@ const ProvincialDashboardPage = ({ mainRole }) => {
         try {
             const cookies = new Cookies();
             const ostanCode = cookies.get("ostanCode");
-            if (mainRole === "setad") {
+            if (mainRole === "setad" || mainRole === "admin") {
 
                 const res = await axiosReq("baseInfo/GetAllOstans", "get");
                 if ((res?.status === 200 || res?.status === 204)) {
@@ -240,7 +290,7 @@ const ProvincialDashboardPage = ({ mainRole }) => {
     const getDashboardCountList = async () => {
         if (dashboardCountData) return;
         try {
-            if (mainRole === "setad") {
+            if (mainRole === "setad" || mainRole === "admin") {
                 const res = await axiosReq("setad/GetSetadDashboardCount", "get");
                 if ((res?.status === 200 || res?.status === 204)) {
 
@@ -266,7 +316,7 @@ const ProvincialDashboardPage = ({ mainRole }) => {
     const getNotices = async () => {
         if (noticesData) return;
         try {
-            if (mainRole === "setad") {
+            if (mainRole === "setad" || mainRole === "admin") {
                 const res = await axiosReq("setad/GetNotices", "get");
                 if ((res?.status === 200 || res?.status === 204)) {
                     console.log("res");
@@ -295,7 +345,7 @@ const ProvincialDashboardPage = ({ mainRole }) => {
     const getAdminLogin = async () => {
         if (adminLoginData) return;
         try {
-            if (mainRole === "setad") {
+            if (mainRole === "setad" || mainRole === "admin") {
                 const res = await axiosReq("setad/GetAdminLogin", "get");
                 if ((res?.status === 200 || res?.status === 204)) {
                     const list = (res.data?.data ?? []).map((item) => ({
@@ -338,7 +388,7 @@ const ProvincialDashboardPage = ({ mainRole }) => {
     };
     const exportUrl = useMemo(() => {
         var ostan = filters.city ? filters.city : "9800000000";
-        var urll = mainRole === "setad" ? "setad/GetSetadDashboardChart" : "expert/GetExpertDashboardChart";
+        var urll = (mainRole === "setad" || mainRole === "admin") ? "setad/GetSetadDashboardChart" : "expert/GetExpertDashboardChart";
         return (
             // "expert/GetExpertDashboardChart?shahrestan=" + filters.city +
             urll + "?ostan=" + ostan +
@@ -348,7 +398,7 @@ const ProvincialDashboardPage = ({ mainRole }) => {
             "&pageSize=" + 100000
         );
     }, [
-  
+
         filters.fromDate, filters.toDate, filters.requestType,
         filters.ostan
 
@@ -379,14 +429,14 @@ const ProvincialDashboardPage = ({ mainRole }) => {
                             "#F6AE2D"
                         } />}
 
-                    title={mainRole === "setad" ? "گزارش نموداری کاریابی‌ها" : "گزارش نموداری کاریابی‌های استان"}
+                    title={mainRole === "setad" || mainRole === "admin" ? "گزارش نموداری کاریابی‌ها" : "گزارش نموداری کاریابی‌های استان"}
                     buttonComponent={< MainButton onClick={() => setExcelOpen(true)} label="گزارش‌گیری" icon={< Analysis color={
                         "#86BBD8"
                     } />
                     } />}
-                    mainComponent={< ProvincialDashboardChart mainRole={mainRole} updateFilter={updateFilter} provincesResData={provincesResData} filterss={filters} data={data} />} /></div>
+                    mainComponent={< ProvincialDashboardChart mainRole={mainRole} updateFilter={updateFilter} provincesResData={provincesResData} stateCoList={stateCoList} filterss={filters} data={data} />} /></div>
             }
-            {mainRole === "setad" || mainRole === "daryayi" ? null
+            {mainRole === "setad" || mainRole === "daryayi" || mainRole === "admin" ? null
                 :
                 <div className="grid grid-cols-2 h800:grid-cols-1 gap-5 mt-5">
                     <div className="col-span-1">

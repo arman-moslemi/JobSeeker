@@ -19,6 +19,8 @@ const ProvincialHeadSideBar = ({ setIsOpen, isOpen }) => {
     const isActive = (path) => location.pathname === path;
     const cookies = new Cookies();
     const role2 = cookies.get("Role");
+    const alertNewDakheli = cookies.get("alertNewDakheli");
+    const alertNewKhareji = cookies.get("alertNewKhareji");
 
 
 
@@ -91,28 +93,38 @@ const ProvincialHeadSideBar = ({ setIsOpen, isOpen }) => {
                     {(openRequests || isRequestsActive) && (
                         <ul className="mt-2 mr-10 flex flex-col pr-[30px] gap-1 transition-all">
                             <li onClick={() => setIsOpen(false)}>
-                                <Link
-                                    to="/provincial/internal/dashboard"
-                                    className={`text-[14px] font-IRANYekanMedium flex py-1 
+                                <div className="flex items-center">
+                                    <Link
+                                        to="/provincial/internal/dashboard"
+                                        className={`text-[14px] font-IRANYekanMedium flex py-1 
                                         ${isActive("/provincial/internal/dashboard")
-                                            ? "text-lightBlue"
-                                            : "text-white hover:text-lightBlue"
-                                        }`}
-                                >
-                                    کاریابی داخلی
-                                </Link>
+                                                ? "text-lightBlue"
+                                                : "text-white hover:text-lightBlue"
+                                            }`}
+                                    >
+                                        کاریابی داخلی
+                                    </Link>
+                                    <div className="w-[18px] h-[18px] flex justify-center items-center rounded-full bg-darkRed mr-[6px] mt-1">
+                                        <p className="text-white font-IRANYekanBold text-[13px]">{alertNewDakheli}</p>
+                                    </div>
+                                </div>
                             </li>
                             <li onClick={() => setIsOpen(false)}>
-                                <Link
-                                    to="/provincial/external/dashboard"
-                                    className={`text-[14px] font-IRANYekanMedium flex py-1 
+                                <div className="flex items-center">
+                                    <Link
+                                        to="/provincial/external/dashboard"
+                                        className={`text-[14px] font-IRANYekanMedium flex py-1 
                                         ${isActive("/provincial/external/dashboard")
-                                            ? "text-lightBlue"
-                                            : "text-white hover:text-lightBlue"
-                                        }`}
-                                >
-                                    کاریابی خارجی
-                                </Link>
+                                                ? "text-lightBlue"
+                                                : "text-white hover:text-lightBlue"
+                                            }`}
+                                    >
+                                        کاریابی خارجی
+                                    </Link>
+                                    <div className="w-[18px] h-[18px] flex justify-center items-center rounded-full bg-darkRed mr-[6px] mt-1">
+                                        <p className="text-white font-IRANYekanBold text-[13px]">{alertNewKhareji}</p>
+                                    </div>
+                                </div>
                             </li>
                         </ul>
                     )}

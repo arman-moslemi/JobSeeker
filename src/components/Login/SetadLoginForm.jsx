@@ -81,9 +81,9 @@ const SetadLoginForm = ({ onForgotPassword }) => {
 
       if (res?.status === 200) {
 
-        const warningRes = await axiosReq("expert/NearDeadlineCount", "get");
+        // const warningRes = await axiosReq("expert/NearDeadlineCount", "get");
 
-        const warningCount = warningRes?.data?.data ?? 0;
+        // const warningCount = warningRes?.data?.data ?? 0;
         let footerData = null;
         const footerRes = await axiosReq("user/FooterProps", "get");
         if ((footerRes?.status === 200 || footerRes?.status === 204)) {
@@ -119,11 +119,11 @@ const SetadLoginForm = ({ onForgotPassword }) => {
           });
         }
 
-        cookies.set("Warning", warningCount, {
-          path: "/",
-          secure: window.location.protocol === "https:",
-          sameSite: "Strict",
-        });
+        // cookies.set("Warning", warningCount, {
+        //   path: "/",
+        //   secure: window.location.protocol === "https:",
+        //   sameSite: "Strict",
+        // });
         console.log("footerData", footerData);
         cookies.set("FooterData", JSON.stringify(footerData), {
           path: "/",

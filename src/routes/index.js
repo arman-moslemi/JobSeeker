@@ -279,7 +279,7 @@ export const router = createBrowserRouter([
         ),
         children: [
 
-            { path: 'dashboard', element: <ProvincialHeadDashboard mainRole={"setad"} /> },
+            { path: 'dashboard', element: <ProvincialHeadDashboard mainRole={"admin"} /> },
             // { path: 'report', element: <ProvincialReport mainRole={"setad"} /> },
             { path: 'staticalReport', element: <SetadStatisticalReportsPage /> },
             { path: 'detailReport', element: <SetadDetailReport /> },
