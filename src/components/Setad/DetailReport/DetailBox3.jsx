@@ -7,6 +7,7 @@ import Cross from "../../../assets/icons/UserIcon/Cross";
 import { axiosReq } from "../../../commons/axiosReq";
 import ExportExcel from "../ExcelExportModal";
 import { apiUrl } from "../../../commons/inFormTypes";
+import { useNavigate } from "react-router-dom";
 
 // نوع کاریابی
 const jobTypeOptions = [
@@ -31,7 +32,29 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
   const [fromDate, setFromDate] = useState(null); // تاریخ شروع (جلالی string)
   const [toDate, setToDate] = useState(null);     // تاریخ پایان (جلالی string)
   const [excelOpen, setExcelOpen] = useState(false);
+  const [selectedCity, setSelectedCity] = useState(null);
+  const [userCityResData, setUserCityResData] = useState(null);
+  const getCityList = async (provinceId) => {
 
+    try {
+      const res = await axiosReq(`baseInfo/GetCitiesByOstan/${provinceKey}`, "get");
+      if (res?.status === 200 || res?.status === 204) {
+        var cit = [{ id: 0, name: "همه شهرستانها" }]
+        res.data.data.map(item => (
+
+          cit.push({
+            id: item.code,
+            name: item.name,
+          })));
+        setUserCityResData(cit);
+      }
+    } catch (err) {
+      console.error("❌ Error fetching user cities:", err);
+    }
+  };
+    useEffect(() => {
+      getCityList();
+    }, [])
   const [page, setPage] = useState(1);
   const [row, setRow] = useState(10);
 
@@ -39,6 +62,7 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
   const [count, setCount] = useState(0);
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("real");
+    const navigate = useNavigate();
 
 
 
@@ -57,6 +81,7 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
         "setad/AllMoteghazis" +
         "?ostanCode=" + (provinceKey || "") +
         "&search=" + (searchText || "") +
+        "&shahrestanCode=" + (selectedCity?.id || 0) +
         "&karyabiType=" + (selectedJobType?.id || 0) +
         "&requestTypeId=" + (selectedLicenseType?.id || 0) +
         "&noeShakhsCo=" + (activeTab == "legal" ? 1 : activeTab == "real" ? 2 : 0) +
@@ -147,7 +172,7 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
         ),
         view: (
           <div className="w-full flex justify-center">
-            <button className="w-[40px] h-[40px] rounded-full bg-lightYellow flex items-center justify-center">
+            <button onClick={()=>navigate("/setad/request/D010/"+item.id)} className="w-[40px] h-[40px] rounded-full bg-lightYellow flex items-center justify-center">
               <Eye color={"#F6AE2D"} />
             </button>
           </div>
@@ -169,7 +194,7 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
   useEffect(() => {
     getList();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [provinceKey, activeTab, searchText, selectedJobType, selectedLicenseType, fromDate, toDate, page, row]);
+  }, [provinceKey, activeTab, searchText, selectedJobType, selectedLicenseType,selectedCity, fromDate, toDate, page, row]);
 
   // ستون‌ها
   const columns = [
@@ -301,18 +326,19 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
   const exportUrl = useMemo(() => {
     return (
       "setad/AllMoteghazis" +
-        "?ostanCode=" + (provinceKey || "") +
-        "&search=" + (searchText || "") +
-        "&karyabiType=" + (selectedJobType?.id || 0) +
-        "&requestTypeId=" + (selectedLicenseType?.id || 0) +
-        "&noeShakhsCo=" + (activeTab == "legal" ? 1 : activeTab == "real" ? 2 : 0) +
-        "&startDate=" + (fromDate || "") +
-        "&endDate=" + (toDate || "") +
-        "&pageNumber=" + 1 +
-        "&pageSize=" + 100000
+      "?ostanCode=" + (provinceKey || "") +
+      "&search=" + (searchText || "") +
+      "&shahrestanCode=" + (selectedCity?.id || 0) +
+      "&karyabiType=" + (selectedJobType?.id || 0) +
+      "&requestTypeId=" + (selectedLicenseType?.id || 0) +
+      "&noeShakhsCo=" + (activeTab == "legal" ? 1 : activeTab == "real" ? 2 : 0) +
+      "&startDate=" + (fromDate || "") +
+      "&endDate=" + (toDate || "") +
+      "&pageNumber=" + 1 +
+      "&pageSize=" + 100000
     );
   }, [
- provinceKey, activeTab, searchText, selectedJobType, selectedLicenseType, fromDate, toDate, page, row
+    provinceKey, activeTab, searchText, selectedJobType, selectedLicenseType, fromDate, toDate, page, row
   ]);
   return (
     <div className="w-full pt-[32px] pb-[40px] border-t mt-10 border-dGray">
@@ -321,20 +347,20 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
         <div className="w-full flex justify-center mb-8 gap-2">
           <button
             type="button"
-            onClick={() => {setActiveTab("real");setPage(1)}}
+            onClick={() => { setActiveTab("real"); setPage(1) }}
             className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra text-[15px] transition-colors ${activeTab === "real"
-                ? "bg-mainBlue text-white"
-                : "bg-[#E5E5E5] text-black"
+              ? "bg-mainBlue text-white"
+              : "bg-[#E5E5E5] text-black"
               }`}
           >
             شخص حقیقی
           </button>
           <button
             type="button"
-            onClick={() => {setActiveTab("legal");setPage(1)}}
+            onClick={() => { setActiveTab("legal"); setPage(1) }}
             className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra text-[15px] transition-colors ${activeTab === "legal"
-                ? "bg-mainBlue text-white"
-                : "bg-[#E5E5E5] text-black"
+              ? "bg-mainBlue text-white"
+              : "bg-[#E5E5E5] text-black"
               }`}
           >
             شخص حقوقی
@@ -342,6 +368,7 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
         </div>
         {/* سرچ */}
         <div className="w-full flex justify-start mb-6">
+              
           <div className="w-full max-w-[560px]">
             <MainInput2
               label={"جستجو"}
@@ -353,6 +380,16 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
               }}
             />
           </div>
+           <div className="w-[300px] mx-5">
+          
+                        <MainInput2
+                          label={'(شهرستان)'}
+                          listBox={true}
+                          onChange={setSelectedCity}
+                          listItems={userCityResData}
+                          listBoxHolder={'انتخاب کنید'}
+                        />
+                      </div>
         </div>
 
         {/* فیلترها */}

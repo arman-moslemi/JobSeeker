@@ -82,6 +82,59 @@ const ProvincialDashboardPage = ({ mainRole }) => {
     const [loading, setLoading] = useState(true);
     const [tableLoading, setTableLoading] = useState([]);
     const [excelOpen, setExcelOpen] = useState(false);
+
+    const columns = [
+        {
+            name: "row",
+            title: (
+                <div className="w-full flex justify-start">
+                    <p>ردیف</p>
+                </div>
+            ),
+        },
+        {
+            name: "type",
+            title: (
+                <div className="w-full flex justify-start">
+                    <p>نوع</p>
+                </div>
+            ),
+        },
+        {
+            name: "sodoor",
+            title: (
+                <div className="w-full flex justify-start">
+                    <p>صدور</p>
+                </div>
+            ),
+        },
+        {
+            name: "tamdid",
+            title: (
+                <div className="w-full flex justify-start">
+                    <p>تمدید</p>
+                </div>
+            ),
+        },
+        {
+            name: "ebtal",
+            title: (
+                <div className="w-full flex justify-start">
+                    <p>ابطال</p>
+                </div>
+            ),
+        },
+        {
+            name: "laghv",
+            title: (
+                <div className="w-full flex justify-center">
+                    <p>لغو</p>
+                </div>
+            ),
+        }
+    ];
+
+
     const [filters, setFilters] = useState({
         fromDate: "",
         toDate: "",
@@ -283,20 +336,23 @@ const ProvincialDashboardPage = ({ mainRole }) => {
             console.error("❌ Error fetching alerts:", err);
         }
     };
-    // const exportUrl = useMemo(() => {
-    //     return (
-    //         "expert/GetExpertDashboardChart?shahrestan=" + filters.city +
-    //         "&startDate=" + filters.fromDate +
-    //         "&endDate=" + filters.toDate +
-    //         "&pageNumber=" + 1 +
-    //         "&pageSize=" + 100000
-    //     );
-    // }, [
-    //     filters.employmentType, filters.requestStatus,
-    //     filters.fromDate, filters.toDate, filters.requestType,
-    //     filters.search, filters.noeShakhsCo,
+    const exportUrl = useMemo(() => {
+        var ostan = filters.city ? filters.city : "9800000000";
+        var urll = mainRole === "setad" ? "setad/GetSetadDashboardChart" : "expert/GetExpertDashboardChart";
+        return (
+            // "expert/GetExpertDashboardChart?shahrestan=" + filters.city +
+            urll + "?ostan=" + ostan +
+            "&startDate=" + filters.fromDate +
+            "&endDate=" + filters.toDate +
+            "&pageNumber=" + 1 +
+            "&pageSize=" + 100000
+        );
+    }, [
+  
+        filters.fromDate, filters.toDate, filters.requestType,
+        filters.ostan
 
-    // ]);
+    ]);
 
     return (
         <div className="w-full pt-[32px] px-[23px]">
@@ -324,10 +380,10 @@ const ProvincialDashboardPage = ({ mainRole }) => {
                         } />}
 
                     title={mainRole === "setad" ? "گزارش نموداری کاریابی‌ها" : "گزارش نموداری کاریابی‌های استان"}
-                    // buttonComponent={< MainButton label="گزارش‌گیری" icon={< Analysis color={
-                    //     "#86BBD8"
-                    // } />
-                    // } />}
+                    buttonComponent={< MainButton onClick={() => setExcelOpen(true)} label="گزارش‌گیری" icon={< Analysis color={
+                        "#86BBD8"
+                    } />
+                    } />}
                     mainComponent={< ProvincialDashboardChart mainRole={mainRole} updateFilter={updateFilter} provincesResData={provincesResData} filterss={filters} data={data} />} /></div>
             }
             {mainRole === "setad" || mainRole === "daryayi" ? null
@@ -375,7 +431,7 @@ const ProvincialDashboardPage = ({ mainRole }) => {
                 <div className="col-span-2 z940:col-span-5 h-full"><ProvincialHeadDashboardMainBox icon={<Lock />} title={'تاریخچه ورود به سامانه'} mainComponent={<MainLogTable data={adminLoginData} />} /></div>
 
             </div>
-            {/* {excelOpen && (
+            {excelOpen && (
                 <MainModal
                     mid
                     setShowModal={setExcelOpen}
@@ -384,13 +440,13 @@ const ProvincialDashboardPage = ({ mainRole }) => {
                         <ExportExcel
                             apiUrl={exportUrl}
                             columns={columns}
-                            fileName="گزارش نظرات حراست.xlsx"
+                            fileName="گزارش .xlsx"
                             onClose={() => setExcelOpen(false)}
                             mapData={(apiData) =>
                                 apiData.map((x, idx) => ({
                                     row: idx + 1,
                                     id: x.row ?? idx,
-                                    karyabiTypeId: x.karyabiTypeId,
+                                    // karyabiTypeId: x.karyabiTypeId,
                                     type: x.type,
                                     total: x.total,
                                     sodoor: x.sodoor,
@@ -403,7 +459,7 @@ const ProvincialDashboardPage = ({ mainRole }) => {
                     }
                 />
 
-            )} */}
+            )}
         </div>
     )
 }

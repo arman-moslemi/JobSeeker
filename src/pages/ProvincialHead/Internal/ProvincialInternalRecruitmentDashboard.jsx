@@ -3,10 +3,11 @@ import {
   ProvincialHeadDashboardMainBox, MainButton, ProvencialInternalChart, RequestTypeCard,
   MainModal, MainCheckBox
 } from "../../../components";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { axiosReq } from "../../../commons/axiosReq";
 import { OrbitProgress } from 'react-loading-indicators';
 import Cookies from "universal-cookie";
+import ExportExcel from "../../../components/Setad/ExcelExportModal";
 
 
 const cards = [
@@ -115,6 +116,58 @@ const ProvincialInternalRecruitmentDashboard = ({ isDakheli, mainRole }) => {
   const [loading, setLoading] = useState(true);
   const [tableLoading, setTableLoading] = useState([]);
   const [requests, setRequests] = useState([]);
+  const [excelOpen, setExcelOpen] = useState(false);
+
+    const columns = [
+        {
+            name: "row",
+            title: (
+                <div className="w-full flex justify-start">
+                    <p>ردیف</p>
+                </div>
+            ),
+        },
+        {
+            name: "type",
+            title: (
+                <div className="w-full flex justify-start">
+                    <p>نوع</p>
+                </div>
+            ),
+        },
+        {
+            name: "sodoor",
+            title: (
+                <div className="w-full flex justify-start">
+                    <p>صدور</p>
+                </div>
+            ),
+        },
+        {
+            name: "tamdid",
+            title: (
+                <div className="w-full flex justify-start">
+                    <p>تمدید</p>
+                </div>
+            ),
+        },
+        {
+            name: "ebtal",
+            title: (
+                <div className="w-full flex justify-start">
+                    <p>ابطال</p>
+                </div>
+            ),
+        },
+        {
+            name: "laghv",
+            title: (
+                <div className="w-full flex justify-center">
+                    <p>لغو</p>
+                </div>
+            ),
+        }
+    ];
   const [filters, setFilters] = useState({
     fromDate: "",
     toDate: "",
@@ -240,7 +293,20 @@ const ProvincialInternalRecruitmentDashboard = ({ isDakheli, mainRole }) => {
     console.log("isDakheli");
     console.log(isDakheli);
   }, [isDakheli, filters.province, filters.role]);
+  const exportUrl = useMemo(() => {
+        return (
+            // "expert/GetExpertDashboardChart?shahrestan=" + filters.city +
+            "expert/GetRequestsChart?shahr=" + filters.city + "&ostanCode=" + filters.province + "&startDate=" +
+             filters.fromDate + "&endDate=" + filters.toDate + 
+           "&pageNumber=" + 1 +
+            "&pageSize=" + 100000+
+             "&isDakheli=" + isDakheli
+        );
+    }, [
+        filters.city, filters.province,
+        filters.fromDate, filters.toDate, isDakheli
 
+    ]);
 
   return (
     <div className="w-full pt-[32px] px-[23px]">
@@ -263,7 +329,7 @@ const ProvincialInternalRecruitmentDashboard = ({ isDakheli, mainRole }) => {
               buttonComponent={< MainButton label="گزارش‌گیری" icon={< Analysis color={
                 "#86BBD8"
               } />
-              } onClick={() => setReportModal(true)} />}
+              } onClick={() => setExcelOpen(true)} />}
               mainComponent={< ProvencialInternalChart updateFilter={updateFilter} cityResData={cityResData} provincesResData={provincesResData} roles={roles} filterss={filters} data={data} mainRole={mainRole} />} />
           </div>
           :
@@ -279,10 +345,10 @@ const ProvincialInternalRecruitmentDashboard = ({ isDakheli, mainRole }) => {
                   "#F6AE2D"
                 } />}
               title={'گزارش نموداری کاریابی‌‌های خارجی'}
-              buttonComponent={< MainButton label="گزارش‌گیری" icon={< Analysis color={
+              buttonComponent={< MainButton onClick={() => setExcelOpen(true)} label="گزارش‌گیری" icon={< Analysis color={
                 "#86BBD8"
               } />
-              } onClick={() => setReportModal(true)} />}
+              }  />}
               mainComponent={< ProvencialInternalChart updateFilter={updateFilter} cityResData={cityResData} provincesResData={provincesResData} roles={roles} filterss={filters} data={data} mainRole={mainRole} />} />
           </div>
       }
@@ -335,7 +401,35 @@ const ProvincialInternalRecruitmentDashboard = ({ isDakheli, mainRole }) => {
           ))}
         </div>
       }
+  {excelOpen && (
+                <MainModal
+                    mid
+                    setShowModal={setExcelOpen}
+                    title="انتخاب ستون‌های خروجی اکسل"
+                    text={
+                        <ExportExcel
+                            apiUrl={exportUrl}
+                            columns={columns}
+                            fileName="گزارش .xlsx"
+                            onClose={() => setExcelOpen(false)}
+                            mapData={(apiData) =>
+                                apiData.map((x, idx) => ({
+                                    row: idx + 1,
+                                    id: x.row ?? idx,
+                                    // karyabiTypeId: x.karyabiTypeId,
+                                    type: x.type,
+                                    total: x.total,
+                                    sodoor: x.sodoor,
+                                    tamdid: x.tamdid,
+                                    ebtal: x.ebtal,
+                                    laghv: x.laghv
+                                }))
+                            }
+                        />
+                    }
+                />
 
+            )}
     </div>
   )
 }

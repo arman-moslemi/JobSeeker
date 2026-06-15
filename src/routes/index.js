@@ -201,6 +201,7 @@ export const router = createBrowserRouter([
             { path: 'message', element: <SetadMessageList /> },
             { path: 'message/view', element: <SetadMessageDetail /> },
             { path: 'karyabiList', element: <ProvincialKaryabiList /> },
+            { path: 'request/:requestType/:requestId', element: <ProvencialInternalInitialReviewDetail mainRole={"setad"} /> },
 
         ],
     }, {

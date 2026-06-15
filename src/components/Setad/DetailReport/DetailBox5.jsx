@@ -27,7 +27,29 @@ const DetailBox5 = ({ provinceKey, provinceName }) => {
   const [selectedJobType, setSelectedJobType] = useState(null);
   const [selectedLicenseType, setSelectedLicenseType] = useState(null);
   const [searchText, setSearchText] = useState("");
+  const [selectedCity, setSelectedCity] = useState(null);
+  const [userCityResData, setUserCityResData] = useState(null);
+  const getCityList = async (provinceId) => {
 
+    try {
+      const res = await axiosReq(`baseInfo/GetCitiesByOstan/${provinceKey}`, "get");
+      if (res?.status === 200 || res?.status === 204) {
+        var cit = [{ id: 0, name: "همه شهرستانها" }]
+        res.data.data.map(item => (
+
+          cit.push({
+            id: item.code,
+            name: item.name,
+          })));
+        setUserCityResData(cit);
+      }
+    } catch (err) {
+      console.error("❌ Error fetching user cities:", err);
+    }
+  };
+  useEffect(() => {
+    getCityList();
+  }, [])
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
 
@@ -58,6 +80,7 @@ const DetailBox5 = ({ provinceKey, provinceName }) => {
         "?ostanCode=" + provinceKey +
         "&noeShakhsCo=" + (activeTab === "real" ? 1 : 2) +
         "&search=" + (searchText || "") +
+        "&shahrestanCode=" + (selectedCity?.id || 0) +
         "&karyabiTypeId=" + (selectedJobType?.id || 0) +
         "&requestTypeId=" + (selectedLicenseType?.id || 0) +
         "&startDate=" + (fromDate || "") +
@@ -169,6 +192,7 @@ const DetailBox5 = ({ provinceKey, provinceName }) => {
     toDate,
     page,
     row,
+    selectedCity
   ]);
 
   const identityLabel =
@@ -203,16 +227,17 @@ const DetailBox5 = ({ provinceKey, provinceName }) => {
       provinceKey,
     });
   };
- const exportUrl = useMemo(() => {
+  const exportUrl = useMemo(() => {
     return (
-     "setad/GetIssuedLicenseByHerasat" +
-        "?ostanCode=" + provinceKey +
-        "&noeShakhsCo=" + (activeTab === "real" ? 1 : 2) +
-        "&search=" + (searchText || "") +
-        "&karyabiTypeId=" + (selectedJobType?.id || 0) +
-        "&requestTypeId=" + (selectedLicenseType?.id || 0) +
-        "&startDate=" + (fromDate || "") +
-        "&endDate=" + (toDate || "")  +
+      "setad/GetIssuedLicenseByHerasat" +
+      "?ostanCode=" + provinceKey +
+      "&noeShakhsCo=" + (activeTab === "real" ? 1 : 2) +
+      "&search=" + (searchText || "") +
+      "&shahrestanCode=" + (selectedCity?.id || 0) +
+      "&karyabiTypeId=" + (selectedJobType?.id || 0) +
+      "&requestTypeId=" + (selectedLicenseType?.id || 0) +
+      "&startDate=" + (fromDate || "") +
+      "&endDate=" + (toDate || "") +
       "&pageNumber=" + 1 +
       "&pageSize=" + 100000
     );
@@ -225,7 +250,7 @@ const DetailBox5 = ({ provinceKey, provinceName }) => {
     fromDate,
     toDate,
     page,
-    row,
+    row,selectedCity
   ]);
   return (
     <div className="w-full pt-[32px] pb-[40px] border-t mt-10 border-dGray">
@@ -233,13 +258,13 @@ const DetailBox5 = ({ provinceKey, provinceName }) => {
 
         <div className="w-full flex justify-center mb-8 gap-2">
           <button
-            onClick={() => { {setActiveTab("real");setPage(1)}; setPage(1); }}
+            onClick={() => { { setActiveTab("real"); setPage(1) }; setPage(1); }}
             className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra ${activeTab === "real" ? "bg-mainBlue text-white" : "bg-[#E5E5E5]"}`}
           >
             شخص حقیقی
           </button>
           <button
-            onClick={() => { {setActiveTab("legal");setPage(1)}; setPage(1); }}
+            onClick={() => { { setActiveTab("legal"); setPage(1) }; setPage(1); }}
             className={`px-10 h-[44px] rounded-[8px] font-IRANYekanExtra ${activeTab === "legal" ? "bg-mainBlue text-white" : "bg-[#E5E5E5]"}`}
           >
             شخص حقوقی
@@ -254,6 +279,16 @@ const DetailBox5 = ({ provinceKey, provinceName }) => {
               holder="نام، کدملی، نام کاریابی و ..."
               value={searchText}
               onChange={(e) => { setSearchText(e.target.value); setPage(1); }}
+            />
+          </div>
+          <div className="w-[300px] mx-5">
+
+            <MainInput2
+              label={'(شهرستان)'}
+              listBox={true}
+              onChange={setSelectedCity}
+              listItems={userCityResData}
+              listBoxHolder={'انتخاب کنید'}
             />
           </div>
         </div>
@@ -306,7 +341,7 @@ const DetailBox5 = ({ provinceKey, provinceName }) => {
               label="دانلود خروجی اکسل"
               icon={<Analysis />}
               onClick={() => setExcelOpen(true)} />
-            
+
           </div>
 
         </div>
@@ -324,7 +359,7 @@ const DetailBox5 = ({ provinceKey, provinceName }) => {
         />
 
       </div>
-       {excelOpen && (
+      {excelOpen && (
         <MainModal
           mid
           setShowModal={setExcelOpen}
@@ -342,14 +377,14 @@ const DetailBox5 = ({ provinceKey, provinceName }) => {
                   city: x.city,
                   fullName: x.fullName,
                   nationalId: x.nationalCode,
-                   licenseType:x.requestType,
-        mobile: x.mobile
-        ,
-        requestStatus:x.requestType,
-        isOldAgency:x.oldKaryabi,
-        securityOpinionDate: x.date,
-        securityOpinion:x.takhasos,
-        description:x.description,
+                  licenseType: x.requestType,
+                  mobile: x.mobile
+                  ,
+                  requestStatus: x.requestType,
+                  isOldAgency: x.oldKaryabi,
+                  securityOpinionDate: x.date,
+                  securityOpinion: x.takhasos,
+                  description: x.description,
                 }))
               }
             />

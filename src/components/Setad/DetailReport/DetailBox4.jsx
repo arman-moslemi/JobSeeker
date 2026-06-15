@@ -9,6 +9,7 @@ import Download from "../../../assets/icons/UserIcon/Download";
 import { axiosReq } from "../../../commons/axiosReq";
 import ExportExcel from "../ExcelExportModal";
 import { apiUrl } from "../../../commons/inFormTypes";
+import { useNavigate } from "react-router-dom";
 
 // نوع کاریابی
 const jobTypeOptions = [
@@ -40,9 +41,32 @@ const DetailBox4 = ({ provinceKey, provinceName }) => {
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
   const [excelOpen, setExcelOpen] = useState(false);
+  const [selectedCity, setSelectedCity] = useState(null);
+  const [userCityResData, setUserCityResData] = useState(null);
+  const getCityList = async (provinceId) => {
 
+    try {
+      const res = await axiosReq(`baseInfo/GetCitiesByOstan/${provinceKey}`, "get");
+      if (res?.status === 200 || res?.status === 204) {
+        var cit = [{ id: 0, name: "همه شهرستانها" }]
+        res.data.data.map(item => (
+
+          cit.push({
+            id: item.code,
+            name: item.name,
+          })));
+        setUserCityResData(cit);
+      }
+    } catch (err) {
+      console.error("❌ Error fetching user cities:", err);
+    }
+  };
+    useEffect(() => {
+      getCityList();
+    }, [])
   const [page, setPage] = useState(1);
   const [row, setRow] = useState(10);
+    const navigate = useNavigate();
 
   const [rows, setRows] = useState([]);
   const [count, setCount] = useState(0);
@@ -62,6 +86,7 @@ const DetailBox4 = ({ provinceKey, provinceName }) => {
         "setad/GetIssuedLicenseByTakhasos" +
         "?ostanCode=" + (provinceKey || "") +
         "&search=" + (searchText || "") +
+        "&shahrestanCode=" + (selectedCity?.id || 0) +
         "&karyabiTypeId=" + (selectedJobType?.id || 0) +
         "&requestTypeId=" + (selectedLicenseType?.id || 0) +
         "&noeShakhsCo=" + (activeTab == "legal" ? 1 : activeTab == "real" ? 2 : 0) +
@@ -136,10 +161,10 @@ const DetailBox4 = ({ provinceKey, provinceName }) => {
         ),
         operation: (
           <div className="w-full flex justify-center gap-2">
-            <button className="w-[40px] h-[40px] rounded-full bg-lightBlue flex items-center justify-center">
+            {/* <button className="w-[40px] h-[40px] rounded-full bg-lightBlue flex items-center justify-center">
               <Download />
-            </button>
-            <button className="w-[40px] h-[40px] rounded-full bg-lightYellow flex items-center justify-center">
+            </button> */}
+            <button onClick={()=>navigate("/setad/request/D010/"+item.id)} className="w-[40px] h-[40px] rounded-full bg-lightYellow flex items-center justify-center">
               <Eye color={"#F6AE2D"} />
             </button>
           </div>
@@ -164,6 +189,7 @@ const DetailBox4 = ({ provinceKey, provinceName }) => {
     searchText,
     selectedJobType,
     selectedLicenseType,
+    selectedCity,
     fromDate,
     toDate,
     page,
@@ -277,6 +303,7 @@ const DetailBox4 = ({ provinceKey, provinceName }) => {
        "setad/GetIssuedLicenseByTakhasos" +
       "?ostanCode=" + (provinceKey || "") +
       "&search=" + (searchText || "") +
+      "&shahrestanCode=" + (selectedCity?.id || 0) +
       "&karyabiTypeId=" + (selectedJobType?.id || 0) +
       "&requestTypeId=" + (selectedLicenseType?.id || 0) +
       "&noeShakhsCo=" + (activeTab == "legal" ? 1 : activeTab == "real" ? 2 : 0) +
@@ -335,6 +362,16 @@ const DetailBox4 = ({ provinceKey, provinceName }) => {
               }}
             />
           </div>
+                <div className="w-[300px] mx-5">
+                    
+                                  <MainInput2
+                                    label={'(شهرستان)'}
+                                    listBox={true}
+                                    onChange={setSelectedCity}
+                                    listItems={userCityResData}
+                                    listBoxHolder={'انتخاب کنید'}
+                                  />
+                                </div>
         </div>
 
         {/* فیلترها */}
