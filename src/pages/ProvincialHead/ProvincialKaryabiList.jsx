@@ -21,6 +21,12 @@ const personTypeList = [
   { id: 2, name: "حقیقی" },
 
 ];
+const sexTypeList = [
+  { id: 1, name: "مرد" },
+  { id: 2, name: "زن" },
+
+];
+
 
 
 const allAgenciesMock = [
@@ -157,6 +163,14 @@ const tableColumns = [
     ),
   },
   {
+    name: "sex",
+    title: (
+      <div className="w-full flex justify-center text-center">
+        <p>جنسیت</p>
+      </div>
+    ),
+  },
+  {
     name: "address",
     title: (
       <div className="w-full flex justify-center text-center">
@@ -205,6 +219,7 @@ const ProvincialKaryabiList = () => {
     employmentType: 0,
     search: "",
     noeShakhsCo: 0,
+    sexCo: 0,
   });
   const updateFilter = (key, value) => {
     setFilters(prev => ({
@@ -216,7 +231,7 @@ const ProvincialKaryabiList = () => {
 
   useEffect(() => {
     getTableData();
-  }, [page, row, filters.status, filters.employmentType, filters.noeShakhsCo, filters.provinces, filters.city, filters.search]);
+  }, [page, row, filters.status, filters.employmentType, filters.noeShakhsCo, filters.sexCo, filters.provinces, filters.city, filters.search]);
 
   useEffect(() => {
     getEmploymentTypeList();
@@ -227,7 +242,7 @@ const ProvincialKaryabiList = () => {
     setTableLoading(true);
     try {
       var noe = filters.noeShakhsCo ? filters.noeShakhsCo : "";
-      const response = await axiosReq("request/GetAuthorizedList?pageNumber=" + page + "&pageSize=" + row + "&statusId=" + filters.status + "&karyabiTypeCo=" + filters.employmentType + "&noeShakhsCo=" + filters.noeShakhsCo + "&provineCode=" + filters.provinces + "&cityCode=" + filters.city + "&search=" + filters.search, "get");
+      const response = await axiosReq("request/GetAuthorizedList?pageNumber=" + page + "&pageSize=" + row + "&statusId=" + filters.status + "&karyabiTypeCo=" + filters.employmentType + "&noeShakhsCo=" + filters.noeShakhsCo + "&JensCode=" + filters.sexCo + "&provineCode=" + filters.provinces + "&cityCode=" + filters.city + "&search=" + filters.search, "get");
       console.log("Response from getTableData API:");
       console.log(response)
 
@@ -248,6 +263,7 @@ const ProvincialKaryabiList = () => {
           address: u.address,
           phone: u.phone,
           website: u.website,
+          jensCo: u.jensCo,
         }));
 
         setTableData(mapped);
@@ -399,6 +415,11 @@ const ProvincialKaryabiList = () => {
         <p className="text-[14px] font-IRANYekanMedium text-center">{item.expireDate}</p>
       </div>
     ),
+    sex: (
+      <div className="w-full flex justify-center text-center">
+        <p className="text-[14px] font-IRANYekanMedium text-center">{item.jensCo}</p>
+      </div>
+    ),
     address: (
       <div className="w-full flex justify-center text-center">
         <p className="text-[14px] font-IRANYekanMedium text-center">{item.address}</p>
@@ -444,9 +465,9 @@ const ProvincialKaryabiList = () => {
             </p>
 
 
-            <div className="grid grid-cols-5 gap-3 mb-6">
+            <div className="grid grid-cols-3 gap-3 mb-6">
 
-              <div className="col-span-5">
+              <div className="col-span-3">
                 <MainInput2
                   label={"جستجو بر اساس نام کاریابی و یا نام مدیر کاریابی"}
                   holder={"مثلاً توسعه هوشمند ورنا ایرانیان یا علی حاتمی"}
@@ -499,6 +520,22 @@ const ProvincialKaryabiList = () => {
                   value={employmentTypeResData?.find(x => x.id === filters.employmentType)}
                   onChange={(item) => {
                     updateFilter('employmentType', item.id);
+                    // updateFilter('requestStatus', null);
+                    // setRequestStatusResData(null);
+                    // getRequestStatusList(item.id);
+                  }}
+                />
+              </div>
+
+              <div className="col-span-1">
+                <MainInput2
+                  label={"نوع جنسیت"}
+                  listBox={true}
+                  listItems={sexTypeList}
+                  listBoxHolder={'انتخاب کنید'}
+                  value={sexTypeList?.find(x => x.id === filters.sexCo)}
+                  onChange={(item) => {
+                    updateFilter('sexCo', item.id);
                     // updateFilter('requestStatus', null);
                     // setRequestStatusResData(null);
                     // getRequestStatusList(item.id);

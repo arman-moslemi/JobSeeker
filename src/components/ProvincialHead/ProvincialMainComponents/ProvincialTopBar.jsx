@@ -34,11 +34,12 @@ const ProvincialTopBar = ({ setIsOpen }) => {
   const isEdit = !!user?.id;
   const cookies = new Cookies();
   const role2 = cookies.get("Role");
-  const warning = cookies.get("Warning");
+  const alertNearDeadline = cookies.get("alertNearDeadline");
+
 
   useEffect(() => {
     console.log('fff');
-    console.log(warning);
+    console.log(alertNearDeadline);
     console.log(role2);
   }, []);
 
@@ -159,7 +160,7 @@ const ProvincialTopBar = ({ setIsOpen }) => {
             >
               <Bell color={"#C00000"} />
               <div className="absolute right-0 top-1 w-[11px] h-[11px] bg-darkRed rounded-full flex  justify-center items-center ">
-                <p className="text-[10px] font-IRANYekanExtra text-white">{warning}</p>
+                <p className="text-[10px] font-IRANYekanExtra text-white">{alertNearDeadline}</p>
               </div>
             </button>
 

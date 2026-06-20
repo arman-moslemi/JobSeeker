@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import { MainChartCard, MainInput2 } from "../../../components";
 import Date from "../../../assets/icons/UserIcon/Date";
 
-const RequestsChart = ({ mainRole, updateFilter, provincesResData, filterss, data }) => {
+const RequestsChart = ({ mainRole, updateFilter, provincesResData, stateCoList, filterss, data }) => {
 
   const { labels, datasets } = useMemo(() => {
     if (!data || !data.length) {
@@ -44,7 +44,7 @@ const RequestsChart = ({ mainRole, updateFilter, provincesResData, filterss, dat
 
       <div className="w-[180px] z940:w-full">
         <MainInput2
-          label={mainRole === "setad" ? 'انتخاب استان' : 'انتخاب شهرستان'}
+          label={mainRole === "setad" || mainRole === "admin" ? 'انتخاب استان' : 'انتخاب شهرستان'}
           listBox={true}
           listBoxHolder={'انتخاب کنید'}
           listItems={provincesResData}
@@ -52,6 +52,18 @@ const RequestsChart = ({ mainRole, updateFilter, provincesResData, filterss, dat
           onChange={(item) => updateFilter('city', item.id)}
         />
       </div>
+      {mainRole === "admin" ?
+        <div className="w-[180px] z940:w-full">
+          <MainInput2
+            label={"انتخاب وضعیت"}
+            listBox={true}
+            listBoxHolder={'انتخاب کنید'}
+            listItems={stateCoList}
+            value={stateCoList?.find(x => x.id === filterss.stateCo)}
+            onChange={(item) => updateFilter('stateCo', item.id)}
+          />
+        </div>
+        : null}
 
       <div className="z940:w-[35%] z940:ml-[2%] z940:mt-3 y408:w-full y408:ml-0">
         <MainInput2
@@ -86,7 +98,7 @@ const RequestsChart = ({ mainRole, updateFilter, provincesResData, filterss, dat
       legendItems={legendItems}
       filters={filters}
       min={0}
-      max={mainRole === "setad" ? 4000 : 2000}
+      max={mainRole === "setad" || mainRole === "admin" ? 4000 : 2000}
       stepSize={50}
       stacked={false}
     />

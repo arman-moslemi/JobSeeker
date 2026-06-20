@@ -200,7 +200,7 @@ export const router = createBrowserRouter([
             { path: 'changepassword', element: <SetadChangePassPage /> },
             { path: 'message', element: <SetadMessageList /> },
             { path: 'message/view', element: <SetadMessageDetail /> },
-            { path: 'karyabiList', element: <SetadKaryabiList /> },
+            { path: 'karyabiList', element: <ProvincialKaryabiList /> },
             { path: 'request/:requestType/:requestId', element: <ProvencialInternalInitialReviewDetail mainRole={"setad"} /> },
 
         ],
@@ -279,7 +279,7 @@ export const router = createBrowserRouter([
         ),
         children: [
 
-            { path: 'dashboard', element: <ProvincialHeadDashboard mainRole={"setad"} /> },
+            { path: 'dashboard', element: <ProvincialHeadDashboard mainRole={"admin"} /> },
             // { path: 'report', element: <ProvincialReport mainRole={"setad"} /> },
             { path: 'staticalReport', element: <SetadStatisticalReportsPage /> },
             { path: 'detailReport', element: <SetadDetailReport /> },

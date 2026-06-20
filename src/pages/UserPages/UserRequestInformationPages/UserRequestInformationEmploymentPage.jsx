@@ -304,12 +304,12 @@ const UserRequestInformationEmploymentPage = () => {
   const getCountryList = async () => {
     if (countryResData) return;
     try {
-      const res = await axiosReq("baseInfo/GetAllOstans", "get");
+      const res = await axiosReq("baseInfo/GetCountries", "get");
       if ((res?.status === 200 || res?.status === 204)) {
         var prov = [];
         res.data.data.forEach(item => {
 
-          prov.push({ id: item.code, name: item.name })
+          prov.push({ id: item.countryId, name: item.countryNameFa })
         });
         setCountryResData(prov);
         console.log(res.data.data);

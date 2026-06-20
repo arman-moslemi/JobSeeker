@@ -148,8 +148,9 @@ const ProvencialInternalInitialReviewDetail = ({ mainRole }) => {
         try {
             const payload = {
                 idMoteghazi: requestId,
-                dateLetter: dateTime,
-                file: files,
+                dateLetter: dateTime === "Tundefined:undefined" ? "" : dateTime,
+                file: files ? files : "",
+                txtInfo: "",
             };
 
             const res = await axiosReq("status/Approve", "post", payload);
