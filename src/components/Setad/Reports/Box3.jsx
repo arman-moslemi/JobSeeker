@@ -94,7 +94,7 @@ const Box3 = ({ provinceKey, provinceName }) => {
     } finally {
       setLoading(false);
     }
-  }, [provinceKey, fromDate, toDate, page, row]);
+  }, [provinceKey, fromDate, toDate, page, row,licenseTypeOptions,jobTypeOptions]);
 
   useEffect(() => {
     loadData();
