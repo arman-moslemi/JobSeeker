@@ -18,20 +18,20 @@ const tableColumns = [
 const jobTypeOptions = [
   { id: 1, name: "کل کاریابی ها" },
   { id: 2, name: "کاریابی های ثبت شده در سامانه قدیمی" },
-  { id: 3, name:"کاریابی های ثبت شده در سامانه جدید" },
-  { id: 4, name: "کاریابی های قدیمی ارسالی از g4b"},
+  { id: 3, name: "کاریابی های ثبت شده در سامانه جدید" },
+  { id: 4, name: "کاریابی های قدیمی ارسالی از g4b" },
 ];
 const licenseTypeOptions = [
   { id: 0, name: "همه انواع مجوز" },
   { id: 1, name: "صدور" },
   { id: 2, name: "تمدید" },
-    { id: 3, name: "اصلاح" },
-  { id: 4, name: "توسعه" }, 
-   { id: 5, name: "بهسازی" },
-  { id: 6, name: "انتقال" },
-  { id: 8, name: "تعلیق" },
-  { id: 9, name: "ابطال" },
-  { id: 10, name: "لغو" },
+  //   { id: 3, name: "اصلاح" },
+  // { id: 4, name: "توسعه" }, 
+  //  { id: 5, name: "بهسازی" },
+  // { id: 6, name: "انتقال" },
+  // { id: 8, name: "تعلیق" },
+  // { id: 9, name: "ابطال" },
+  // { id: 10, name: "لغو" },
 ];
 const Box3 = ({ provinceKey, provinceName }) => {
   const [fromDate, setFromDate] = useState(null);
@@ -58,8 +58,8 @@ const Box3 = ({ provinceKey, provinceName }) => {
         "?ostCode=" + provinceKey +
         "&startDate=" + (fromDate || "") +
         "&endDate=" + (toDate || "") +
-        "&dbType=" +   +( selectedJobType|| -1) +     // مثل Box2 مقدار ثابت می‌گذاریم
-        "&requestType=" +( selectedLicenseType||-1 ) + // مقدار پیش‌فرض گزارش کلی
+        "&dbType=" + +(selectedJobType?.id ?? -1) +     // مثل Box2 مقدار ثابت می‌گذاریم
+        "&requestType=" + (selectedLicenseType?.id ?? -1) + // مقدار پیش‌فرض گزارش کلی
         "&pageNumber=" + page +
         "&pageSize=" + row;
 
@@ -94,12 +94,20 @@ const Box3 = ({ provinceKey, provinceName }) => {
     } finally {
       setLoading(false);
     }
-  }, [provinceKey, fromDate, toDate, page, row]);
+   }, [
+    provinceKey,
+    fromDate,
+    toDate,
+    selectedJobType,
+    selectedLicenseType,
+    page,
+    row,
+  ]);
+
 
   useEffect(() => {
     loadData();
   }, [loadData]);
-
   /* ------------------- Download Excel ------------------- */
   const handleDownloadExcel = () => {
     const url =
@@ -122,25 +130,24 @@ const Box3 = ({ provinceKey, provinceName }) => {
         </p>
 
         {/* FILTERS */}
-      <div className="w-full flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div className="w-full flex flex-wrap items-end justify-between gap-4 mb-6">
           <div className="flex flex-wrap gap-4 justify-start">
             <div className="w-[300px]">
+
               <MainInput2
                 label="نوع گزارش"
                 listBox
                 listItems={jobTypeOptions}
-                listBoxHolder="..."
-                onChange={setSelectedJobType}
+                onChange={(v) => { setSelectedJobType(v); setPage(1); }}
               />
             </div>
-
             <div className="w-[200px]">
               <MainInput2
                 label="نوع درخواست"
                 listBox
                 listItems={licenseTypeOptions}
                 listBoxHolder="..."
-                onChange={setSelectedLicenseType}
+                onChange={(v) => {console.log(v); setSelectedLicenseType(v); setPage(1); }}
               />
             </div>
 
@@ -149,7 +156,7 @@ const Box3 = ({ provinceKey, provinceName }) => {
                 label="از تاریخ"
                 date
                 value={fromDate}
-                onChange={setFromDate}
+                onChange={(v) => { setFromDate(v); setPage(1); }}
               />
             </div>
 
@@ -158,7 +165,7 @@ const Box3 = ({ provinceKey, provinceName }) => {
                 label="تا تاریخ"
                 date
                 value={toDate}
-                onChange={setToDate}
+                onChange={(v) => { setToDate(v); setPage(1); }}
               />
             </div>
           </div>

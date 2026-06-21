@@ -25,13 +25,13 @@ const licenseTypeOptions = [
   { id: 0, name: "همه انواع مجوز" },
   { id: 1, name: "صدور" },
   { id: 2, name: "تمدید" },
-  { id: 3, name: "اصلاح" },
-  { id: 4, name: "توسعه" },
-  { id: 5, name: "بهسازی" },
-  { id: 6, name: "انتقال" },
-  { id: 8, name: "تعلیق" },
-  { id: 9, name: "ابطال" },
-  { id: 10, name: "لغو" },
+  // { id: 3, name: "اصلاح" },
+  // { id: 4, name: "توسعه" },
+  // { id: 5, name: "بهسازی" },
+  // { id: 6, name: "انتقال" },
+  // { id: 8, name: "تعلیق" },
+  // { id: 9, name: "ابطال" },
+  // { id: 10, name: "لغو" },
 ];
 
 const DetailBox4 = ({ provinceKey, provinceName }) => {
@@ -164,7 +164,7 @@ const DetailBox4 = ({ provinceKey, provinceName }) => {
             {/* <button className="w-[40px] h-[40px] rounded-full bg-lightBlue flex items-center justify-center">
               <Download />
             </button> */}
-            <button onClick={()=>navigate("/setad/request/D010/"+item.id)} className="w-[40px] h-[40px] rounded-full bg-lightYellow flex items-center justify-center">
+            <button onClick={()=>navigate("/setad/request/D010/"+item.idm)} className="w-[40px] h-[40px] rounded-full bg-lightYellow flex items-center justify-center">
               <Eye color={"#F6AE2D"} />
             </button>
           </div>

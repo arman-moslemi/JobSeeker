@@ -6,7 +6,7 @@ import { axiosReq } from "../../../commons/axiosReq";
 
 // نوع کاریابی
 const jobTypeOptions = [
-  { id: 0, name: "همه انواع کاریابی" },
+  { id: null, name: "همه انواع کاریابی" },
   { id: 1, name: "کاریابی داخلی - فیزیکی" },
   { id: 3, name: "کاریابی داخلی - الکترونیکی" },
   { id: 4, name: "کاریابی داخلی - دریایی" },
@@ -15,16 +15,16 @@ const jobTypeOptions = [
 
 // نوع مجوز
 const requestTypeOptions = [
-  { id: 0, name: "همه درخواست‌ها"},
+  { id: null, name: "همه درخواست‌ها"},
   { id: 1, name: "صدور" },
   { id: 2, name: "تمدید" },
-    { id: 3, name: "اصلاح" },
-  { id: 4, name: "توسعه" }, 
-   { id: 5, name: "بهسازی" },
-  { id: 6, name: "انتقال" },
-  { id: 8, name: "تعلیق" },
-  { id: 9, name: "ابطال" },
-  { id: 10, name: "لغو" },
+  //   { id: 3, name: "اصلاح" },
+  // { id: 4, name: "توسعه" }, 
+  //  { id: 5, name: "بهسازی" },
+  // { id: 6, name: "انتقال" },
+  // { id: 8, name: "تعلیق" },
+  // { id: 9, name: "ابطال" },
+  // { id: 10, name: "لغو" },
 ];
 
 
