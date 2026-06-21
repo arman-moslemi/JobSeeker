@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { MainButton, MainInput2, MainModal, MainTable2 } from "../..";
 import Analysis from "../../../assets/icons/UserIcon/Analysis";
 import Eye from "../../../assets/icons/UserIcon/Eye";
@@ -8,6 +8,7 @@ import { axiosReq } from "../../../commons/axiosReq";
 import ExportExcel from "../ExcelExportModal";
 import { apiUrl } from "../../../commons/inFormTypes";
 import { useNavigate } from "react-router-dom";
+import moment from "jalali-moment";
 
 // نوع کاریابی
 const jobTypeOptions = [
@@ -36,6 +37,9 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
   const [userCityResData, setUserCityResData] = useState(null);
   const [lastResData, setLastResData] = useState(null);
   const [selectedLast, setSelectedLast] = useState(null);
+  const [show, setShow] = useState(false);
+  const [tableData, setTableData] = useState([]);
+const [selectedId, setSelectedId] = useState(null);
 
   const getCityList = async (provinceId) => {
 
@@ -86,6 +90,10 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
 
   const [rows, setRows] = useState([]);
   const [count, setCount] = useState(0);
+  const [page2, setPage2] = useState(1);
+  const [row2, setRow2] = useState(10);
+
+  const [count2, setCount2] = useState(0);
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("real");
   const navigate = useNavigate();
@@ -197,6 +205,13 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
             )}
           </div>
         ),
+        history: (
+          <div className="w-full flex justify-center">
+            <button onClick={() => {getTableData(item.id);setSelectedId(item.id)}} className="w-[40px] h-[40px] rounded-full bg-lightYellow flex items-center justify-center">
+              <Eye color={"#F6AE2D"} />
+            </button>
+          </div>
+        ),
         view: (
           <div className="w-full flex justify-center">
             <button onClick={() => navigate("/setad/request/D010/" + item.id)} className="w-[40px] h-[40px] rounded-full bg-lightYellow flex items-center justify-center">
@@ -204,6 +219,7 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
             </button>
           </div>
         ),
+
       }));
 
       setRows(mapped);
@@ -221,7 +237,8 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
   useEffect(() => {
     getList();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [provinceKey, activeTab, searchText, selectedJobType, selectedLicenseType, selectedCity,selectedLast, fromDate, toDate, page, row]);
+  }, [provinceKey, activeTab, searchText, selectedJobType, selectedLicenseType, selectedCity,
+    selectedLast, fromDate, toDate, page, row]);
 
   // ستون‌ها
   const columns = [
@@ -330,6 +347,14 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
       ),
     },
     {
+      name: "history",
+      title: (
+        <div className="w-full flex justify-center">
+          <p>تاریخچه</p>
+        </div>
+      )
+    },
+    {
       name: "view",
       title: (
         <div className="w-full flex justify-center">
@@ -338,7 +363,25 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
       ),
     },
   ];
+  const tableColumns1 = [
+    {
+      name: 'title',
+      title: <div className='w-full flex justify-start'><p className='text-[18px] font-IRANYekanExtra'>وضعیت</p></div>,
+    },
+    {
+      name: 'date',
+      title: <div className='w-full flex justify-center'><p className='text-[18px] text-center font-IRANYekanExtra'>آخرین تاریخ به‌روزرسانی</p></div>,
+    },
+    // {
+    //   name: 'status',
+    //   title: <div className='w-full flex justify-center'><p className='text-[18px] font-IRANYekanExtra'>وضعیت</p></div>,
+    // },
+    // {
+    //   name: 'Operation',
+    //   title: <div className='w-full flex justify-end pl-7'><p className='text-[18px] font-IRANYekanExtra'>عملیات</p></div>,
+    // },
 
+  ];
   const handleDownloadExcel = () => {
     console.log("Download Excel with filters:", {
       jobType: selectedJobType,
@@ -368,6 +411,41 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
   }, [
     provinceKey, activeTab, searchText, selectedJobType, selectedLicenseType, selectedLast, fromDate, toDate, page, row
   ]);
+
+
+  const getTableData =async (id) => {
+    try {
+      setShow(true)
+      const response = await axiosReq("his/GetHisByIdm?pageNumber=" + page2 + "&pageSize=" + row2 + "&vaziatCode=" + "" + "&startDate=" + "" + "&endDate=" + "" + "&id=" + id, "get");
+      console.log("Response from getNotificationData API:");
+      console.log(response)
+
+      if (response?.status === 200 || response?.status === 204) {
+
+        const list = response?.data?.data?.data ?? [];
+        const mapped = list.map((u, index) => ({
+          title: u.vaziatName,
+          date:<div className="justify-center flex"> {moment(u.dateIns).locale("fa").format("jYYYY/jMM/jDD")}</div>,
+          // status: u.info,
+          // vaziatCo: u.vaziatCo,
+        }));
+
+        setTableData(mapped);
+        setCount2(response?.data?.data?.count)
+      }
+
+    } catch (error) {
+      console.error("Error fetching user data:", error);
+    }
+    finally {
+    }
+  }
+
+  useEffect(() => {
+  if (!selectedId) return;
+
+  getTableData(selectedId);
+}, [page2, row2]);
   return (
     <div className="w-full pt-[32px] pb-[40px] border-t mt-10 border-dGray">
       <div className="w-full bg-white rounded-[15px] pt-[24px] pb-[32px] px-[24px]">
@@ -505,6 +583,27 @@ const DetailBox3 = ({ provinceKey, provinceName }) => {
           loading={loading}
         />
       </div>
+      {show && (
+        <MainModal
+          title={"تاریخچه"}
+          big={true}
+          setShowModal={setShow}
+          text={
+            <MainTable2
+              data={tableData}
+              columns={tableColumns1}
+              count={count2}
+              page={page2}
+              setPage={setPage2}
+              row={row2}
+              setRow={setRow2}
+              loading={loading}
+            />
+          }
+        />
+      )}
+
+
       {excelOpen && (
         <MainModal
           mid
