@@ -255,10 +255,10 @@ const actionButtons = [
     key: "licenseReceiversAgency",
     label: "گزارش دریافت‌کنندگان مجوز کاریابی",
   },
-  {
-    key: "licenseReceiversProvincial",
-    label: "گزارش دریافت‌کنندگان مجوز استانی",
-  },
+  // {
+  //   key: "licenseReceiversProvincial",
+  //   label: "گزارش دریافت‌کنندگان مجوز استانی",
+  // },
   {
     key: "issuedByAgencyType",
     label: "مجوزهای صادره به تفکیک نوع کاریابی",

@@ -19,13 +19,13 @@ const licenseTypeOptions = [
   { id: 0, name: "همه انواع مجوز" },
   { id: 1, name: "صدور" },
   { id: 2, name: "تمدید" },
-  { id: 3, name: "اصلاح" },
-  { id: 4, name: "توسعه" },
-  { id: 5, name: "بهسازی" },
-  { id: 6, name: "انتقال" },
-  { id: 8, name: "تعلیق" },
-  { id: 9, name: "ابطال" },
-  { id: 10, name: "لغو" },
+  // { id: 3, name: "اصلاح" },
+  // { id: 4, name: "توسعه" },
+  // { id: 5, name: "بهسازی" },
+  // { id: 6, name: "انتقال" },
+  // { id: 8, name: "تعلیق" },
+  // { id: 9, name: "ابطال" },
+  // { id: 10, name: "لغو" },
 ];
 
 // دیتای تستی برای شخص حقیقی
@@ -323,13 +323,13 @@ const DetailBox1 = ({ provinceKey, provinceName }) => {
     try {
       const res = await axiosReq(`baseInfo/GetCitiesByOstan/${provinceKey}`, "get");
       if (res?.status === 200 || res?.status === 204) {
-        var cit=[{id:0,name:"همه شهرستانها"}]
+        var cit = [{ id: 0, name: "همه شهرستانها" }]
         res.data.data.map(item => (
-          
+
           cit.push({
-          id: item.code,
-          name: item.name,
-        })));
+            id: item.code,
+            name: item.name,
+          })));
         setUserCityResData(cit);
       }
     } catch (err) {
@@ -409,15 +409,15 @@ const DetailBox1 = ({ provinceKey, provinceName }) => {
         {/* فیلترها + دکمه اکسل */}
         <div className="w-full flex flex-wrap items-end justify-between gap-4 mb-6">
           <div className="flex flex-wrap gap-4 justify-start">
-                        <div className="w-[300px]">
+            <div className="w-[300px]">
 
-            <MainInput2
-              label={'(شهرستان)'}
-              listBox={true}
-              onChange={setSelectedCity}
-              listItems={userCityResData}
-              listBoxHolder={'انتخاب کنید'}
-            />
+              <MainInput2
+                label={'(شهرستان)'}
+                listBox={true}
+                onChange={setSelectedCity}
+                listItems={userCityResData}
+                listBoxHolder={'انتخاب کنید'}
+              />
             </div>
             <div className="w-[200px]">
               <MainInput2
@@ -467,6 +467,16 @@ const DetailBox1 = ({ provinceKey, provinceName }) => {
               onClick={() => setExcelOpen(true)} // ✅ باز کردن modal
             />
           </div>
+          {/* <button
+            onClick={() => {
+              console.log(88)
+              setFromDate(undefined);
+              setToDate(undefined);
+            }}
+            className="px-4 py-2 bg-red-500 text-black rounded"
+          >
+            پاک کردن تاریخ‌ها
+          </button> */}
         </div>
 
         {/* جدول */}

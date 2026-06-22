@@ -49,7 +49,7 @@ const Box2 = ({ provinceKey, provinceName }) => {
   const [count, setCount] = useState(0);
 
   const [page, setPage] = useState(1);
-  const [row, setRow] = useState(12);
+  const [row, setRow] = useState(10);
 
   const [loading, setLoading] = useState(false);
 

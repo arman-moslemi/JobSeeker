@@ -320,6 +320,19 @@ const MainInput2 = ({ label, leftIcon, necessary, disable, value, holder, listBo
           text-[15px]
         "
                                             />
+                                            {/* Clear Button */}
+                                            {value && (
+                                                <button
+                                                    type="button"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        onChange("");
+                                                    }}
+                                                    className="absolute left-10 text-gray-500 hover:text-red-500"
+                                                >
+                                                    ✕
+                                                </button>
+                                            )}
                                         </div>
                                         :
 
