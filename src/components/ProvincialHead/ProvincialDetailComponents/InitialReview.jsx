@@ -1,7 +1,7 @@
 
 
 import { useState } from "react";
-import { MainTable2, MainRadioInput, MainInput2, MainButton, MainModal } from "../../../components";
+import { MainTable2, MainRadioInput, MainInput2, MainButton, MainModal, UploadFile } from "../../../components";
 import Eye from "../../../assets/icons/UserIcon/Eye";
 import GreenOk from "../../../assets/icons/UserIcon/GreenOk";
 import RedCross from "../../../assets/icons/UserIcon/RedCross";
@@ -89,7 +89,7 @@ const docsTableColumns = [
   }
 ];
 
-const InitialReview = ({ level, handleApprove, handleReject, data, approveDate, setApproveDate, approveTime, setApproveTime, rejectText, setRejectText, }) => {
+const InitialReview = ({ level, handleApprove, handleReject, data, approveDate, setApproveDate, approveTime, setApproveTime, rejectText, setRejectText, files, setFiles }) => {
   const [page, setPage] = useState(1);
   const [row, setRow] = useState(10);
   const [signPreview, setSignPreview] = useState("");
@@ -312,7 +312,7 @@ const InitialReview = ({ level, handleApprove, handleReject, data, approveDate, 
       <p className="text-[16px] font-IRANYekanExtra mb-3 px-1">
         بررسی مدارک و مستندات بارگذاری شده
       </p>
-      {level === 4 ? null : level === 5 ? null : level === 2 ?
+      {level === 4 ? null : level === 5 ? null : level === 6 ? null : level === 2 ?
         <MainTable2
           data={tableData2}
           columns={docsTableColumns}
@@ -368,15 +368,23 @@ const InitialReview = ({ level, handleApprove, handleReject, data, approveDate, 
       {decision === "approved" && (
         <div className="mt-4 max-w-[50%] flex items-end gap-2">
           {level === 2 || level === 3 || level === 4 || level === 5 ? null :
-            <MainInput2
-              label={"تاریخ  "}
-              date={true}
-              leftIcon={<Date />}
-              value={approveDate}
-              onChange={setApproveDate}
-            />
+            level === 6 ?
+              <div className="flex flex-col">
+                <span className="font-IRANYekanBold mb-2">
+                  بارگذاری فایل صورتجلسه
+                </span>
+                <UploadFile setFile={setFiles} small />
+              </div>
+              :
+              <MainInput2
+                label={"تاریخ  "}
+                date={true}
+                leftIcon={<Date />}
+                value={approveDate}
+                onChange={setApproveDate}
+              />
           }
-          {level === 2 || level === 3 || level === 4 || level === 5 ? null :
+          {level === 2 || level === 3 || level === 4 || level === 5 || level === 6 ? null :
             <MainInput2
               label={"ساعت  "}
               time={true}
@@ -389,13 +397,20 @@ const InitialReview = ({ level, handleApprove, handleReject, data, approveDate, 
             <div>
               <MainButton onClick={() => handleApprove()} label={'تایید'} bgColor="bg-mainOrange" className="mr-5" />
             </div>
-            :
-            <div>
-              {approveDate && approveTime ?
-                <MainButton onClick={() => handleApprove()} label={'تایید'} bgColor="bg-mainOrange" className="mr-5" />
-                : null
-              }
-            </div>}
+            : level === 6 ?
+              <div>
+                {files ?
+                  <MainButton onClick={() => handleApprove()} label={'تایید'} bgColor="bg-mainOrange" className="mr-5" />
+                  : null
+                }
+              </div>
+              :
+              <div>
+                {approveDate && approveTime ?
+                  <MainButton onClick={() => handleApprove()} label={'تایید'} bgColor="bg-mainOrange" className="mr-5" />
+                  : null
+                }
+              </div>}
         </div>
       )}
 
@@ -411,12 +426,29 @@ const InitialReview = ({ level, handleApprove, handleReject, data, approveDate, 
             value={rejectText}
             onChange={(e) => setRejectText(e.target.value)}
           />
-          <div className="w-[200px]">
-            {rejectText ?
-              <MainButton onClick={() => handleReject()} label={'ثبت و ارسال'} bgColor="bg-mainOrange" className="" />
-              : null
-            }
-          </div>
+          {level === 6 ?
+            <div className="flex flex-col mb-8">
+              <span className="font-IRANYekanBold text-[13px] mb-2">
+                بارگذاری فایل صورتجلسه
+              </span>
+              <UploadFile setFile={setFiles} type={34} small />
+            </div> : null
+          }
+          {level === 6 ?
+            <div className="w-[200px]">
+              {rejectText && files ?
+                <MainButton onClick={() => handleReject()} label={'ثبت و ارسال'} bgColor="bg-mainOrange" className="" />
+                : null
+              }
+            </div>
+            :
+            <div className="w-[200px]">
+              {rejectText ?
+                <MainButton onClick={() => handleReject()} label={'ثبت و ارسال'} bgColor="bg-mainOrange" className="" />
+                : null
+              }
+            </div>
+          }
 
         </div>
       )}

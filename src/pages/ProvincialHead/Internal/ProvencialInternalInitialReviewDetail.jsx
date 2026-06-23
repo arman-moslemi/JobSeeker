@@ -139,10 +139,10 @@ const ProvencialInternalInitialReviewDetail = ({ mainRole }) => {
 
     const dashboardPath =
         mainRole === "central"
-            ? "/central/dashboard"
+            ? "/central/submittedAppeals"
             : mainRole === "daryayi"
-                ? "/daryayi/dashboard"
-                : "/provincial/dashboard";
+                ? `/daryayi/request/${requestType}`
+                : `/provincial/request/${requestType}`;
 
     const handleApprove = async () => {
         try {
@@ -169,13 +169,36 @@ const ProvencialInternalInitialReviewDetail = ({ mainRole }) => {
         try {
             const payload = {
                 idMoteghazi: requestId,
+                dateLetter: "",
+                file: "",
+                txtInfo: "",
             };
 
             const res = await axiosReq("status/HerasatApprove", "post", payload);
             if (res?.status === 200 || res?.status === 201) {
                 alert("عملیات با موفقیت انجام شد");
 
-                navigate("/security/dashboard");
+                navigate(`/security/request/${requestType}`);
+            }
+
+            console.log("success:", res);
+        } catch (err) {
+            console.error("error:", err);
+        }
+    };
+    const handleMarkaziApprove = async () => {
+        try {
+            const payload = {
+                idMoteghazi: requestId,
+                textInfo: "",
+                type: true,
+            };
+
+            const res = await axiosReq("status/MarkaziRadNazar", "post", payload);
+            if (res?.status === 200 || res?.status === 201) {
+                alert("عملیات با موفقیت انجام شد");
+
+                navigate(dashboardPath);
             }
 
             console.log("success:", res);
@@ -188,6 +211,7 @@ const ProvencialInternalInitialReviewDetail = ({ mainRole }) => {
             const payload = {
                 idMoteghazi: requestId,
                 userMessage: rejectText,
+                info: rejectText,
                 file: files,
             };
 
@@ -208,13 +232,36 @@ const ProvencialInternalInitialReviewDetail = ({ mainRole }) => {
             const payload = {
                 idMoteghazi: requestId,
                 userMessage: rejectText,
+                info: rejectText,
+                file: "",
+                letterNumber: "",
             };
 
             const res = await axiosReq("status/HerasatReject", "post", payload);
             if (res?.status === 200 || res?.status === 201) {
                 alert("عملیات با موفقیت انجام شد");
 
-                navigate("/security/dashboard");
+                navigate(`/security/request/${requestType}`);
+            }
+
+            console.log("success:", res);
+        } catch (err) {
+            console.error("error:", err);
+        }
+    };
+    const handleMarkaziReject = async () => {
+        try {
+            const payload = {
+                idMoteghazi: requestId,
+                textInfo: rejectText,
+                type: false,
+            };
+
+            const res = await axiosReq("status/MarkaziRadNazar", "post", payload);
+            if (res?.status === 200 || res?.status === 201) {
+                alert("عملیات با موفقیت انجام شد");
+
+                navigate(dashboardPath);
             }
 
             console.log("success:", res);
@@ -249,7 +296,7 @@ const ProvencialInternalInitialReviewDetail = ({ mainRole }) => {
                         {/* این بخش زیرش بر اساس requestType عوض میشه */}
                         {
                             requestType === "K991" || requestType === "D991" ?
-                                <InitialReview level={5} handleApprove={handleApprove} handleReject={handleReject} rejectText={rejectText} setRejectText={setRejectText} />
+                                <InitialReview level={6} handleApprove={handleMarkaziApprove} handleReject={handleMarkaziReject} rejectText={rejectText} setRejectText={setRejectText} files={files} setFiles={setFiles} />
 
                                 : null
                         }
