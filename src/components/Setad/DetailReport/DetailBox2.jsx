@@ -19,13 +19,13 @@ const licenseTypeOptions = [
   { id: 0, name: "همه انواع مجوز" },
   { id: 1, name: "صدور" },
   { id: 2, name: "تمدید" },
-  { id: 3, name: "اصلاح" },
-  { id: 4, name: "توسعه" },
-  { id: 5, name: "بهسازی" },
-  { id: 6, name: "انتقال" },
-  { id: 8, name: "تعلیق" },
-  { id: 9, name: "ابطال" },
-  { id: 10, name: "لغو" },
+  // { id: 3, name: "اصلاح" },
+  // { id: 4, name: "توسعه" },
+  // { id: 5, name: "بهسازی" },
+  // { id: 6, name: "انتقال" },
+  // { id: 8, name: "تعلیق" },
+  // { id: 9, name: "ابطال" },
+  // { id: 10, name: "لغو" },
 ];
 
 const DetailBox2 = ({ provinceKey, provinceName }) => {

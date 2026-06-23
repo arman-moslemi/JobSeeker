@@ -92,7 +92,7 @@ const Box8 = ({ provinceKey, provinceName }) => {
 
         <div className="flex flex-wrap gap-4 justify-start">
 
-          <div className="w-[220px]">
+          {/* <div className="w-[220px]">
             <MainInput2
               label="نوع گزارش"
               listBox
@@ -102,7 +102,7 @@ const Box8 = ({ provinceKey, provinceName }) => {
                 setReportType(v);
               }}
             />
-          </div>
+          </div> */}
 
           <div className="w-[160px]">
             <MainInput2

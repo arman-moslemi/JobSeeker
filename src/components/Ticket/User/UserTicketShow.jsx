@@ -206,7 +206,8 @@ function StatusBadge({ value = "" }) {
   }, []);
  const closeTicket = async () => {
         try {
-          const response = await axiosReq("ticket/CloseTicket?ticketId=" +state?.id, "put");
+          // const response = await axiosReq("ticket/CloseTicket?ticketId=" +state?.id, "put");
+          const response = await axiosReq("ticket/CloseTicket?ticketId=" +state?.id, "post");
           console.log(555)
           console.log(response)
     

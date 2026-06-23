@@ -258,7 +258,8 @@ console.log(manager)
 
     const res = await axiosReq(
       "setad/EditSign",
-      "put",
+      // "put",
+      "post",
       {
         code: selectedManager.raw.code,
         filename: fileName,
@@ -294,7 +295,8 @@ console.log(manager)
 
     const res = await axiosReq(
       "setad/DeleteSign",
-      "put",
+      // "put",
+      "post",
       {
         code: managerToDelete.raw.code,
                 id:managerToDelete.raw.id
@@ -327,7 +329,8 @@ console.log(manager)
 
     const res = await axiosReq(
       "setad/ValidateSign",
-      "put",
+      // "put",
+      "post",
       {
         id:item.id
       }

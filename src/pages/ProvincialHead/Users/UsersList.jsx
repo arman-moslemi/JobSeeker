@@ -337,7 +337,8 @@ const UsersList = () => {
     setDeleteError(null);
 
     try {
-      const res = await axiosReq("expert/DeleteHeiatOstan?userId=" + userId, "put");
+      // const res = await axiosReq("expert/DeleteHeiatOstan?userId=" + userId, "put");
+      const res = await axiosReq("expert/DeleteHeiatOstan?userId=" + userId, "post");
 
       console.log("✅ DeleteHeiatOstan response:", res);
 
@@ -378,7 +379,8 @@ const UsersList = () => {
     setLimitError(null);
 
     try {
-      const res = await axiosReq("expert/LimitHeiatOstan?userId=" + userId, "put");
+      // const res = await axiosReq("expert/LimitHeiatOstan?userId=" + userId, "put");
+      const res = await axiosReq("expert/LimitHeiatOstan?userId=" + userId, "post");
 
       console.log("✅ LimitHeiatOstan response:", res);
 

@@ -270,7 +270,8 @@ const exportUrl = useMemo(() => {
     setLimitError(null);
 
     try {
-      const res = await axiosReq("expert/LimitHeiatOstan?userId=" + userId, "put");
+      // const res = await axiosReq("expert/LimitHeiatOstan?userId=" + userId, "put");
+      const res = await axiosReq("expert/LimitHeiatOstan?userId=" + userId, "post");
 
       console.log("✅ LimitHeiatOstan response:", res);
 

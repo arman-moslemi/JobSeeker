@@ -66,7 +66,8 @@ const UserRequestInformationForm = () => {
         console.log("SEND =>", payload);
         const res = await axiosReq(
           `request/des/${savedView}`,
-          "put",
+          // "put",
+          "post",
           payload
         );
 

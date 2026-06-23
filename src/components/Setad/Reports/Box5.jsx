@@ -52,21 +52,22 @@ const Box5 = ({ provinceKey, provinceName }) => {
 
       const mapped = apiData.map((item, index) => ({
         row: <div className="flex justify-center"> <p className="font-IRANYekanBold">{(page - 1) * row + index + 1}</p></div>,
-        specialty:<div className="flex justify-center"> <p className="font-IRANYekanBold">{item.takhasosName}</p></div>,
+        specialty: <div className="flex justify-center"> <p className="font-IRANYekanBold">{item.takhasosName}</p></div>,
         count: <div className="flex justify-center"> <p className="font-IRANYekanBold">{item.count?.toLocaleString()}</p></div>,
       }));
 
       setRows(mapped);
       setCount(total);
- const moa = await axiosReq("baseInfo/GetTakhasos", "get");
+      const moa = await axiosReq("baseInfo/GetTakhasos", "get");
       const moaData = moa?.data?.data || [];
-      var mo=[];
+      var mo = [];
       console.log(88)
       console.log(moaData)
-      moaData.map(x=>{
-        mo.push({id:x.id,name:x.takhasosName})
+      mo.push({ id: null, name: "همه" })
+      moaData.map(x => {
+        mo.push({ id: x.id, name: x.takhasosName })
       })
-setSpecialties(mo)
+      setSpecialties(mo)
     } catch (error) {
       console.log("❌ Box5 API Error:", error);
       setRows([]);
