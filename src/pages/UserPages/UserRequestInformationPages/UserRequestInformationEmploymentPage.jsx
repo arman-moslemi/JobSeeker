@@ -471,7 +471,8 @@ const UserRequestInformationEmploymentPage = () => {
 
           const res = await axiosReq(
             `request/karyabi/${savedView}`, // به‌جای 1125 از کوکی
-            "put",
+            // "put",
+            "post",
             payload                           // بدنه دقیقاً مثل curl
           );
 

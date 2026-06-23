@@ -232,7 +232,8 @@ const AddUser = ({ token, mainRole }) => {
         ? "expert/UpdateHeiatOstan"
         : "expert/CreateHeiatOstan";
 
-      const method = isEdit ? "put" : "post";
+      // const method = isEdit ? "put" : "post";
+      const method = "post";
 
       const res = await axiosReq(url, method, dto, "application/json");
 

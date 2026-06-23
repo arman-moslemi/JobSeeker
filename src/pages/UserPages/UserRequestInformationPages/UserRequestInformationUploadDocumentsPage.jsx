@@ -228,7 +228,8 @@ const UserRequestInformationUploadDocumentsPage = () => {
         try {
             setLoading(true);
 
-            const res = await axiosReq(`request/file/${savedView}`, "put");
+            // const res = await axiosReq(`request/file/${savedView}`, "put");
+            const res = await axiosReq(`request/file/${savedView}`, "post");
 
             if (res?.status === 200 || res?.status === 204) {
                 setShowSuccessModal(true);

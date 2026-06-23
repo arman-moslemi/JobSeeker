@@ -252,7 +252,8 @@ const UserRequestInformationAdditionalPage = () => {
 
                     const res = await axiosReq(
                         `request/additional/${savedView}`, // به‌جای 1125 از کوکی
-                        "put",
+                        // "put",
+                        "post",
                         payload                           // بدنه دقیقاً مثل curl
                     );
 

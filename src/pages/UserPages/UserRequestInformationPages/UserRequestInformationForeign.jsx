@@ -58,7 +58,8 @@ const UserRequestInformationForeign = () => {
                 console.log("SEND =>", payload);
                 const res = await axiosReq(
                     `request/job/${savedView}`,
-                    "put",
+                    // "put",
+                    "post",
                     payload
                 );
 
