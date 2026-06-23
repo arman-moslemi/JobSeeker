@@ -1,6 +1,6 @@
 
 import { Outlet } from "react-router-dom";
-import { ProvincialTopBar, ProvincialHeadSideBar } from "../components";
+import { ProvincialTopBar, ProvincialHeadSideBar, BottomBox } from "../components";
 import { useState, useRef, useEffect } from "react";
 const ProvincialHeadLayout = () => {
 
@@ -28,9 +28,14 @@ const ProvincialHeadLayout = () => {
                 <div ref={sidebarRef}>
                     <ProvincialHeadSideBar setIsOpen={setIsOpen} isOpen={isOpen} />
                 </div>
-                <div className="w-full pb-28">
-                    <div className="w-full"><ProvincialTopBar setIsOpen={setIsOpen} /></div>
-                    <Outlet />
+                <div className="w-full  flex flex-col min-h-screen">
+                    <div className="w-full">
+                        <ProvincialTopBar setIsOpen={setIsOpen} />
+                    </div>
+                    <div className="flex-grow pb-10">
+                        <Outlet />
+                    </div>
+                    <BottomBox mode={true} getFromCookie={true} />
                 </div>
             </div>
         </>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { MainTable2, MainInput2 } from "../../../components";
+import { MainTable2, MainInput2, MainRadioInput, MainButton } from "../..";
 import Eye from "../../../assets/icons/UserIcon/Eye";
 import GreenOk from "../../../assets/icons/UserIcon/GreenOk";
 import RedCross from "../../../assets/icons/UserIcon/RedCross";
@@ -56,9 +56,11 @@ const docsTableColumns = [
   },
 ];
 
-const WorkplaceInfoReview = () => {
+const WorkplaceInfoReview = ({ handleApprove, handleReject, data, rejectText, setRejectText }) => {
   const [page, setPage] = useState(1);
   const [row, setRow] = useState(10);
+  const [decision,
+    setDecision] = useState("");
 
   const [docs, setDocs] = useState([
     {
@@ -70,6 +72,10 @@ const WorkplaceInfoReview = () => {
       finalApproved: true, // مثل عکس تیک سبز فعال هست
     },
   ]);
+
+  const handleRadioChange = (value) => {
+    setDecision(value); // value یکی از "approved" یا "rejected"
+  };
 
   const handleChangeStatus = (id, status) => {
     setDocs((prev) =>
@@ -123,20 +129,18 @@ const WorkplaceInfoReview = () => {
         <button
           type="button"
           onClick={() => handleChangeStatus(doc.id, "rejected")}
-          className={`w-[30px] h-[30px] rounded-full flex justify-center items-center ${
-            doc.status === "rejected"
-              ? "bg-[rgba(192,0,0,0.46)]"
-              : "bg-white"
-          }`}
+          className={`w-[30px] h-[30px] rounded-full flex justify-center items-center ${doc.status === "rejected"
+            ? "bg-[rgba(192,0,0,0.46)]"
+            : "bg-white"
+            }`}
         >
           <RedCross />
         </button>
         <button
           type="button"
           onClick={() => handleChangeStatus(doc.id, "approved")}
-          className={`w-[30px] h-[30px] rounded-full flex justify-center items-center ${
-            doc.status === "approved" ? "bg-lightGreen" : "bg-white"
-          }`}
+          className={`w-[30px] h-[30px] rounded-full flex justify-center items-center ${doc.status === "approved" ? "bg-lightGreen" : "bg-white"
+            }`}
         >
           <GreenOk />
         </button>
@@ -157,9 +161,8 @@ const WorkplaceInfoReview = () => {
         <button
           type="button"
           onClick={() => handleToggleFinalApprove(doc.id)}
-          className={`w-[30px] h-[30px] rounded-full flex justify-center items-center ${
-            doc.finalApproved ? "bg-lightGreen" : "bg-white"
-          }`}
+          className={`w-[30px] h-[30px] rounded-full flex justify-center items-center ${doc.finalApproved ? "bg-lightGreen" : "bg-white"
+            }`}
         >
           {doc.finalApproved && <GreenOk />}
         </button>
@@ -174,29 +177,60 @@ const WorkplaceInfoReview = () => {
         <div className="col-span-1">
           <MainInput2
             label={"نام کاریابی"}
-            value={"توسعه هوشمند ویزا ایرانیان"}
+            value={data?.karyabiname}
             disable={true}
           />
         </div>
         <div className="col-span-1">
           <MainInput2
             label={"آدرس کاریابی"}
-            value={"تهران، خیابان ولیعصر، نبش خیابان دوم پلاک ۱"}
+            value={data?.addres}
             disable={true}
           />
         </div>
       </div>
 
-      <MainTable2
-        data={tableData}
-        columns={docsTableColumns}
-        count={docs.length}
-        page={page}
-        setPage={setPage}
-        row={row}
-        setRow={setRow}
-        showPagination={false}
-      />
+      <div className="mb-[20px] mt-10">
+        <span className="font-IRANYekanBold text-[15px] text-black mt-[50px]">
+          ثبت نتیجه نهایی جلسه هیئت استانی
+        </span>
+      </div>
+      <MainRadioInput radioName={"finalDecision"} onChange={handleRadioChange} // ✅ این‌بار تابع
+        selectedValue={decision} text1={"مورد تایید است"} text2={"مورد تایید نیست"} value1={"approved"} value2={"rejected"} smallBlack={true} />
+      {/* اگر تایید شد → اینپوت تاریخ */}
+      {decision === "approved" && (
+
+        <div className="w-[220px]">
+
+          <MainButton
+            onClick={handleApprove}
+            label={'ثبت و ارسال برای متقاضی'}
+            bgColor="bg-mainOrange"
+            className="mr-[20px] mt-[10px]" />
+
+
+        </div>
+      )}
+
+      {/* اگر عدم تایید شد → تکست باکس توضیح */}
+      {decision === "rejected" && (
+        <div className="my-4 w-[90%] mx-auto ">
+          <p className="font-IRANYekanBold text-[14px] mb-2">
+            علت عدم تایید
+          </p>
+          <textarea
+            className="w-full h-[80px] mb-4 border border-borderColor rounded-[8px] p-2 text-[13px] font-IRANYekanMedium focus:outline-none focus:border-mainBlue"
+            placeholder="علت عدم تایید را وارد کنید..."
+            value={rejectText}
+            onChange={(e) => setRejectText(e.target.value)} />
+          <div className="w-[200px]">
+            {rejectText ?
+              <MainButton onClick={handleReject} label={'ثبت و ارسال'} bgColor="bg-mainOrange" className="" />
+              : null}
+          </div>
+
+        </div>
+      )}
     </div>
   );
 };

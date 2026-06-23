@@ -18,37 +18,37 @@ const ContactUs = () => {
           </span>
         </div>
 
-       
+
         <div className="grid grid-cols-2 gap-8 items-start">
-         
+
           <div className="order-1 lg:col-span-2 lg:order-2">
             <div className="bg-[#F9FAFB] border border-borderColor rounded-[12px] px-5 py-5 space-y-5">
               <div>
-            
+
                 <p className="text-[13px] font-IRANYekanMedium text-[#4B5563] leading-7">
                   برای طرح سوالات، ارسال پیشنهادات و اعلام مشکلات خود می‌توانید
                   از یکی از راه‌های زیر استفاده کنید:
                 </p>
               </div>
 
-       
-              <div className="space-y-1">
-             <div className="flex items-center">
-          
-             <p className="text-[16px] font-IRANYekanExtra mr-2 text-[#111827]">
 
-                 ایمیل سامانه
-               </p>
-             </div>
+              <div className="space-y-1">
+                <div className="flex items-center">
+
+                  <p className="text-[16px] font-IRANYekanExtra mr-2 text-[#111827]">
+
+                    ایمیل سامانه
+                  </p>
+                </div>
                 <div className="inline-flex items-center bg-white border border-borderColor rounded-full px-4 py-2">
                   <span className="text-[14px] font-IRANYekanBold text-[#4B5563] ">
                     karyabi-mojavvez@mcls.gov.ir
                   </span>
                 </div>
-             
+
               </div>
 
-     
+
               <div className="space-y-2">
                 <p className="text-[16px] font-IRANYekanExtra text-[#111827]">
                   تلفن‌های تماس
@@ -95,12 +95,12 @@ const ContactUs = () => {
                   </p>
                 </div>
 
-              
+
               </div>
             </div>
           </div>
 
-       
+
           <div className="order-2 lg:col-span-2 lg:order-1">
             <div className="w-full h-[318px] md:h-[320px] rounded-[12px] overflow-hidden border border-borderColor shadow-mainBlueButtonShadow/40">
               <iframe
@@ -113,14 +113,14 @@ const ContactUs = () => {
             </div>
 
             <div className="bg-white rounded-[10px] border border-borderColor px-3 py-3 mt-4">
-                  <p className="text-[13px] font-IRANYekanBold mb-1">
-                    آدرس وزارتخانه
-                  </p>
-                  <p className="text-[12px] font-IRANYekanMedium text-[#4B5563] leading-6">
-                    تهران، خیابان آزادی، جنب بهبودی، وزارت تعاون، کار و رفاه
-                    اجتماعی.
-                  </p>
-                </div>
+              <p className="text-[13px] font-IRANYekanBold mb-1">
+                آدرس وزارتخانه
+              </p>
+              <p className="text-[12px] font-IRANYekanMedium text-[#4B5563] leading-6">
+                تهران، خیابان آزادی، جنب بهبودی، وزارت تعاون، کار و رفاه
+                اجتماعی.
+              </p>
+            </div>
           </div>
         </div>
       </div>

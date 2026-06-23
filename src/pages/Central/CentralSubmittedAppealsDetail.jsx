@@ -21,9 +21,8 @@ const CentralSubmittedAppealsDetail = () => {
       {(isApproved || isRejected) && (
         <div className="mb-3 flex justify-start">
           <span
-            className={`px-5 py-1 rounded-full text-[14px] font-IRANYekanExtra ${
-              isApproved ? "bg-mainGreen text-white" : "bg-darkRed text-white"
-            }`}
+            className={`px-5 py-1 rounded-full text-[14px] font-IRANYekanExtra ${isApproved ? "bg-mainGreen text-white" : "bg-darkRed text-white"
+              }`}
           >
             {isApproved ? "تایید شده" : "رد شده"}
           </span>
@@ -34,11 +33,11 @@ const CentralSubmittedAppealsDetail = () => {
         <RequestInformationMain />
 
         <CentralDocumentsCheck
-  onFinalApproveChange={(value) => setIsDocsFinalApproved(value)}
-  onMeetingConfirm={({ date, time }) => {
-    console.log("زمان جلسه انتخاب شد:", date, time);
-  }}
-/>
+          onFinalApproveChange={(value) => setIsDocsFinalApproved(value)}
+          onMeetingConfirm={({ date, time }) => {
+            console.log("زمان جلسه انتخاب شد:", date, time);
+          }}
+        />
 
 
         {isDocsFinalApproved && (

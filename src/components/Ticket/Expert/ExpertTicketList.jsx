@@ -130,7 +130,7 @@ const ExpertTicketList = () => {
 
      const getTickets = async (id) => {
          try {
-           const response = await axiosReq("Tickets/GetTicketsForAdmin?statusId=" + statusFilter+"&&departmentId="+typeFilter, "get");
+           const response = await axiosReq("ticket/GetTicketsForAdmin?statusId=" + statusFilter+"&&departmentId="+typeFilter, "get");
            console.log(555)
            console.log(response)
      
@@ -161,7 +161,7 @@ const ExpertTicketList = () => {
      
        const getStatus = async (id) => {
          try {
-           const response = await axiosReq("Tickets/GetTicketStatuses", "get");
+           const response = await axiosReq("ticket/GetTicketStatuses", "get");
            console.log(555)
            console.log(response)
      

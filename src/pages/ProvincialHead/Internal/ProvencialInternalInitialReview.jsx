@@ -1,18 +1,19 @@
-import { MainInput2, MainTable2, MainButton } from "../../../components";
+import { MainInput2, MainTable2, MainButton, MainModal } from "../../../components";
 import Date from "../../../assets/icons/UserIcon/Date";
 import Eye from "../../../assets/icons/UserIcon/Eye";
 import Analysis from "../../../assets/icons/UserIcon/Analysis";
-import { useRef, useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useRef, useState, useEffect, useMemo } from "react";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { axiosReq } from "../../../commons/axiosReq";
 import { OrbitProgress } from 'react-loading-indicators';
+import ExportExcel from "../../../components/Setad/ExcelExportModal";
 
 
 
 const requestTypeConfig = {
   initialReview: {
     pageTitle:
-      "درخواست‌های در انتظار بررسی اولیه و بارگزاری گزارش ارزیابی و تعیین زمان جلسه و ارسال دعوتنامه",
+      "درخواست‌های در انتظار بررسی اولیه و بارگذاری گزارش ارزیابی و تعیین زمان جلسه و ارسال دعوتنامه",
   },
   defectFixedReReview: {
     pageTitle:
@@ -104,103 +105,32 @@ const list4 = [
     id: 4,
     name: 'اعلام وضعیت نهایی'
   }
-]
+];
 
-const tableColumns1 = [
+const baseColumns = [
+  { name: "row", title: <div className="w-full flex justify-start"><p>ردیف</p></div> },
+  { name: "fullName", title: <div className="w-full flex justify-start"><p>نام و نام خانوادگی</p></div> },
+  { name: "trackingCode", title: <div className="w-full flex justify-center"><p>کد رهگیری</p></div> },
+  { name: "employmentType", title: <div className="w-full flex justify-center"><p>نوع کاریابی</p></div> },
+  { name: "requestType", title: <div className="w-full flex justify-center"><p>نوع درخواست</p></div> },
+  { name: "personType", title: <div className="w-full flex justify-center"><p>نوع شخصیت</p></div> },
+  { name: "nationalCode", title: <div className="w-full flex justify-center"><p>کدملی</p></div> },
+  { name: "agencyName", title: <div className="w-full flex justify-center"><p>نام کاریابی</p></div> },
+  { name: "city", title: <div className="w-full flex justify-center"><p>شهرستان</p></div> },
+  { name: "lastChangeDate", title: <div className="w-full flex justify-center"><p>تاریخ آخرین تغییر</p></div> },
+  // این ستون را اینجا نگه می‌داریم تا در فیلتر بررسی شود
   {
-    name: "row",
-    title: (
-      <div className="w-full flex justify-start">
-        <p>ردیف</p>
-      </div>
-    )
-  }, {
-    name: "fullName",
-    title: (
-      <div className="w-full flex justify-start">
-        <p>نام و نام خانوادگی</p>
-      </div>
-    )
-  }, {
-    name: "trackingCode",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>کد رهگیری</p>
-      </div>
-    )
-  }, {
-    name: "employmentType",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>نوع کاریابی</p>
-      </div>
-    )
-  }, {
-    name: "requestType",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>نوع درخواست</p>
-      </div>
-    )
-  }, {
-    name: "personType",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>نوع شخص</p>
-      </div>
-    )
-  }, {
-    name: "nationalCode",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>کدملی
-        </p>
-      </div>
-    )
-  }, {
-    name: "agencyName",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>نام کاریابی</p>
-      </div>
-    )
-  }, {
-    name: "city",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>شهرستان</p>
-      </div>
-    )
-  }, {
-    name: "lastChangeDate",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>تاریخ آخرین تغییر</p>
-      </div>
-    )
-  }, {
     name: "remainingTime",
     title: (
       <div className="w-full flex justify-center">
         <p>مهلت باقیمانده</p>
       </div>
     )
-  }, {
-    name: "viewRequestsSteps",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>مشاهده وضعیت تقاضا</p>
-      </div>
-    )
-  }, {
-    name: "operation",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>مشاهده</p>
-      </div>
-    )
-  }
+  },
+  { name: "operation", title: <div className="w-full flex justify-center"><p>مشاهده</p></div> }
 ];
+
+
 const baseRows = [
   {
     id: 1,
@@ -246,9 +176,11 @@ const baseRows = [
   },
 ];
 
-const ProvencialInternalInitialReview = ({ isDakheli }) => {
-  const { requestType } = useParams();
+const ProvencialInternalInitialReview = ({ isDakheli, mainRole }) => {
+  const { requestType, ostanCode } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const statusTitle = location.state?.statusTitle;
   const [requestTypeResData, setRequestTypeResData] = useState(null);
   const [page, setPage] = useState(1);
   const [row, setRow] = useState(10);
@@ -258,6 +190,7 @@ const ProvencialInternalInitialReview = ({ isDakheli }) => {
   // const [requestStatusResData, setRequestStatusResData] = useState(null);
   // const [personTypeResData, setPersonTypeResData] = useState(null);
   const [tableLoading, setTableLoading] = useState(true);
+  const [excelOpen, setExcelOpen] = useState(false);
 
   const [filters, setFilters] = useState({
     requestType: 0,
@@ -277,27 +210,26 @@ const ProvencialInternalInitialReview = ({ isDakheli }) => {
   const getTableData = async () => {
     setTableLoading(true);
     try {
-      const response = await axiosReq("expert/GetKaryabiListByStatus?pageNumber=" + page + "&pageSize=" + row + "&karyabiTypeCo=" + filters.employmentType + "&vaziatCode=" + requestType + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate + "&reqType=" + filters.requestType + "&noeShakhsCo=" + filters.noeShakhsCo + "&search=" + filters.search, "get");
+      const response = await axiosReq("expert/GetKaryabiListByStatus?pageNumber=" + page + "&pageSize=" + row + "&karyabiTypeCo=" + filters.employmentType + "&vaziatCode=" + requestType + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate + "&reqType=" + filters.requestType + "&noeShakhsCo=" + filters.noeShakhsCo + "&search=" + filters.search + "&ostanCode=" + ostanCode, "get");
       console.log("Response from getTableData API:");
       console.log(response?.data?.data?.data)
 
       if (response?.status === 200 || response?.status === 204) {
         var prot = []
-        setCount(response.data?.count)
+        setCount(response.data?.data?.count)
         const list = response?.data?.data?.data ?? [];
         const mapped = list.map((u, index) => ({
-          row: index + 1,
+          row: (page - 1) * row + index + 1,
           fullName: u.fullName,
-          trackingCode: u.requestNumber,
+          trackingCode: u.rahgiriCo,
           employmentType: u.karyabiType,
           requestType: u.requestType,
           personType: u.noeShakhsId === 1 ? "حقیقی" : u.noeShakhsId === 2 ? "حقوقی" : "",
           nationalCode: u.nationalCode,
           agencyName: u.karyabiName,
           city: u.shahrestanName,
-          lastChangeDate: u.insertDate,
-          remainingTime: u.etebar,
-          operation: u.idm,
+          lastChangeDate: u.lastModifiedDate,
+          remainingTime: u.leftDays,
           operation: u.idm,
         }));
 
@@ -350,25 +282,7 @@ const ProvencialInternalInitialReview = ({ isDakheli }) => {
       console.error("❌ Error fetching alerts:", err);
     }
   };
-  // const getRequestStatusList = async (employmentTypeId) => {
-  //   if (!employmentTypeId) return;
-  //   try {
-  //     const res = await axiosReq(`baseInfo/GetVaziat/${employmentTypeId}`, "get");
-  //     if ((res?.status === 200 || res?.status === 204)) {
-  //       var prov = [];
-  //       res.data.data.forEach(item => {
 
-  //         prov.push({ id: item.code, name: item.desc1 })
-  //       });
-  //       setRequestStatusResData(prov);
-  //       console.log(res.data.data);
-  //     } else {
-  //       console.warn("Unexpected API structure:", res);
-  //     }
-  //   } catch (err) {
-  //     console.error("❌ Error fetching alerts:", err);
-  //   }
-  // };
 
   useEffect(() => {
     getTableData();
@@ -379,88 +293,116 @@ const ProvencialInternalInitialReview = ({ isDakheli }) => {
     getEmploymentTypeList();
   }, []);
 
-  const tableData1 = tableData.map((row) => ({
-    row: (
-      <div className="w-full flex justify-start">
-        <p>{row.row}</p>
-      </div>
-    ),
-    fullName: (
-      <div className="w-full flex justify-start">
-        <p>{row.fullName}</p>
-      </div>
-    ),
-    trackingCode: (
-      <div className="w-full flex justify-center">
-        <p>{row.trackingCode}</p>
-      </div>
-    ),
-    employmentType: (
-      <div className="w-full flex justify-center">
-        <p>{row.employmentType}</p>
-      </div>
-    ),
-    requestType: (
-      <div className="w-full flex justify-center">
-        <p>{row.requestType}</p>
-      </div>
-    ),
-    personType: (
-      <div className="w-full flex justify-center">
-        <p>{row.personType}</p>
-      </div>
-    ),
-    nationalCode: (
-      <div className="w-full flex justify-center">
-        <p>{row.nationalCode}</p>
-      </div>
-    ),
-    agencyName: (
-      <div className="w-full flex flex-col items-center">
-        <p>{row.agencyName}</p>
-      </div>
-    ),
-    city: (
-      <div className="w-full flex justify-center">
-        <p>{row.city}</p>
-      </div>
-    ),
-    lastChangeDate: (
-      <div className="w-full flex justify-center">
-        <p>{row.lastChangeDate}</p>
-      </div>
-    ),
-    remainingTime: (
-      <div className="w-full flex justify-center">
-        <p>{row.remainingTime} روز</p>
-      </div>
-    ),
-    viewRequestsSteps: (
-      <div className="w-full flex justify-center">
-        <button
-          onClick={() =>
-            navigate(`/provincial/requestsStepsPage`)
-          }
-          className="w-[30px] h-[30px] rounded-full bg-lightLightBlue flex justify-center items-center"
-        >
-          <Eye color={"#86BBD8"} />
-        </button>
-      </div>
-    ),
-    operation: (
-      <div className="w-full flex justify-center">
-        <button
-          onClick={() =>
-            navigate(`/provincial/internal/${requestType}/${row.id}`)
-          }
-          className="w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center"
-        >
-          <Eye color={"#F6AE2D"} />
-        </button>
-      </div>
-    ),
-  }));
 
+  const tableColumns1 = useMemo(() => {
+    const allowed = ["D010", "D070"];
+    if (!allowed.includes(requestType)) {
+      return baseColumns.filter(col => col.name !== "remainingTime");
+    }
+    return baseColumns;
+  }, [requestType]);
+
+  const tableData1 = tableData.map((row) => {
+    const isDanger = row.remainingTime === 1 || row.remainingTime === 0;
+
+    const textClass = isDanger ? "text-darkRed" : "";
+
+    return {
+      row: (
+        <div className="w-full flex justify-start">
+          <p className={textClass}>{row.row}</p>
+        </div>
+      ),
+      fullName: (
+        <div className="w-full flex justify-start">
+          <p className={textClass}>{row.fullName}</p>
+        </div>
+      ),
+      trackingCode: (
+        <div className="w-full flex justify-center">
+          <p className={textClass}>{row.trackingCode}</p>
+        </div>
+      ),
+      employmentType: (
+        <div className="w-full flex justify-center">
+          <p className={textClass}>{row.employmentType}</p>
+        </div>
+      ),
+      requestType: (
+        <div className="w-full flex justify-center">
+          <p className={textClass}>{row.requestType}</p>
+        </div>
+      ),
+      personType: (
+        <div className="w-full flex justify-center">
+          <p className={textClass}>{row.personType}</p>
+        </div>
+      ),
+      nationalCode: (
+        <div className="w-full flex justify-center">
+          <p className={textClass}>{row.nationalCode}</p>
+        </div>
+      ),
+      agencyName: (
+        <div className="w-full flex flex-col items-center">
+          <p className={textClass}>{row.agencyName}</p>
+        </div>
+      ),
+      city: (
+        <div className="w-full flex justify-center">
+          <p className={textClass}>{row.city}</p>
+        </div>
+      ),
+      lastChangeDate: (
+        <div className="w-full flex justify-center">
+          <p className={textClass}>{row.lastChangeDate}</p>
+        </div>
+      ),
+      remainingTime: (
+        <div className="w-full flex justify-center">
+          <p className={textClass}>{row.remainingTime} روز</p>
+        </div>
+      ),
+      operation: (
+        <div className="w-full flex justify-center">
+          <button
+            onClick={() =>
+              navigate(
+                mainRole === "admin"
+                  ? `/admin/request/detail/${requestType}/${row.operation}`
+                  : `${mainRole === "security"
+                    ? "/security"
+                    : mainRole === "daryayi"
+                      ? "/daryayi"
+                      : "/provincial"}/request/${requestType}/${row.operation}`
+              )
+            }
+            className="w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center"
+          >
+            <Eye color={"#F6AE2D"} />
+          </button>
+        </div>
+      ),
+    };
+  });
+
+  const exportUrl = useMemo(() => {
+    return (
+      "expert/GetKaryabiListByStatus?karyabiTypeCo=" + filters.employmentType +
+      "&vaziatCode=" + requestType +
+      "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate +
+      "&reqType=" + filters.requestType + "&noeShakhsCo=" + filters.noeShakhsCo +
+      "&search=" + filters.search +
+      "&pageNumber=" + 1 +
+      "&pageSize=" + 100000
+    );
+  }, [
+    filters.employmentType, filters.requestStatus,
+    filters.fromDate, filters.toDate, filters.requestType,
+    filters.search, filters.noeShakhsCo,
+    page,
+    row,
+  ]);
   return (
     <div className="w-full px-[23px] pt-[57px] pb-[70px]">
       <div className="w-full rounded-[15px] bg-white px-[24px] pt-[30px] pb-[70px]">
@@ -475,8 +417,13 @@ const ProvencialInternalInitialReview = ({ isDakheli }) => {
               />
             </div>
           </div>
-          <div >
-            < MainButton label="گزارش‌گیری" icon={< Analysis color={"#86BBD8"} />} />
+          <div className="w-full flex justify-between" >
+            <p className="font-IRANYekanExtra text-lg">{statusTitle}</p>
+            <div>
+              < MainButton label="گزارش‌گیری" icon={< Analysis color={"#86BBD8"} />}
+                onClick={() => setExcelOpen(true)}
+              />
+            </div>
           </div>
         </div>
         <div className="w-full grid grid-cols-5 e1440:grid-cols-3 md:grid-cols-2 xs:grid-cols-1 gap-2 ">
@@ -513,7 +460,7 @@ const ProvencialInternalInitialReview = ({ isDakheli }) => {
           </div> */}
           <div className="col-span-1 ">
             <MainInput2
-              label={'نوع شخص'}
+              label={'نوع شخصیت'}
               listBox={true}
               listBoxHolder={'انتخاب کنید'}
               listItems={list3}
@@ -545,10 +492,46 @@ const ProvencialInternalInitialReview = ({ isDakheli }) => {
           {tableLoading ?
             <div className='w-full flex justify-center'><OrbitProgress variant="dotted" color="#33658A" size="medium" text="" textColor="" /></div>
             :
-            <MainTable2 data={tableData1} columns={tableColumns1} />
+            <MainTable2 data={tableData1} columns={tableColumns1} count={count}
+              page={page}
+              setPage={setPage}
+              row={row}
+              setRow={setRow} />
           }
         </div>
       </div>
+      {excelOpen && (
+        <MainModal
+          mid
+          setShowModal={setExcelOpen}
+          title="انتخاب ستون‌های خروجی اکسل"
+          text={
+            <ExportExcel
+              apiUrl={exportUrl}
+              columns={tableColumns1}
+              fileName="درخواستها.xlsx"
+              onClose={() => setExcelOpen(false)}
+              mapData={(apiData) =>
+                apiData.map((u, idx) => ({
+                  row: idx + 1,
+                  fullName: u.fullName,
+                  trackingCode: u.rahgiriCo,
+                  employmentType: u.karyabiType,
+                  requestType: u.requestType,
+                  personType: u.noeShakhsId === 1 ? "حقیقی" : u.noeShakhsId === 2 ? "حقوقی" : "",
+                  nationalCode: u.nationalCode,
+                  agencyName: u.karyabiName,
+                  city: u.shahrestanName,
+                  lastChangeDate: u.lastModifiedDate,
+                  remainingTime: u.leftDays,
+                  operation: u.idm,
+                }))
+              }
+            />
+          }
+        />
+
+      )}
     </div>
   )
 }

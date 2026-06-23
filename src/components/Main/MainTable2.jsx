@@ -1,8 +1,9 @@
 import TableLeft from "../../assets/icons/UserIcon/TableLeft";
 import TableRight from "../../assets/icons/UserIcon/TableRight";
+import { OrbitProgress } from "react-loading-indicators";
 
-const MainTable2 = ({ data = [], columns, noDataComponent, count = 25, page = 1, setPage, row = 10, setRow, showPagination = true }) => {
-    if (!data || data.length === 0) {
+const MainTable2 = ({ data = [], columns, noDataComponent, count, page, setPage, row, setRow, loading, showPagination = true }) => {
+    if ((!data || data.length === 0) && loading != true) {
         return (
             <div className="w-full p-4 border border-borderGray rounded-[10px] bg-white font-IRANYekanMedium">
                 {noDataComponent || "هیچ داده‌ای برای نمایش وجود ندارد."}
@@ -17,59 +18,74 @@ const MainTable2 = ({ data = [], columns, noDataComponent, count = 25, page = 1,
         <>
             <div className="w-full overflow-auto border-[1px] border-darkBlue rounded-[10px] shadow-sm bg-white my-2">
                 <div className="min-w-[480px] overflow-y-auto">
-                    <table className="w-full text-sm text-right border-collapse">
+                    {
+                        loading ?
 
-                        {/* Header */}
-                        {columns && (
-                            <thead className="">
-                                <tr>
-                                    {autoColumns.map((col, index) => (
-                                        <th
-                                            key={index}
-                                            className={`
+                            <div className="w-full py-5 flex justify-center">
+                                <OrbitProgress
+                                    variant="dotted"
+                                    color="#33658A"
+                                    size="medium"
+                                    text=""
+                                    textColor=""
+                                />
+                            </div>
+                            :
+
+                            <table className="w-full text-sm text-center border-collapse">
+
+                                {/* Header */}
+                                {columns && (
+                                    <thead className="">
+                                        <tr>
+                                            {autoColumns.map((col, index) => (
+                                                <th
+                                                    key={index}
+                                                    className={`
                                             px-4 py-5 border-b-[1px] border-b-darkBlue bg-lightBlue
                                             ${index === 0 ? " right-0 bg-gray-100 " : ""}
                                             ${index === autoColumns.length - 1 ? " left-0 bg-gray-100 " : ""}
                                         `}
-                                        >
-                                            <p className="text-[16px] font-IRANYekanBold">{col.title}</p>
-                                        </th>
-                                    ))}
-                                </tr>
-                            </thead>
-                        )}
+                                                >
+                                                    <p className="text-[16px] font-IRANYekanBold">{col.title}</p>
+                                                </th>
+                                            ))}
+                                        </tr>
+                                    </thead>
+                                )}
 
-                        {/* Body */}
-                        <tbody>
-                            {data.map((row, i) => {
-                                const isLastRow = i === data.length - 1;
+                                {/* Body */}
+                                <tbody>
+                                    {data.map((row, i) => {
+                                        const isLastRow = i === data.length - 1;
 
-                                return (
-                                    <tr key={i} className={`${!isLastRow ? "border-b-[1px]" : ""}`}>
-                                        {autoColumns.map((col, j) => {
-                                            const isFirst = j === 0;
-                                            const isLast = j === autoColumns.length - 1;
+                                        return (
+                                            <tr key={i} className={`${!isLastRow ? "border-b-[1px]" : ""}`}>
+                                                {autoColumns.map((col, j) => {
+                                                    const isFirst = j === 0;
+                                                    const isLast = j === autoColumns.length - 1;
 
-                                            return (
-                                                <td
-                                                    key={j}
-                                                    className={`
+                                                    return (
+                                                        <td
+                                                            key={j}
+                                                            className={`
                                                     px-4 py-5 text-[14px] font-IRANYekanMedium 
                                                     ${isFirst ? "text-right pr-5" : ""}
                                                     ${isLast ? "text-left pl-5" : ""}
                                                     ${!isFirst && !isLast ? "text-center" : ""}
                                                 `}
-                                                >
-                                                    {row[col.name] ?? "-"}
-                                                </td>
-                                            );
-                                        })}
-                                    </tr>
-                                );
-                            })}
-                        </tbody>
+                                                        >
+                                                            {row[col.name] ?? "-"}
+                                                        </td>
+                                                    );
+                                                })}
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
 
-                    </table>
+                            </table>
+                    }
 
                 </div>
 

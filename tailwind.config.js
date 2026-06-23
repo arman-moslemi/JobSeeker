@@ -46,6 +46,7 @@ module.exports = {
     screens: {
       'totop': { 'min': '1590px', 'max': '1710px' },
       'd1690': { 'max': '1690px' },
+      'sh1570': { 'max': '1570px' },
       '2xl': { 'max': '1536px' },
       'a1475': { 'max': '1475px' },
       'e1440': { 'max': '1440px' },

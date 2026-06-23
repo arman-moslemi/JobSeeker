@@ -1,144 +1,142 @@
 // src/components/Boxes/Box5.jsx
-import React, { useState, useMemo } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { MainButton, MainInput2, MainTable2 } from "../../../components";
 import Analysis from "../../../assets/icons/UserIcon/Analysis";
+import { axiosReq } from "../../../commons/axiosReq";
 
-// گزینه‌های نوع تخصص (موک)
+/* گزینه‌های تخصص (از بک‌اند نداریم → فعلاً ثابت) */
 const specialtyOptions = [
-  { id: 1, name: "همه تخصص‌ها" },
-  { id: 2, name: "فنی و مهندسی" },
-  { id: 3, name: "پزشکی" },
-  { id: 4, name: "مدیریت و بازرگانی" },
-  { id: 5, name: "هنر و رسانه" },
+  { id: -1, name: "همه تخصص‌ها" },
+  { id: 1, name: "فنی و مهندسی" },
+  { id: 2, name: "پزشکی" },
+  { id: 3, name: "مدیریت و بازرگانی" },
+  { id: 4, name: "هنر و رسانه" },
 ];
 
-// دیتای تستی بر اساس استان
-const mockSpecialtyByProvince = {
-  tehran: [
-    { code: "101", title: "فنی و مهندسی", count: 12 },
-    { code: "102", title: "پزشکی", count: 5 },
-  ],
-  isfahan: [
-    { code: "101", title: "فنی و مهندسی", count: 7 },
-    { code: "103", title: "مدیریت و بازرگانی", count: 3 },
-  ],
-  default: [
-    { code: "101", title: "فنی و مهندسی", count: 1 },
-    { code: "104", title: "هنر و رسانه", count: 1 },
-  ],
-};
+const tableColumns = [
+  { name: "row", title: "ردیف" },
+  { name: "specialty", title: "تخصص" },
+  { name: "count", title: "تعداد" },
+];
 
 const Box5 = ({ provinceKey, provinceName }) => {
   const [selectedSpecialty, setSelectedSpecialty] = useState(null);
+  const [specialties, setSpecialties] = useState([]);
 
-  const rows = useMemo(() => {
-    const base =
-      mockSpecialtyByProvince[provinceKey] ||
-      mockSpecialtyByProvince.default;
+  const [rows, setRows] = useState([]);
+  const [count, setCount] = useState(0);
 
-    if (!selectedSpecialty || selectedSpecialty.name === "همه تخصص‌ها") {
-      return base;
+  const [page, setPage] = useState(1);
+  const [row, setRow] = useState(12);
+
+  const [loading, setLoading] = useState(false);
+
+  /* ---------------------- Load Data ---------------------- */
+  const loadData = useCallback(async () => {
+    if (!provinceKey) return;
+
+    try {
+      setLoading(true);
+
+      const url =
+        "setad/GetKaryabiTakhasosReport" +
+        "?ostanCode=" + provinceKey +
+        "&takhasosId=" + (selectedSpecialty?.id ?? -1) +
+        "&pageNumber=" + page +
+        "&pageSize=" + row;
+
+      const res = await axiosReq(url, "get");
+
+      const apiData = res?.data?.data?.data || [];
+      const total = res?.data?.data?.count || 0;
+
+      const mapped = apiData.map((item, index) => ({
+        row: <div className="flex justify-center"> <p className="font-IRANYekanBold">{(page - 1) * row + index + 1}</p></div>,
+        specialty: <div className="flex justify-center"> <p className="font-IRANYekanBold">{item.takhasosName}</p></div>,
+        count: <div className="flex justify-center"> <p className="font-IRANYekanBold">{item.count?.toLocaleString()}</p></div>,
+      }));
+
+      setRows(mapped);
+      setCount(total);
+      const moa = await axiosReq("baseInfo/GetTakhasos", "get");
+      const moaData = moa?.data?.data || [];
+      var mo = [];
+      console.log(88)
+      console.log(moaData)
+      mo.push({ id: null, name: "همه" })
+      moaData.map(x => {
+        mo.push({ id: x.id, name: x.takhasosName })
+      })
+      setSpecialties(mo)
+    } catch (error) {
+      console.log("❌ Box5 API Error:", error);
+      setRows([]);
+      setCount(0);
+    } finally {
+      setLoading(false);
     }
-    return base.filter((r) => r.title === selectedSpecialty.name);
-  }, [provinceKey, selectedSpecialty]);
+  }, [provinceKey, selectedSpecialty, page, row]);
 
-  const columns = [
-    {
-      name: "row",
-      title: (
-        <div className="w-full flex justify-start">
-          <p>ردیف</p>
-        </div>
-      ),
-    },
-    {
-      name: "code",
-      title: (
-        <div className="w-full flex justify-start">
-          <p>کد تخصص</p>
-        </div>
-      ),
-    },
-    {
-      name: "title",
-      title: (
-        <div className="w-full flex justify-start">
-          <p>عنوان تخصص</p>
-        </div>
-      ),
-    },
-    {
-      name: "count",
-      title: (
-        <div className="w-full flex justify-center">
-          <p>تعداد</p>
-        </div>
-      ),
-    },
-  ];
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
 
-  const data = rows.map((item, index) => ({
-    row: (
-      <div className="w-full flex justify-start">
-        <p>{index + 1}</p>
-      </div>
-    ),
-    code: (
-      <div className="w-full flex justify-start">
-        <p>{item.code}</p>
-      </div>
-    ),
-    title: (
-      <div className="w-full flex justify-start">
-        <p>{item.title}</p>
-      </div>
-    ),
-    count: (
-      <div className="w-full flex justify-center">
-        <p>{item.count}</p>
-      </div>
-    ),
-  }));
-
+  /* ---------------------- Download Excel ---------------------- */
   const handleDownloadExcel = () => {
-    console.log("Box5 Excel", {
-      provinceKey,
-      provinceName,
-      specialty: selectedSpecialty,
-    });
+    const url =
+      "/api/Reports/ExportKaryabiTakhasosExcel" +
+      "?ostanCode=" + provinceKey +
+      "&takhasosId=" + (selectedSpecialty?.id ?? -1);
+
+    window.open(url, "_blank");
   };
 
   return (
     <div className="w-full pt-[32px] pb-[40px] border-t mt-10 border-dGray">
-      <div className="w-full bg-white rounded-[15px] pt-[24px] pb-[32px]">
-        {/* فیلتر بالا */}
-        <div className="w-full flex flex-wrap items-end justify-between gap-4 mb-6">
-          <div className="flex flex-wrap gap-4 justify-start">
+      <div className="w-full bg-white rounded-[15px] pt-[24px] pb-[32px] px-[24px]">
+
+        {/* عنوان */}
+        <p className="font-IRANYekanBold text-[16px] mb-6">
+          کاریابی‌های تخصصی به تفکیک گرایش - استان {provinceName}
+        </p>
+
+        {/* فیلترها */}
+        <div className="w-full flex flex-wrap justify-between gap-4 mb-6">
+
+          <div className="flex gap-3 flex-wrap">
             <div className="w-[240px]">
               <MainInput2
                 label="نوع تخصص"
                 listBox
-                listItems={specialtyOptions}
+                listItems={specialties}
                 listBoxHolder="انتخاب کنید"
-                onChange={setSelectedSpecialty}
+                onChange={(v) => { setSelectedSpecialty(v); setPage(1); }}
               />
             </div>
           </div>
 
-          <div className="w-[200px]">
+          {/* <div className="w-[200px]">
             <MainButton
               label="دانلود اکسل"
               icon={<Analysis />}
               onClick={handleDownloadExcel}
             />
-          </div>
+          </div> */}
+
         </div>
 
-        {/* عنوان و جدول */}
-        <p className="font-IRANYekanBold text-[15px] mb-3">
-          کاریابی‌های تخصصی به تفکیک گرایش - استان {provinceName}
-        </p>
-        <MainTable2 data={data} columns={columns} />
+        {/* جدول */}
+        <MainTable2
+          data={rows}
+          columns={tableColumns}
+          count={count}
+          page={page}
+          setPage={setPage}
+          row={row}
+          setRow={setRow}
+          loading={loading}
+        />
+
       </div>
     </div>
   );

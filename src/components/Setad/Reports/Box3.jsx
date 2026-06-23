@@ -1,162 +1,162 @@
-// src/components/BoxReports/Box3.jsx (مسیر دلخواه خودت)
+// src/components/BoxReports/Box3.jsx
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { MainButton, MainInput2, MainTable2 } from "../..";
 import Analysis from "../../../assets/icons/UserIcon/Analysis";
+import { axiosReq } from "../../../commons/axiosReq";
 
-/** ستون‌های جدول مطابق اسکرین‌شات */
 const tableColumns = [
-  {
-    name: "row",
-    title: (
-      <div className="w-full flex justify-start">
-        <p>ردیف</p>
-      </div>
-    ),
-  },
-  {
-    name: "province",
-    title: (
-      <div className="w-full flex justify-start">
-        <p>استان</p>
-      </div>
-    ),
-  },
-  {
-    name: "foreignTotal",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>تعداد کل خارجی</p>
-      </div>
-    ),
-  },
-  {
-    name: "physicalCount",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>تعداد فیزیکی</p>
-      </div>
-    ),
-  },
-  {
-    name: "electronicCount",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>تعداد الکترونیکی</p>
-      </div>
-    ),
-  },
-  {
-    name: "seaCount",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>تعداد دریایی</p>
-      </div>
-    ),
-  },
-  {
-    name: "internalTotal",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>تعداد کل داخلی</p>
-      </div>
-    ),
-  },
-  {
-    name: "grandTotal",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>جمع کل</p>
-      </div>
-    ),
-  },
+  { name: "row", title: "ردیف" },
+  { name: "province", title: "استان" },
+  { name: "foreignTotal", title: "تعداد کل خارجی" },
+  { name: "physicalCount", title: "تعداد فیزیکی" },
+  { name: "electronicCount", title: "تعداد الکترونیکی" },
+  { name: "seaCount", title: "تعداد دریایی" },
+  { name: "internalTotal", title: "تعداد کل داخلی" },
+  { name: "grandTotal", title: "جمع کل" },
 ];
-
-/** دیتای تستی بر اساس نام استان انتخاب‌شده */
-const buildMockTableData = (provinceName) => {
-  const name = provinceName || "-";
-
-  return [
-    {
-      row: (
-        <div className="w-full flex justify-start">
-          <p>1</p>
-        </div>
-      ),
-      province: (
-        <div className="w-full flex justify-start">
-          <p>{name}</p>
-        </div>
-      ),
-      foreignTotal: (
-        <div className="w-full flex justify-center">
-          <p>1</p>
-        </div>
-      ),
-      physicalCount: (
-        <div className="w-full flex justify-center">
-          <p>1</p>
-        </div>
-      ),
-      electronicCount: (
-        <div className="w-full flex justify-center">
-          <p>1</p>
-        </div>
-      ),
-      seaCount: (
-        <div className="w-full flex justify-center">
-          <p>1</p>
-        </div>
-      ),
-      internalTotal: (
-        <div className="w-full flex justify-center">
-          <p>1</p>
-        </div>
-      ),
-      grandTotal: (
-        <div className="w-full flex justify-center">
-          <p>1</p>
-        </div>
-      ),
-    },
-  ];
-};
-
+const jobTypeOptions = [
+  { id: 1, name: "کل کاریابی ها" },
+  { id: 2, name: "کاریابی های ثبت شده در سامانه قدیمی" },
+  { id: 3, name: "کاریابی های ثبت شده در سامانه جدید" },
+  { id: 4, name: "کاریابی های قدیمی ارسالی از g4b" },
+];
+const licenseTypeOptions = [
+  { id: 0, name: "همه انواع مجوز" },
+  { id: 1, name: "صدور" },
+  { id: 2, name: "تمدید" },
+  //   { id: 3, name: "اصلاح" },
+  // { id: 4, name: "توسعه" }, 
+  //  { id: 5, name: "بهسازی" },
+  // { id: 6, name: "انتقال" },
+  // { id: 8, name: "تعلیق" },
+  // { id: 9, name: "ابطال" },
+  // { id: 10, name: "لغو" },
+];
 const Box3 = ({ provinceKey, provinceName }) => {
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
+  const [selectedJobType, setSelectedJobType] = useState(null);
+  const [selectedLicenseType, setSelectedLicenseType] = useState(null);
+  const [rows, setRows] = useState([]);
+  const [count, setCount] = useState(0);
 
-  const tableData = buildMockTableData(provinceName);
+  const [page, setPage] = useState(1);
+  const [row, setRow] = useState(12);
 
+  const [loading, setLoading] = useState(false);
+
+  /* ------------------- Load Data ------------------- */
+  const loadData = useCallback(async () => {
+    if (!provinceKey) return;
+
+    try {
+      setLoading(true);
+
+      const url =
+        "setad/GetKaryabiRequestReport" +
+        "?ostCode=" + provinceKey +
+        "&startDate=" + (fromDate || "") +
+        "&endDate=" + (toDate || "") +
+        "&dbType=" + +(selectedJobType?.id ?? -1) +     // مثل Box2 مقدار ثابت می‌گذاریم
+        "&requestType=" + (selectedLicenseType?.id ?? -1) + // مقدار پیش‌فرض گزارش کلی
+        "&pageNumber=" + page +
+        "&pageSize=" + row;
+
+      const res = await axiosReq(url, "get");
+
+      const apiData = res?.data?.data?.data || [];
+      const total = res?.data?.data?.count || 0;
+
+      const mapped = apiData.map((item, index) => {
+        const foreignTotal = item.cntK || 0;
+        const internalTotal = (item.cntD || 0) + (item.cntE || 0) + (item.cntDa || 0);
+        const grandTotal = foreignTotal + internalTotal;
+
+        return {
+          row: (page - 1) * row + index + 1,
+          province: item.name,
+          foreignTotal: foreignTotal.toLocaleString(),
+          physicalCount: item.cntD?.toLocaleString(),
+          electronicCount: item.cntE?.toLocaleString(),
+          seaCount: item.cntDa?.toLocaleString(),
+          internalTotal: internalTotal.toLocaleString(),
+          grandTotal: grandTotal.toLocaleString(),
+        };
+      });
+
+      setRows(mapped);
+      setCount(total);
+    } catch (error) {
+      console.log("❌ Box3 RequestReport Error:", error);
+      setRows([]);
+      setCount(0);
+    } finally {
+      setLoading(false);
+    }
+   }, [
+    provinceKey,
+    fromDate,
+    toDate,
+    selectedJobType,
+    selectedLicenseType,
+    page,
+    row,
+  ]);
+
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+  /* ------------------- Download Excel ------------------- */
   const handleDownloadExcel = () => {
-    console.log("Download Excel (Box3) with filters:", {
-      provinceKey,
-      provinceName,
-      fromDate,
-      toDate,
-    });
+    const url =
+      "/api/Reports/ExportKaryabiRequestExcel" +
+      "?ostCode=" + provinceKey +
+      "&startDate=" + (fromDate || "") +
+      "&endDate=" + (toDate || "") +
+      "&dbType=1" +
+      "&requestType=-1";
+
+    window.open(url, "_blank");
   };
 
   return (
     <div className="w-full pt-[32px] pb-[40px] border-t mt-10 border-dGray">
-      <div className="w-full bg-white rounded-[15px] pt-[32px] pb-[40px]">
-        {/* تیتر */}
-        <div className="w-full mb-6 px-[4px]">
-          <p className="font-IRANYekanBold text-[16px]">
-            مجوزهای صادره به تفکیک نوع کاریابی - استان {provinceName || "-"}
-          </p>
-        </div>
+      <div className="w-full bg-white rounded-[15px] pt-[24px] pb-[32px] px-[24px]">
 
-        {/* فیلترها + دکمه اکسل (مثل عکس: راست تاریخ‌ها، چپ دکمه) */}
+        <p className="font-IRANYekanBold mb-6 text-lg">
+          مجوزهای صادره به تفکیک نوع کاریابی - استان {provinceName}
+        </p>
+
+        {/* FILTERS */}
         <div className="w-full flex flex-wrap items-end justify-between gap-4 mb-6">
-          {/* فِیلترها */}
           <div className="flex flex-wrap gap-4 justify-start">
+            <div className="w-[300px]">
+
+              <MainInput2
+                label="نوع گزارش"
+                listBox
+                listItems={jobTypeOptions}
+                onChange={(v) => { setSelectedJobType(v); setPage(1); }}
+              />
+            </div>
+            <div className="w-[200px]">
+              <MainInput2
+                label="نوع درخواست"
+                listBox
+                listItems={licenseTypeOptions}
+                listBoxHolder="..."
+                onChange={(v) => {console.log(v); setSelectedLicenseType(v); setPage(1); }}
+              />
+            </div>
+
             <div className="w-[160px]">
               <MainInput2
                 label="از تاریخ"
                 date
                 value={fromDate}
-                onChange={setFromDate}
+                onChange={(v) => { setFromDate(v); setPage(1); }}
               />
             </div>
 
@@ -165,23 +165,34 @@ const Box3 = ({ provinceKey, provinceName }) => {
                 label="تا تاریخ"
                 date
                 value={toDate}
-                onChange={setToDate}
+                onChange={(v) => { setToDate(v); setPage(1); }}
               />
             </div>
           </div>
 
-          {/* دکمه دانلود اکسل */}
-          <div className="w-[200px]">
+          {/* <div className="w-[220px]">
             <MainButton
-              label="دانلود اکسل"
+              label="دانلود خروجی اکسل"
               icon={<Analysis />}
+             
+             
               onClick={handleDownloadExcel}
             />
-          </div>
+          </div> */}
         </div>
 
-        {/* جدول */}
-        <MainTable2 data={tableData} columns={tableColumns} />
+        {/* TABLE */}
+        <MainTable2
+          data={rows}
+          columns={tableColumns}
+          count={count}
+          page={page}
+          setPage={setPage}
+          row={row}
+          setRow={setRow}
+          loading={loading}
+        />
+
       </div>
     </div>
   );

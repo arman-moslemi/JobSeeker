@@ -43,7 +43,7 @@ const DashboardRequestRow = ({ mainData }) => {
     const getTableData = async () => {
         setTableLoading(true);
         try {
-            const response = await axiosReq("his/GetHisByIdm?pageNumber=" + 1 + "&pageSize=" + 3 + "&vaziatCode=" + "" + "&startDate=" + "" + "&endDate=" + "" + "&id=" + mainData.idm, "get");
+            const response = await axiosReq("his/GetHisByIdm?pageNumber=" + 1 + "&pageSize=" + 20 + "&vaziatCode=" + "" + "&startDate=" + "" + "&endDate=" + "" + "&id=" + mainData.idm, "get");
             console.log("Response from getNotificationData API:");
             console.log(response)
 
@@ -105,12 +105,14 @@ const DashboardRequestRow = ({ mainData }) => {
         date: <p className="text-[15px] font-IRANYekanMedium">{data.date}</p>,
         status: <p className="text-[15px] font-IRANYekanMedium">{data.status}</p>,
         Operation: <div className='w-full'>{data.vaziatCo == 'D91' || data.vaziatCo == 'K91' ?
-            <div className='w-full flex justify-end '><button className='py-1 px-[12px] flex justify-center items-center bg-mainBlue rounded-[5px] shadow-mainBlueButtonShadow ' ><p className='text-[15px] text-white font-IRANYekanBold'>تکمیل مدارک</p></button></div>
-            : data.vaziatCo == 'D065' || data.vaziatCo == 'K065' ?
-                <div className='w-full flex justify-end '><button className='py-1 px-[12px] flex justify-center items-center bg-mainBlue rounded-[5px] shadow-mainBlueButtonShadow ' ><p className='text-[15px] text-white font-IRANYekanBold'>بارگزاری قبض مالیاتی</p></button></div>
-                : data.vaziatCo == 'k055' ?
-                    <div className='w-full flex justify-end '><button className='py-1 px-[12px] flex justify-center items-center bg-mainBlue rounded-[5px] shadow-mainBlueButtonShadow ' ><p className='text-[15px] text-white font-IRANYekanBold'>بارگزاری ضمانت بانکی</p></button></div>
-                    : <div className='w-full flex justify-end pl-[38px]'><p className="text-[15px] font-IRANYekanMedium">-----</p></div>
+            <div className='w-full flex justify-end '><button onClick={() => navigate(`/user/requestInformation/personal`)} className='py-1 px-[12px] flex justify-center items-center bg-mainBlue rounded-[5px] shadow-mainBlueButtonShadow ' ><p className='text-[15px] text-white font-IRANYekanBold'>تکمیل مدارک</p></button></div>
+            : data.vaziatCo == 'D051' || data.vaziatCo == 'K051' ?
+                <div className='w-full flex justify-end '><button onClick={() => navigate(`/user/requestInformation/employment`)} className='py-1 px-[12px] flex justify-center items-center bg-mainBlue rounded-[5px] shadow-mainBlueButtonShadow ' ><p className='text-[15px] text-white font-IRANYekanBold'>تکمیل مدارک</p></button></div>
+                : data.vaziatCo == 'D065' || data.vaziatCo == 'K065' ?
+                    <div className='w-full flex justify-end '><button onClick={() => navigate(`/user/requestInformation/uploadDocuments`)} className='py-1 px-[12px] flex justify-center items-center bg-mainBlue rounded-[5px] shadow-mainBlueButtonShadow ' ><p className='text-[15px] text-white font-IRANYekanBold'>بارگذاری قبض مالیاتی</p></button></div>
+                    : data.vaziatCo == 'k055' ?
+                        <div className='w-full flex justify-end '><button onClick={() => navigate(`/user/requestInformation/uploadDocuments`)} className='py-1 px-[12px] flex justify-center items-center bg-mainBlue rounded-[5px] shadow-mainBlueButtonShadow ' ><p className='text-[15px] text-white font-IRANYekanBold'>بارگذاری ضمانت بانکی</p></button></div>
+                        : <div className='w-full flex justify-end pl-[38px]'><p className="text-[15px] font-IRANYekanMedium">-----</p></div>
         }</div>,
     }));
 
@@ -140,9 +142,10 @@ const DashboardRequestRow = ({ mainData }) => {
 
             </div>
             {open && <div className="border-t-[1px] px-10 z940:px-2 border-borderGray flex flex-col items-center min-w-[750px] ">
-                <div className='mt-10 z940:mt-2 z940:mb-2 mb-[22px] w-full'><DashboardTable1 data={tableData1} columns={tableColumns1} /></div>
+                <div className='mt-10 z940:mt-2 z940:mb-2 mb-[22px] max-h-[420px] overflow-y-scroll w-full'><DashboardTable1 data={tableData1} columns={tableColumns1} /></div>
                 <button
-                    onClick={() => navigate("/user/requestInformation/personal")}
+
+                    onClick={() => navigate(`/user/requestInformation/personal?edit=${mainData.idm}`)}
                     className='flex justify-center items-center px-[9px] py-[9px] bg-mainBlue rounded-[5px] shadow-mainBlueButtonShadow mb-[24px]'>
                     <p className='text-[18px] z940:text-[16px] text-white font-IRANYekanExtra'>مشاهده درخواست</p>
                 </button>

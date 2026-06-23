@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MainButton, MainInput2, MainTable2, MainModal } from "../../../components";
 import Analysis from "../../../assets/icons/UserIcon/Analysis";
 import GreenOk from "../../../assets/icons/UserIcon/GreenOk";
@@ -13,6 +13,7 @@ import Cookies from "universal-cookie";
 import axios from "axios";
 import { apiUrl } from "../../../commons/inFormTypes";
 import { axiosReq } from "../../../commons/axiosReq";
+import ExportExcel from "../../../components/Setad/ExcelExportModal";
 const tableColumns1 = [
   {
     name: "row",
@@ -75,6 +76,8 @@ const tableColumns1 = [
 const UsersList = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const [excelOpen, setExcelOpen] = useState(false);
+
   // const [users, setUsers] = useState([
   //   {
   //     id: 1,
@@ -334,7 +337,8 @@ const UsersList = () => {
     setDeleteError(null);
 
     try {
-      const res = await axiosReq("expert/DeleteHeiatOstan?userId=" + userId, "put");
+      // const res = await axiosReq("expert/DeleteHeiatOstan?userId=" + userId, "put");
+      const res = await axiosReq("expert/DeleteHeiatOstan?userId=" + userId, "post");
 
       console.log("✅ DeleteHeiatOstan response:", res);
 
@@ -375,7 +379,8 @@ const UsersList = () => {
     setLimitError(null);
 
     try {
-      const res = await axiosReq("expert/LimitHeiatOstan?userId=" + userId, "put");
+      // const res = await axiosReq("expert/LimitHeiatOstan?userId=" + userId, "put");
+      const res = await axiosReq("expert/LimitHeiatOstan?userId=" + userId, "post");
 
       console.log("✅ LimitHeiatOstan response:", res);
 
@@ -419,6 +424,15 @@ const UsersList = () => {
     getUsers();
 
   }, [filters.role, filters.semat, page, row]);
+
+  const exportUrl = useMemo(() => {
+    return (
+      "expert/GetHeiatOstanList?roleId=" + filters.role + "&sematId=" + filters.semat +
+
+      "&pageNumber=1&pageSize=100000"
+    );
+  }, [
+    filters.role, filters.semat]);
   return (
     <div className="w-full px-[23px] pt-[57px] pb-[70px]">
       <div className="w-full rounded-[15px] bg-white px-[24px] pt-[50px] pb-[70px]">
@@ -448,13 +462,13 @@ const UsersList = () => {
               />
             </div>
           </div>
-          <div className=" flex xs:flex-col xs:w-[50%] k395:w-[70%] gap-2  justify-end">
+          <div className=" flex z940:block  xs:flex-col xs:w-[50%] k395:w-[70%] gap-2  justify-end">
             <div className="w-[220px] xs:w-full ">
               <MainButton label="اطلاعات مدیران کل قبلی"
                 onClick={() => navigate("/provincial/oldManagerList")}
               />
             </div>
-            <div className="w-[160px] xs:w-full ">
+            <div className="w-[160px] xs:w-full z940:my-2">
               <MainButton label="+ افزودن کاربر"
                 onClick={() => navigate("/provincial/usersList/add")}
               />
@@ -464,6 +478,7 @@ const UsersList = () => {
               <MainButton
                 label="گزارش‌گیری"
                 icon={<Analysis color={"#86BBD8"} />}
+                onClick={() => setExcelOpen(true)}
               />
             </div>
           </div>
@@ -607,6 +622,41 @@ const UsersList = () => {
             </div>
           }
         />
+      )}
+
+      {excelOpen && (
+        <MainModal
+          mid
+          setShowModal={setExcelOpen}
+          title="انتخاب ستون‌های خروجی اکسل"
+          text={
+            <ExportExcel
+              apiUrl={exportUrl}
+              columns={tableColumns1}
+              fileName="کاربران سامانه.xlsx"
+              onClose={() => setExcelOpen(false)}
+              mapData={(apiData) =>
+                apiData.map((u, idx) => ({
+                  row: idx + 1,
+                  id: u.userId,
+                  username: u.userName,
+                  fullName: u.fullName,
+                  role: u.role,
+                  position: u.semat,
+                  isActive: u.active,
+
+                  roleId: u.roleId,
+                  sematId: u.sematId,
+                  name: u.name,
+                  family: u.family,
+                  mobile: u.mobile,
+                  gender: u.gender,
+                }))
+              }
+            />
+          }
+        />
+
       )}
     </div>
   );

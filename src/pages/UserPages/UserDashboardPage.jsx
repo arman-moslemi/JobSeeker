@@ -14,6 +14,7 @@ import Warn from "../../assets/icons/UserIcon/Warn";
 import { axiosReq } from "../../commons/axiosReq";
 import { OrbitProgress } from 'react-loading-indicators';
 import moment from "jalali-moment";
+import Cookies from "universal-cookie";
 
 
 const tableData2 = [
@@ -49,7 +50,9 @@ const UserDashboardPage = () => {
     const getEterazData = async () => {
         setEterazLoading(true);
         try {
-            const response = await axiosReq("request/GetEterazByUserId?pageNumber=" + 1 + "&pageSize=" + 3 + "&karyabiTypeCo=" + 0 + "&vaziatCode=" + "" + "&startDate=" + "" + "&endDate=" + "" + "&nationalCode=" + '6469566308' + "&requestType=" + 0 + "&noeShakhsCo=" + 0, "get");
+                                        const cookies = new Cookies();
+                                                      const userNationalCode = cookies.get("userNationalCode");
+            const response = await axiosReq("request/GetEterazByUserId?pageNumber=" + 1 + "&pageSize=" + 3 + "&karyabiTypeCo=" + 0 + "&vaziatCode=" + "" + "&startDate=" + "" + "&endDate=" + "" + "&nationalCode=" + userNationalCode + "&requestType=" + 0 + "&noeShakhsCo=" + 0, "get");
             console.log("Response from getTableData API:");
             console.log(response)
 
@@ -79,7 +82,9 @@ const UserDashboardPage = () => {
     const getNotificationData = async () => {
         setNotificationLoading(true);
         try {
-            const response = await axiosReq("his/GetHisByUser?pageNumber=" + 1 + "&pageSize=" + 3 + "&vaziatCode=" + "" + "&startDate=" + "" + "&endDate=" + "" + "&nationalCode=" + '6469566308', "get");
+                const cookies = new Cookies();
+            
+            const response = await axiosReq("his/GetHisByUser?pageNumber=" + 1 + "&pageSize=" + 10 + "&vaziatCode=" + "" + "&startDate=" + "" + "&endDate=" + "" + "&nationalCode=" + cookies.get("userNationalCode") , "get");
             console.log("Response from getNotificationData API:");
             console.log(response)
 
@@ -87,7 +92,7 @@ const UserDashboardPage = () => {
 
                 const list = response?.data?.data?.data ?? [];
                 const mapped = list.map((u, index) => ({
-                    title: u.info,
+                    title: u.vaziatName,
                     date: moment(u.dateIns).locale("fa").format("jYYYY/jMM/jDD"),
                 }));
 
@@ -104,7 +109,9 @@ const UserDashboardPage = () => {
     const getHisData = async () => {
         setHisLoading(true);
         try {
-            const response = await axiosReq("his/GetUserHisDashboard/6469566308", "get");
+            const cookies = new Cookies();
+            const userNationalCode = cookies.get("userNationalCode");
+            const response = await axiosReq(`his/GetUserHisDashboard/${userNationalCode}`, "get");
             console.log("Response from getHisData API:");
             console.log(response)
 
@@ -117,13 +124,14 @@ const UserDashboardPage = () => {
                     number: u.requestNumber,
                     requestType: u.requestType,
                     employmentType: u.karyabiType,
-                    date: moment(u.insertDate).locale("fa").format("jYYYY/jMM/jDD"),
+                    date: u.insertDate,
+                    idm: u.idm,
                 }));
                 const mapped2 = list2.map((u, index) => ({
                     number: u.requestNumber,
                     requestType: u.requestType,
                     employmentType: u.karyabiType,
-                    date: moment(u.insertDate).locale("fa").format("jYYYY/jMM/jDD"),
+                    date: u.insertDate,
                     idm: u.idm,
 
                 }));
@@ -140,6 +148,26 @@ const UserDashboardPage = () => {
             setHisLoading(false);
         }
     };
+
+    // const getUserLogin = async () => {
+    //     if (adminLoginData) return;
+    //     try {
+    //         const res = await axiosReq("expert/GetAdminLogin", "get");
+    //         if ((res?.status === 200 || res?.status === 204)) {
+    //             const list = (res.data?.data ?? []).map((item) => ({
+    //                 ip: item.ip || "-",
+    //                 date: item.date,
+    //                 time: item.time,
+    //             }));
+
+    //             setAdminLoginData(list);
+    //         } else {
+    //             console.warn("Unexpected API structure:", res);
+    //         }
+    //     } catch (err) {
+    //         console.error("❌ Error fetching alerts:", err);
+    //     }
+    // };
 
     const data2 = eterazData.map((data, index) => ({
         id: data.number,
@@ -164,6 +192,7 @@ const UserDashboardPage = () => {
         title: data.requestType,
         type: data.employmentType,
         date: data.date,
+        idm: data.idm,
     }));
 
     useEffect(() => {
@@ -176,10 +205,10 @@ const UserDashboardPage = () => {
     return (
         <div className="w-full pt-[32px] px-[23px]">
             <div className="w-full grid grid-cols-4 z940:grid-cols-2 xs:grid-cols-1 gap-6">
-                <div className="col-span-1 h-[100px] bg-mainBlue rounded-[15px]"><DashboardTopBox title={'درخواست فعال'} number={hisData.active} icon={<SheetOk />} /></div>
-                <div className="col-span-1 h-[100px] bg-lightBlue rounded-[15px]"><DashboardTopBox title={'مجوز نیاز به تمدید'} number={hisData.tamdid} icon={<SheetBack />} /></div>
-                <div className="col-span-1 h-[100px] bg-mainYellow rounded-[15px]"><DashboardTopBox title={'اعلام نقص شده'} number={hisData.defect} icon={<SheetPen />} /></div>
-                <div className="col-span-1 h-[100px] bg-mainOrange rounded-[15px]"><DashboardTopBox title={'درخواست رد شده'} number={hisData.reject} icon={<SheetX />} /></div>
+                <div className="col-span-1 h-[100px] bg-mainBlue rounded-[15px]"><DashboardTopBox title={'درخواست فعال'} number={hisData?.active} icon={<SheetOk />} /></div>
+                <div className="col-span-1 h-[100px] bg-lightBlue rounded-[15px]"><DashboardTopBox title={'مجوز نیاز به تمدید'} number={hisData?.tamdid} icon={<SheetBack />} /></div>
+                <div className="col-span-1 h-[100px] bg-mainYellow rounded-[15px]"><DashboardTopBox title={'اعلام نقص شده'} number={hisData?.defect} icon={<SheetPen />} /></div>
+                <div className="col-span-1 h-[100px] bg-mainOrange rounded-[15px]"><DashboardTopBox title={'درخواست رد شده'} number={hisData?.reject} icon={<SheetX />} /></div>
             </div>
             <div className="w-full mt-6"><DashboardMainBox icon={<SheetQuestion />} title={'درخواست‌های در انتظار تکمیل مدارک'} mainComponent={<DashboardMainMaper mainComponentName={'DashboardApplicationsAwaitingCompletionOfDocument'} mainData={data3} />} /></div>
             <div className="w-full mt-6"><DashboardMainBox icon={<SheetAttach />} title={'درخواست‌های اخیر'} mainComponent={<DashboardMainMaper mainComponentName={'DashboardRequestRow'} mainData={data1} />} /></div>

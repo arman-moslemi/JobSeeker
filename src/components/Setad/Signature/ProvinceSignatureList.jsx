@@ -4,8 +4,41 @@ import { MainButton } from "../../../components";
 import ProvinceTable from "./ProvinceTable";
 import AllProvincesTable from "./AllProvincesTable";
 import Analysis from "../../../assets/icons/UserIcon/Analysis";
+import { axiosReq } from "../../../commons/axiosReq";
 
-
+const ostanList = {
+  ardabil: "2400000000",
+  isfahan: "1000000000",
+  alborz: "9900000000",
+  ilam: "1600000000",
+  eastAzerbaijan: "0300000000",
+  westAzerbaijan: "0400000000",
+  bushehr: "1800000000",
+  tehran: "2300000000",
+  chaharmahalandBakhtiari: "1400000000",
+  southKhorasan: "2900000000",
+  razaviKhorasan: "0900000000",
+  northKhorasan: "2800000000",
+  khuzestan: "0600000000",
+  zanjan: "1900000000",
+  semnan: "2000000000",
+  sistanAndBaluchestan: "1100000000",
+  fars: "0700000000",
+  qazvin: "2600000000",
+  qom: "2500000000",
+  kurdistan: "1200000000",
+  kerman: "0800000000",
+  kohgiluyehAndBoyerAhmad: "1700000000",
+  kermanshah: "0500000000",
+  golestan: "2700000000",
+  gilan: "0100000000",
+  lorestan: "1500000000",
+  mazandaran: "0200000000",
+  markazi: "0000000000",
+  hormozgan: "2200000000",
+  hamadan: "1300000000",
+  yazd: "2100000000",
+};
 // ✅ لیست استان‌ها برای نمایش فارسی
 export const provinceFaNames = {
   ardabil: "اردبیل",
@@ -111,6 +144,7 @@ const ProvinceSignatureList = () => {
   const [viewMode, setViewMode] = useState("map");                    // "map" | "all"
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [ostanCode, setOstanCode] = useState("");
 
   // گرفتن دیتا (فعلاً تستی)
   useEffect(() => {
@@ -154,13 +188,62 @@ const ProvinceSignatureList = () => {
     setLoading(false);
   }, []);
 
-  // IranMap آبجکت اینطوری می‌فرسته: { faName: "...", name: "tehran" }
+  const provinceFaToKey = Object.fromEntries(
+  Object.entries(provinceFaNames).map(([key, value]) => [value, key])
+);
+  const getOstans = async() => {
+     setLoading(true);
+    setError("");
+
+    const res = await axiosReq("setad/GetKaryabiMapRequestReport", "get");
+
+try {
+  
+
+      const rows = res?.data?.data || res?.data || [];
+console.log(res)
+      const totalsObj = { ...initialProvincesTotal };
+
+      rows.forEach((item) => {
+        const faName = item.provinceName?.trim();
+        const total = item.total || 0;
+
+        const key = provinceFaToKey[faName];
+        if (!key || !totalsObj.hasOwnProperty(key)) return;
+
+        totalsObj[key] = total;
+      });
+
+      setMapData(totalsObj);
+      setLoading(false);
+}
+    catch{
+      setError("خطا در دریافت اطلاعات");
+      setLoading(false);
+    };
+  
+  }
+
+  useEffect(() => {
+   getOstans()
+}, []);
+  // کلیک روی استان در نقشه
   const handleSelectProvince = (province) => {
     if (province?.name) {
       setSelectedProvince(province.name);
+            setOstanCode(ostanList[province?.name])
+
+      // setActiveSection(null); // با انتخاب استان جدید، دکمه قبلی ریست شود
       setViewMode("map");
     }
   };
+  // IranMap آبجکت اینطوری می‌فرسته: { faName: "...", name: "tehran" }
+  // const handleSelectProvince = (province) => {
+  //   if (province?.name) {
+  //     setSelectedProvince(province.name);
+  //     setViewMode("map");
+  //   }
+  // };
 
   const faName =
     selectedProvince && provinceFaNames[selectedProvince]
@@ -182,30 +265,13 @@ const ProvinceSignatureList = () => {
     <>
       {/* هدر و دکمه نمایش همه استان‌ها / بازگشت به نقشه */}
       <div className="flex flex-col items-center justify-between mb-4">
-        <p className="font-IRANYekanBold w-full text-[18px]">
-          استان مورد نظر خود را انتخاب کنید و یا برای نمایش کل استان ها روی دکمه نمایش کل کلیک کنید.
-        </p>
-        <div className="w-full flex justify-end mt-4">
-          <div className="w-[240px]">
-            {viewMode === "map" ? (
-              <MainButton
-                label="نمایش کل استان‌ها"
-                icon={<Analysis />}
-                onClick={() => setViewMode("all")}
-              />
-            ) : (
-              <MainButton
-                label="بازگشت به نقشه"
-                onClick={() => setViewMode("map")}
-              />
-            )}
-          </div>
-        </div>
+     
+     
       </div>
 
       {loading && (
         <p className="text-center mt-6 font-IRANYekanMedium">
-          در حال بارگذاری اطلاعات نقشه...
+          در حال بارگذاری اطلاعات ...
         </p>
       )}
 
@@ -220,7 +286,7 @@ const ProvinceSignatureList = () => {
           {viewMode === "map" && (
             <div className="w-full overflow-x-auto flex flex-col items-center relative">
               {/* نقشه ایران */}
-              <IranMap
+              {/* <IranMap
                 data={mapData}
                 width={650}
                 colorRange="51, 101, 138"
@@ -230,13 +296,13 @@ const ProvinceSignatureList = () => {
                 defaultSelectedProvince="tehran"
                 textColor="#000"
                 selectProvinceHandler={handleSelectProvince}
-              />
+              /> */}
 
 
 
               {/* جدول مربوط به استان انتخاب‌شده */}
               {selectedProvince && (
-                <ProvinceTable provinceKey={selectedProvince} />
+                <ProvinceTable provinceKey={ostanCode} />
               )}
             </div>
           )}
@@ -249,3 +315,4 @@ const ProvinceSignatureList = () => {
 };
 
 export default ProvinceSignatureList;
+

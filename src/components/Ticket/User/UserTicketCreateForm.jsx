@@ -3,6 +3,8 @@ import React, { useCallback, useMemo, useRef, useState, useEffect } from "react"
 import axios from "axios";
 import { apiUrl } from "../../../commons/inFormTypes";
 import Cookies from "universal-cookie";
+import MainButton from "../../Main/MainButton";
+import { axiosReq } from "../../../commons/axiosReq";
 
 const DEFAULT_ACCEPT = [
   "application/pdf",
@@ -19,6 +21,7 @@ const UserTicketCreateForm = ({
   className = "",
   replyMode = false,           // حالت پاسخ
   defaultDepartment = "",
+  defaultIdm = "",
   maxFiles = 5,
   maxFileSize = 10 * 1024 * 1024, // 10MB
   accept = DEFAULT_ACCEPT,     // آرایه MIME
@@ -26,11 +29,14 @@ const UserTicketCreateForm = ({
   // token = "",                  // 👈 توکن برای آپلود
   onSubmit,
   onSuccess,
-  status
+  status,
+  nationalCode
 }) => {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [department, setDepartment] = useState(defaultDepartment || "");
+  const [idm, setIdm] = useState(defaultIdm || "");
+  const [idms, setIdms] = useState([]);
   const [files, setFiles] = useState([]); // File[]
   const [errors, setErrors] = useState({ title: "", body: "", department: "", files: "" });
   const [submitting, setSubmitting] = useState(false);
@@ -46,13 +52,15 @@ const UserTicketCreateForm = ({
   useEffect(() => {
     if (defaultDepartment) setDepartment(defaultDepartment);
   }, [defaultDepartment]);
-
+  useEffect(() => {
+    if (defaultIdm) setIdm(defaultIdm);
+  }, [defaultIdm]);
   const prettySize = (bytes) =>
     bytes < 1024
       ? `${bytes} B`
       : bytes < 1024 * 1024
-      ? `${(bytes / 1024).toFixed(1)} KB`
-      : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+        ? `${(bytes / 1024).toFixed(1)} KB`
+        : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
   const totalSize = useMemo(() => files.reduce((s, f) => s + f.size, 0), [files]);
 
@@ -84,14 +92,14 @@ const UserTicketCreateForm = ({
       );
 
       try {
-            const cookies = new Cookies();
-        
+        const cookies = new Cookies();
+
         const formData = new FormData();
         formData.append("FileDetails", file);
 
-        const { data, status } = await axios.post(`${apiUrl}Tickets/UploadPhoto`, formData, {
+        const { data, status } = await axios.post(`${apiUrl}file/UploadFile`, formData, {
           headers: {
-                    Authorization: `Bearer ${cookies.get('token')}`,
+            Authorization: `Bearer ${cookies.get('token')}`,
             // let browser set Content-Type boundary
           },
           onUploadProgress: (e) => {
@@ -102,7 +110,7 @@ const UserTicketCreateForm = ({
         });
 
         if (status === 200 || status === 201 || status === 204) {
-          const serverName = data;
+          const serverName = data?.data;
           setUploads((prev) =>
             prev.map((u) =>
               u.key === itemKey ? { ...u, status: "done", progress: 100, serverName } : u
@@ -221,6 +229,7 @@ const UserTicketCreateForm = ({
 
   // submit
   const handleSubmit = async (e) => {
+    console.log(999)
     e.preventDefault();
     if (!validate()) return;
 
@@ -230,7 +239,6 @@ const UserTicketCreateForm = ({
       alert("لطفاً تا پایان آپلود فایل‌ها صبر کنید.");
       return;
     }
-
     // collect server file names (only successful ones)
     const ticketFileNames = uploads
       .filter((u) => u.status === "done" && u.serverName)
@@ -241,7 +249,7 @@ const UserTicketCreateForm = ({
       if (replyMode) {
         await onSubmit?.({ body: body.trim(), files, ticketFileNames });
       } else {
-        await onSubmit?.({ title: title.trim(), body: body.trim(), department, files, ticketFileNames });
+        await onSubmit?.({ title: title.trim(), body: body.trim(), department, files, ticketFileNames,idm });
       }
 
       // reset appropriately
@@ -266,6 +274,27 @@ const UserTicketCreateForm = ({
   // build accept attribute for input
   const acceptAttr = Array.isArray(accept) ? accept.join(",") : String(accept);
 
+
+const getMotegazi = async () => {
+
+    try {
+      const res = await axiosReq(`request/user/${nationalCode.toString()}`, "get");
+      if (res?.status === 200 || res?.status === 204) {
+        var cit = []
+        res.data.data.map(item => (
+
+          cit.push({
+            id: item.id,
+            name: item.id+"-"+item.karyabiname,
+          })));
+        setIdms(cit);
+      }
+    } catch (err) {
+      console.error("❌ Error fetching user cities:", err);
+    }
+  };
+
+
   return (
     <form onSubmit={handleSubmit} className={`space-y-5 ${className}`}>
       {/* عنوان + دپارتمان فقط در حالت ساخت */}
@@ -280,9 +309,8 @@ const UserTicketCreateForm = ({
                 setTitle(e.target.value);
                 if (errors.title) clearFieldError("title");
               }}
-              className={`w-full h-11 font-IRANYekanMedium rounded-[10px] border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white ${
-                errors.title ? "border-rose-300" : "border-gray-300"
-              }`}
+              className={`w-full h-11 font-IRANYekanMedium rounded-[10px] border border-dGray px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white ${errors.title ? "border-rose-300" : "border-gray-300"
+                }`}
               placeholder="مثلاً مشکل ورود به سامانه"
               aria-invalid={!!errors.title}
               aria-describedby={errors.title ? "err-title" : undefined}
@@ -301,9 +329,8 @@ const UserTicketCreateForm = ({
                 setDepartment(e.target.value);
                 if (errors.department) clearFieldError("department");
               }}
-              className={`w-full h-11 font-IRANYekanMedium rounded-[10px] border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white ${
-                errors.department ? "border-rose-300" : "border-gray-300"
-              }`}
+              className={`w-full h-11 font-IRANYekanMedium rounded-[10px] border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white ${errors.department ? "border-rose-300" : "border-gray-300"
+                }`}
               aria-invalid={!!errors.department}
               aria-describedby={errors.department ? "err-dept" : undefined}
             >
@@ -320,155 +347,187 @@ const UserTicketCreateForm = ({
               </p>
             )}
           </div>
+          <div className="col-span-1">
+            <label className="block mb-2 text-sm font-IRANYekanBold text-gray-700">درخواست</label>
+            <select
+              value={idm}
+              onChange={(e) => {
+                setIdm(e.target.value);
+                if (errors.idm) clearFieldError("idm");
+              }}
+              onClick={()=>getMotegazi()}
+              className={`w-full h-11 font-IRANYekanMedium rounded-[10px] border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white ${errors.idm ? "border-rose-300" : "border-gray-300"
+                }`}
+              aria-invalid={!!errors.idm}
+              aria-describedby={errors.idm ? "err-dept" : undefined}
+            >
+              <option value="">انتخاب کنید…</option>
+              {idms.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </select>
+            {errors.idm && (
+              <p id="err-dept" className="mt-1 text-xs text-rose-600">
+                {errors.idm}
+              </p>
+            )}
+          </div>
         </div>
       )}
 
       {/* متن پیام (همیشه) */}
-        {
-        status!=3?
-      <div>
-        <label className="block mb-2 text-sm font-IRANYekanBold text-gray-700">
-          {replyMode ? "پاسخ شما" : "متن پیام"}
-        </label>
-        <textarea
-          value={body}
-          onChange={(e) => {
-            setBody(e.target.value);
-            if (errors.body) clearFieldError("body");
-          }}
-          className={`w-full font-IRANYekanMedium min-h-[120px] rounded-[10px] border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white ${
-            errors.body ? "border-rose-300" : "border-gray-300"
-          }`}
-          placeholder={replyMode ? "متن پاسختان را بنویسید..." : "جزئیات مشکل یا سؤال خود را بنویسید..."}
-          aria-invalid={!!errors.body}
-          aria-describedby={errors.body ? "err-body" : undefined}
-          disabled={status==3?true:false}
-        />
-        {errors.body && (
-          <p id="err-body" className="mt-1 text-xs text-rose-600">
-            {errors.body}
-          </p>
-        )}
-      </div>
-      :
-      null}
+      {
+        status != 3 ?
+          <div>
+            <label className="block mb-2 text-sm font-IRANYekanBold text-gray-700">
+              {replyMode ? "پاسخ شما" : "متن پیام"}
+            </label>
+            <textarea
+              value={body}
+              onChange={(e) => {
+                setBody(e.target.value);
+                if (errors.body) clearFieldError("body");
+              }}
+              className={`w-full font-IRANYekanMedium min-h-[120px] rounded-[10px] border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white ${errors.body ? "border-rose-300" : "border-dGray"
+                }`}
+              placeholder={replyMode ? "متن پاسختان را بنویسید..." : "جزئیات مشکل یا سؤال خود را بنویسید..."}
+              aria-invalid={!!errors.body}
+              aria-describedby={errors.body ? "err-body" : undefined}
+              disabled={status == 3 ? true : false}
+            />
+            {errors.body && (
+              <p id="err-body" className="mt-1 text-xs text-rose-600">
+                {errors.body}
+              </p>
+            )}
+          </div>
+          :
+          null}
 
       {/* پیوست‌ها (اختیاری – همیشه) */}
-        {
-        status!=3?
-      <div>
-        <label className="block mb-1 text-sm font-IRANYekanBold text-gray-700">پیوست‌ها (اختیاری)</label>
-        <div
-          ref={dropRef}
-          onDrop={onDrop}
-          onDragOver={onDragOver}
-          onDragLeave={onDragLeave}
-          className="rounded-xl border border-dashed border-gray-300 bg-gray-50 p-4 text-center hover:bg-gray-100 transition"
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              inputRef.current?.click();
-            }
-          }}
-          aria-label="افزودن فایل"
-        >
-          <p className="text-sm text-gray-600 mb-3 font-IRANYekanMedium">
-            فایل‌ها را اینجا رها کنید یا از دکمهٔ زیر انتخاب کنید
-          </p>
-          <div className="flex flex-col items-center justify-center gap-2">
-            <button
-              type="button"
-              onClick={() => inputRef.current?.click()}
-              className="px-3 h-10 font-IRANYekanMedium rounded-xl border border-gray-300 bg-white hover:bg-gray-50 active:scale-95 transition text-sm inline-flex items-center gap-2"
+      {
+        status != 3 ?
+          <div>
+            <label className="block mb-1 text-sm font-IRANYekanBold text-gray-700">پیوست‌ها (اختیاری)</label>
+            <div
+              ref={dropRef}
+              onDrop={onDrop}
+              onDragOver={onDragOver}
+              onDragLeave={onDragLeave}
+              className="rounded-xl border border-dashed border-dGray bg-gray-50 p-4 text-center hover:bg-gray-100 transition"
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  inputRef.current?.click();
+                }
+              }}
+              aria-label="افزودن فایل"
             >
-              انتخاب فایل
-            </button>
-            <span className="text-xs text-gray-500 font-IRANYekanMedium">
-              PDF, JPG, PNG, DOC/DOCX, TXT • حداکثر {maxFiles} فایل • هرکدام تا {prettySize(maxFileSize)}
-            </span>
-          </div>
-          <input
-            ref={inputRef}
-            type="file"
-            multiple
-            accept={`${Array.isArray(accept) ? accept.join(",") : String(accept)},.pdf,.jpg,.jpeg,.png,.doc,.docx,.txt`}
-            className="hidden"
-            onChange={onFileInput}
-          />
-        </div>
-        {errors.files && <p className="mt-1 text-xs text-rose-600">{errors.files}</p>}
-
-        {/* Files list with progress / actions */}
-        {files.length > 0 && (
-          <div className="mt-3 space-y-2">
-            {files.map((f, idx) => {
-              const keyPrefix = `${f.name}-${f.size}-${f.lastModified}`;
-              const u = uploads.find((x) => x.key.startsWith(keyPrefix));
-              return (
-                <div
-                  key={`${f.name}-${f.size}-${f.lastModified}-${idx}`}
-                  className="flex items-center justify-between rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm"
+              <p className="text-sm text-gray-600 mb-3 font-IRANYekanMedium">
+                فایل‌ها را اینجا رها کنید یا از دکمهٔ زیر انتخاب کنید
+              </p>
+              <div className="flex flex-col items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => inputRef.current?.click()}
+                  className="px-3 h-10 font-IRANYekanMedium rounded-xl border border-gray-300 bg-white hover:bg-gray-50 active:scale-95 transition text-sm inline-flex items-center gap-2"
                 >
-                  <div className="flex flex-col gap-1 min-w-0">
-                    <span className="truncate font-IRANYekanMedium" title={f.name}>
-                      {f.name} <span className="text-xs text-gray-500">({prettySize(f.size)})</span>
-                    </span>
-                    {u?.status === "uploading" && (
-                      <div className="w-full h-1 bg-gray-200 rounded">
-                        <div className="h-1 bg-blue-600 rounded" style={{ width: `${u.progress || 0}%` }} />
-                      </div>
-                    )}
-                    {u?.status === "done" && (
-                      <span className="text-xs text-emerald-600">آپلود شد</span>
-                    )}
-                    {u?.status === "error" && (
-                      <span className="text-xs text-rose-600">{u.errorMsg || "خطا در آپلود"}</span>
-                    )}
-                  </div>
+                  انتخاب فایل
+                </button>
+                <span className="text-xs text-gray-500 font-IRANYekanMedium">
+                  PDF, JPG, PNG, DOC/DOCX, TXT • حداکثر {maxFiles} فایل • هرکدام تا {prettySize(maxFileSize)}
+                </span>
+              </div>
+              <input
+                ref={inputRef}
+                type="file"
+                multiple
+                accept={`${Array.isArray(accept) ? accept.join(",") : String(accept)},.pdf,.jpg,.jpeg,.png,.doc,.docx,.txt`}
+                className="hidden"
+                onChange={onFileInput}
+              />
+            </div>
+            {errors.files && <p className="mt-1 text-xs text-rose-600">{errors.files}</p>}
 
-                  <div className="flex items-center gap-3">
-                    {u?.status === "error" && (
-                      <button
-                        type="button"
-                        onClick={() => retryUpload(u.key)}
-                        className="text-blue-600 hover:underline font-IRANYekanMedium"
-                      >
-                        تلاش مجدد
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => removeFile(idx)}
-                      className="text-rose-600 hover:underline font-IRANYekanMedium"
+            {/* Files list with progress / actions */}
+            {files.length > 0 && (
+              <div className="mt-3 space-y-2">
+                {files.map((f, idx) => {
+                  const keyPrefix = `${f.name}-${f.size}-${f.lastModified}`;
+                  const u = uploads.find((x) => x.key.startsWith(keyPrefix));
+                  return (
+                    <div
+                      key={`${f.name}-${f.size}-${f.lastModified}-${idx}`}
+                      className="flex items-center justify-between rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm"
                     >
-                      حذف
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-            <div className="text-xs text-gray-600 font-IRANYekanMedium">حجم کل: {prettySize(totalSize)}</div>
+                      <div className="flex flex-col gap-1 min-w-0">
+                        <span className="truncate font-IRANYekanMedium" title={f.name}>
+                          {f.name} <span className="text-xs text-gray-500">({prettySize(f.size)})</span>
+                        </span>
+                        {u?.status === "uploading" && (
+                          <div className="w-full h-1 bg-gray-200 rounded">
+                            <div className="h-1 bg-blue-600 rounded" style={{ width: `${u.progress || 0}%` }} />
+                          </div>
+                        )}
+                        {u?.status === "done" && (
+                          <span className="text-xs text-emerald-600">آپلود شد</span>
+                        )}
+                        {u?.status === "error" && (
+                          <span className="text-xs text-rose-600">{u.errorMsg || "خطا در آپلود"}</span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-3">
+                        {u?.status === "error" && (
+                          <button
+                            type="button"
+                            onClick={() => retryUpload(u.key)}
+                            className="text-blue-600 hover:underline font-IRANYekanMedium"
+                          >
+                            تلاش مجدد
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => removeFile(idx)}
+                          className="text-rose-600 hover:underline font-IRANYekanMedium"
+                        >
+                          حذف
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+                <div className="text-xs text-gray-600 font-IRANYekanMedium">حجم کل: {prettySize(totalSize)}</div>
+              </div>
+            )}
           </div>
-        )}
-      </div>
-:null}
+          : null}
       {/* ارسال */}
       {
-        status!=3?
+        status != 3 ?
 
-      <div className="flex items-center justify-end gap-2 pt-2">
-        <button
-          type="submit"
-          disabled={submitting}
-          className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-blue-600 text-white font-IRANYekanBold shadow hover:opacity-95 active:scale-95 disabled:opacity-60"
-        >
-          {submitting ? "در حال ارسال..." : replyMode ? "ارسال پاسخ" : "ارسال و ثبت"}
-        </button>
-      </div>
-        :
-        null
+          // <div className="flex items-center justify-end gap-2 pt-2">
+          //   <MainButton
+          //     type="submit"
+          //     disabled={submitting}
+          //     className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-blue-600 text-white font-IRANYekanBold shadow hover:opacity-95 active:scale-95 disabled:opacity-60"
+          //   >
+          //     {submitting ? "در حال ارسال..." : replyMode ? "ارسال پاسخ" : "ارسال و ثبت"}
+          //   </MainButton>
+          // </div>
+          <div className="flex justify-end">
+            <div className="w-[180px]">
+              <MainButton type="submit" label={submitting ? "در حال ارسال..." : replyMode ? "ارسال پاسخ" : "ارسال و ثبت"} />
+            </div>
+
+          </div>
+          :
+          null
       }
     </form>
   );

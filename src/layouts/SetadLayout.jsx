@@ -1,6 +1,6 @@
 
 import { Outlet } from "react-router-dom";
-import { SetadSideBar, SetadTopBar } from "../components";
+import { SetadSideBar, SetadTopBar, BottomBox } from "../components";
 import { useState, useRef, useEffect } from "react";
 const SetadLayout = () => {
 
@@ -28,9 +28,12 @@ const SetadLayout = () => {
                 <div ref={sidebarRef}>
                     <SetadSideBar setIsOpen={setIsOpen} isOpen={isOpen} />
                 </div>
-                <div className="w-full pb-28">
+                <div className="w-full  flex flex-col min-h-screen">
                     <div className="w-full"><SetadTopBar setIsOpen={setIsOpen} /></div>
-                    <Outlet />
+                    <div className="flex-grow pb-10">
+                        <Outlet />
+                    </div>
+                    <BottomBox mode={true} getFromCookie={true} />
                 </div>
             </div>
         </>

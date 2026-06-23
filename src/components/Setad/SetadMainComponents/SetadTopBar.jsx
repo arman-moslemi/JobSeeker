@@ -48,9 +48,10 @@ const SetadTopBar = ({ setIsOpen }) => {
             <div className="flex w-full justify-start items-center sm:mt-3">
                 <div onClick={() => setIsOpen(true)} className="hidden cursor-pointer b1115:flex pl-3"><More /></div>
                 {isActive("/setad/dashboard") && (<p className="text-[18px] font-IRANYekanExtra">داشبورد</p>)}
-                {isActive("/setad/signList") && (<p className="text-[18px] font-IRANYekanExtra">بارگزاری امضا مدیرکل استان‌ها</p>)}
+                {isActive("/setad/signList") && (<p className="text-[18px] font-IRANYekanExtra">بارگذاری امضا مدیرکل استان‌ها</p>)}
                 {isActive("/setad/staticalReport") && (<p className="text-[18px] font-IRANYekanExtra">گزارشات آماری استانی</p>)}
                 {isActive("/setad/detailReport") && (<p className="text-[18px] font-IRANYekanExtra">گزارشات جزئیات پرونده‌ها</p>)}
+                {isActive("/setad/report") && (<p className="text-[18px] font-IRANYekanExtra">استعلام</p>)}
                 {isActive("/setad/message") && (<p className="text-[18px] font-IRANYekanExtra">لیست پیام‌های ارسالی</p>)}
                 {isActive("/setad/changepassword") && (<p className="text-[18px] font-IRANYekanExtra">تغییر رمزعبور</p>)}
             </div>
@@ -74,15 +75,15 @@ const SetadTopBar = ({ setIsOpen }) => {
                     <div className="relative h-[48px] w-[48px] bg-lightRed flex justify-center items-center rounded-full mr-2 ">
                         <Bell color={"#C00000"} />
                         <div className="absolute right-0 top-1 w-[11px] h-[11px] bg-darkRed rounded-full flex  justify-center items-center ">
-                            <p className="text-[10px] font-IRANYekanExtra text-white">1</p>
+                            <p className="text-[10px] font-IRANYekanExtra text-white">0</p>
                         </div>
                     </div>
-                    <div className="h-[48px] w-[48px] bg-mainYellow flex justify-center items-center rounded-full mr-2">
+                    {/* <div className="h-[48px] w-[48px] bg-mainYellow flex justify-center items-center rounded-full mr-2">
                         <Person />
                     </div>
                     <div className="mr-[6px]">
                         <Down />
-                    </div>
+                    </div> */}
                 </div>
             </div>
 
