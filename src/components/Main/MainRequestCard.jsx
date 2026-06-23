@@ -20,7 +20,7 @@ const MainRequestCard = ({
     >
 
       <div
-        className={`${circleColor} y408:hidden w-[100px] h-[100px] rounded-full flex items-center justify-center`}
+        className={`${circleColor} y408:hidden w-[100px] h-[100px] min-w-[100px] min-h-[100px] rounded-full flex items-center justify-center`}
       >
         {icon}
       </div>

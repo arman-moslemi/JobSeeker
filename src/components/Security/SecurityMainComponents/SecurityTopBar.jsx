@@ -5,7 +5,8 @@ import Bell from "../../../assets/icons/UserIcon/Bell";
 import Person from "../../../assets/icons/UserIcon/Person";
 import Down from "../../../assets/icons/UserIcon/Down";
 import More from "../../../assets/icons/UserIcon/More";
-const SecurityTopBar = ({ setIsOpen }) => {
+
+const SecurityTopBar = ({ setIsOpen, mainRole }) => {
 
     const [currentTime, setCurrentTime] = useState("");
     const [currentDate, setCurrentDate] = useState("");
@@ -51,6 +52,15 @@ const SecurityTopBar = ({ setIsOpen }) => {
                 {isActive("/security/internalRequest") && (<p className="text-[18px] font-IRANYekanExtra">کاریابی داخلی</p>)}
                 {isActive("/security/internalRequest/detail") && (<p className="text-[18px] font-IRANYekanExtra">مشاهده درخواست</p>)}
                 {isActive("/security/requestsHistory") && (<p className="text-[18px] font-IRANYekanExtra">تاریخچه درخواست‌ها</p>)}
+                {isActive("/security/internal/dashboard") && (<p className="text-[18px] font-IRANYekanExtra">کاریابی داخلی</p>)}
+                {isActive("/security/external/dashboard") && (<p className="text-[18px] font-IRANYekanExtra">کاریابی خارجی</p>)}
+
+                {isActive("/daryayi/dashboard") && (<p className="text-[18px] font-IRANYekanExtra">داشبورد</p>)}
+                {isActive("/daryayi/internalRequest") && (<p className="text-[18px] font-IRANYekanExtra">کاریابی داخلی</p>)}
+                {isActive("/daryayi/internalRequest/detail") && (<p className="text-[18px] font-IRANYekanExtra">مشاهده درخواست</p>)}
+                {isActive("/daryayi/requestsHistory") && (<p className="text-[18px] font-IRANYekanExtra">تاریخچه درخواست‌ها</p>)}
+                {isActive("/daryayi/internal/dashboard") && (<p className="text-[18px] font-IRANYekanExtra">کاریابی داخلی</p>)}
+                {isActive("/daryayi/external/dashboard") && (<p className="text-[18px] font-IRANYekanExtra">کاریابی خارجی</p>)}
             </div>
 
 
@@ -59,9 +69,15 @@ const SecurityTopBar = ({ setIsOpen }) => {
                 <div className="ml-3 z940:ml-0 z940:mt-2 max-w-[220px]">
                     <p className="text-[15px] font-IRANYekanBold text-[#444] truncate">
                         کاربر{" "}
-                        <span className="font-IRANYekanExtra text-mainBlue">
-                            حراست
-                        </span>
+                        {mainRole === "daryayi" ?
+                            <span className="font-IRANYekanExtra text-mainBlue">
+                                کاریابی دریایی
+                            </span>
+                            :
+                            <span className="font-IRANYekanExtra text-mainBlue">
+                                حراست
+                            </span>
+                        }
                         ، خوش آمدید!
                     </p>
                 </div>
@@ -74,15 +90,15 @@ const SecurityTopBar = ({ setIsOpen }) => {
                     <div className="relative h-[48px] w-[48px] bg-lightRed flex justify-center items-center rounded-full mr-2 ">
                         <Bell color={"#C00000"} />
                         <div className="absolute right-0 top-1 w-[11px] h-[11px] bg-darkRed rounded-full flex  justify-center items-center ">
-                            <p className="text-[10px] font-IRANYekanExtra text-white">1</p>
+                            <p className="text-[10px] font-IRANYekanExtra text-white">0</p>
                         </div>
                     </div>
-                    <div className="h-[48px] w-[48px] bg-mainYellow flex justify-center items-center rounded-full mr-2">
+                    {/* <div className="h-[48px] w-[48px] bg-mainYellow flex justify-center items-center rounded-full mr-2">
                         <Person />
                     </div>
                     <div className="mr-[6px]">
                         <Down />
-                    </div>
+                    </div> */}
                 </div>
             </div>
 

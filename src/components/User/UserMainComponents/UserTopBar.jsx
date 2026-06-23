@@ -4,11 +4,15 @@ import Bell from "../../../assets/icons/UserIcon/Bell";
 import Person from "../../../assets/icons/UserIcon/Person";
 import Down from "../../../assets/icons/UserIcon/Down";
 import More from "../../../assets/icons/UserIcon/More";
+import Cookies from "universal-cookie";
 
 const UserTopBar = ({ setIsOpen }) => {
   const [currentTime, setCurrentTime] = useState("");
   const [currentDate, setCurrentDate] = useState("");
   const [showNotifications, setShowNotifications] = useState(false);
+  const [userName, setUserName] = useState("");
+  const [userFamily, setUserFamily] = useState("");
+  const [userRahgiriCo, setUserRahgiriCo] = useState("");
 
   const location = useLocation();
   const isActive = (path) => location.pathname === path;
@@ -35,9 +39,39 @@ const UserTopBar = ({ setIsOpen }) => {
       setCurrentDate(dateFormatter.format(now));
     };
 
+
     updateTime();
     const intervalId = setInterval(updateTime, 1000);
     return () => clearInterval(intervalId);
+  }, []);
+
+  // useEffect(() => {
+  //   const cookies = new Cookies();
+  //   const userName = cookies.get("userName");
+  //   const userFamily = cookies.get("userFamily");
+  //   setUserName(userName);
+  //   setUserFamily(userFamily);
+  // }, [location.pathname]);
+
+  useEffect(() => {
+    const cookies = new Cookies();
+    const updateRahgiri = () => {
+      setUserRahgiriCo(cookies.get("userRahgiriCo"));
+    };
+    const updateName = () => {
+      setUserName(cookies.get("userName"));
+    };
+    const updateFamily = () => {
+      setUserFamily(cookies.get("userFamily"));
+    };
+    window.addEventListener("rahgiriUpdated", updateRahgiri);
+    window.addEventListener("rahgiriUpdated", updateName);
+    window.addEventListener("rahgiriUpdated", updateFamily);
+    return () => {
+      window.removeEventListener("rahgiriUpdated", updateRahgiri);
+      window.removeEventListener("rahgiriUpdated", updateName);
+      window.removeEventListener("rahgiriUpdated", updateFamily);
+    };
   }, []);
 
   return (
@@ -73,42 +107,42 @@ const UserTopBar = ({ setIsOpen }) => {
         )}
         {isActive("/user/requestInformation/additional") && (
           <p className="text-[18px] font-IRANYekanExtra">
-            مشاهده درخواست 1256326
+            مشاهده درخواست {userRahgiriCo}
           </p>
         )}
         {isActive("/user/requestInformation/employment") && (
           <p className="text-[18px] font-IRANYekanExtra">
-            مشاهده درخواست 1256326
+            مشاهده درخواست {userRahgiriCo}
           </p>
         )}
         {isActive("/user/requestInformation/job") && (
           <p className="text-[18px] font-IRANYekanExtra">
-            مشاهده درخواست 1256326
+            مشاهده درخواست {userRahgiriCo}
           </p>
         )}
         {isActive("/user/requestInformation/personal") && (
           <p className="text-[18px] font-IRANYekanExtra">
-            مشاهده درخواست 1256326
+            مشاهده درخواست {userRahgiriCo}
           </p>
         )}
         {isActive("/user/requestInformation/uploadDocuments") && (
           <p className="text-[18px] font-IRANYekanExtra">
-            مشاهده درخواست 1256326
+            مشاهده درخواست {userRahgiriCo}
           </p>
         )}
         {isActive("/user/requestInformation/form") && (
           <p className="text-[18px] font-IRANYekanExtra">
-            مشاهده درخواست 1256326
+            مشاهده درخواست {userRahgiriCo}
           </p>
         )}
       </div>
       {/* سمت راست: ساعت، نوتیف، پروفایل */}
       <div className="flex z940:flex-col-reverse z940:items-end w-full justify-end  items-center">
-        <div className="ml-3 z940:ml-0 z940:mt-2 max-w-[220px]">
+        <div className="ml-3 z940:ml-0 z940:mt-2 max-w-[240px]">
           <p className="text-[15px] font-IRANYekanBold text-[#444] truncate">
             کاربر{" "}
             <span className="font-IRANYekanExtra text-mainBlue">
-              علی حاتمی
+              {userName} {userFamily}
             </span>
             ، خوش آمدید!
           </p>
@@ -136,7 +170,7 @@ const UserTopBar = ({ setIsOpen }) => {
             >
               <Bell color={"#C00000"} />
               <div className="absolute right-0 top-1 w-[11px] h-[11px] bg-darkRed rounded-full flex justify-center items-center">
-                <p className="text-[10px] font-IRANYekanExtra text-white">1</p>
+                <p className="text-[10px] font-IRANYekanExtra text-white">0</p>
               </div>
             </button>
 
@@ -165,12 +199,12 @@ const UserTopBar = ({ setIsOpen }) => {
           </div>
 
           {/* پروفایل و آیکن پایین */}
-          <div className="h-[48px] w-[48px] bg-mainYellow flex justify-center items-center rounded-full mr-2">
+          {/* <div className="h-[48px] w-[48px] bg-mainYellow flex justify-center items-center rounded-full mr-2">
             <Person />
           </div>
           <div className="mr-[6px]">
             <Down />
-          </div>
+          </div> */}
         </div>
       </div>
     </div>

@@ -39,9 +39,13 @@ import {
     SetadDashboardPage, SetadChangePassPage, SignListPage, SetadStatisticalReportsPage, SetadForgetPass,
     SecurityDashboardPage, SecurityInternalRequests, CentralDashboardPage, CentralSubmittedAppeals,
     CentralSubmittedAppealsDetail, ProvincialMemberNewRequest, ProvincialMemberRequestDetail, ProvincialMemberRequestHistory,
-    SetadMessageDetail, SetadMessageList, KaryabiList, UserNewTicketPage, ProvincialHeadViewRequestsStepsPage
+    SetadMessageDetail, SetadMessageList, KaryabiList, UserNewTicketPage, ProvincialHeadViewRequestsStepsPage, UserRequestInformationForeign,
+    AdminOnlyUsers, AdminProvinceUsers, AdminSetadUsers, AdminNewTicketPage, AdminSupportPage
 } from "../pages";
 import AdminLayout from "../layouts/AdminLayout";
+import ProvincialKaryabiList from "../pages/ProvincialHead/ProvincialKaryabiList";
+import SetadKaryabiList from "../pages/Setad/SetadKaryabiList";
+import { Pishnevis } from "../components";
 
 export const router = createBrowserRouter([
 
@@ -54,7 +58,7 @@ export const router = createBrowserRouter([
             {
                 // path: '/ticketLogin',
                 // element: <TicketLogin />,
-                path: '/',
+                path: '/ticketLogin',
                 element: <TicketLogin />,
             },
 
@@ -123,7 +127,7 @@ export const router = createBrowserRouter([
             <h3 className="text-center">Nothing !</h3>
         ),
         children: [
-
+            { path: 'pishnevis', element: <div className="w-full h-full flex justify-center py-10"><Pishnevis /></div> },
             { path: 'dashboard', element: <UserDashboardPage /> },
             { path: 'requestsHistory', element: <UserRequestsHistoryPage /> },
             { path: 'licenses', element: <UserLicensesPage /> },
@@ -142,6 +146,7 @@ export const router = createBrowserRouter([
                     { path: 'personal', element: <UserRequestInformationPersonalPage /> },
                     { path: 'uploadDocuments', element: <UserRequestInformationUploadDocumentsPage /> },
                     { path: 'form', element: <UserRequestInformationForm /> },
+                    { path: 'foreign', element: <UserRequestInformationForeign /> },
                 ],
             },
 
@@ -161,9 +166,9 @@ export const router = createBrowserRouter([
 
             { path: 'internal/dashboard', element: <ProvincialInternalRecruitmentDashboard isDakheli={true} /> },
             { path: 'external/dashboard', element: <ProvincialInternalRecruitmentDashboard isDakheli={false} /> },
-            { path: 'internal/:requestType', element: <ProvencialInternalInitialReview isDakheli={true} /> },
+            { path: 'request/:requestType', element: <ProvencialInternalInitialReview /> },
             { path: 'external/:requestType', element: <ProvencialInternalInitialReview isDakheli={false} /> },
-            { path: 'internal/:requestType/:requestId', element: <ProvencialInternalInitialReviewDetail isDakheli={true} /> },
+            { path: 'request/:requestType/:requestId', element: <ProvencialInternalInitialReviewDetail /> },
             { path: 'external/:requestType/:requestId', element: <ProvencialInternalInitialReviewDetail isDakheli={false} /> },
             { path: 'requestsStepsPage', element: <ProvincialHeadViewRequestsStepsPage /> },
             { path: 'oldAgenciesList', element: <OldAgenciesListPage /> },
@@ -175,7 +180,8 @@ export const router = createBrowserRouter([
                 path: 'requestInformation', element: <RequestInformationPage />, errorElement: (<h3 className="text-center">No Information !</h3>),
             },
             { path: 'report', element: <ProvincialReport /> },
-            { path: 'oldManagerList', element: <OldManagerList /> }
+            { path: 'oldManagerList', element: <OldManagerList /> },
+            { path: 'karyabiList', element: <ProvincialKaryabiList /> }
         ],
     },
     {
@@ -186,13 +192,16 @@ export const router = createBrowserRouter([
         ),
         children: [
 
-            { path: 'dashboard', element: <SetadDashboardPage /> },
+            { path: 'dashboard', element: <ProvincialHeadDashboard mainRole={"setad"} /> },
             { path: 'staticalReport', element: <SetadStatisticalReportsPage /> },
             { path: 'detailReport', element: <SetadDetailReport /> },
+            { path: 'report', element: <ProvincialReport mainRole={"setad"} /> },
             { path: 'signList', element: <SignListPage /> },
             { path: 'changepassword', element: <SetadChangePassPage /> },
             { path: 'message', element: <SetadMessageList /> },
             { path: 'message/view', element: <SetadMessageDetail /> },
+            { path: 'karyabiList', element: <ProvincialKaryabiList /> },
+            { path: 'request/:requestType/:requestId', element: <ProvencialInternalInitialReviewDetail mainRole={"setad"} /> },
 
         ],
     }, {
@@ -203,13 +212,37 @@ export const router = createBrowserRouter([
         ),
         children: [
 
-            { path: 'dashboard', element: <SecurityDashboardPage /> },
+            { path: 'dashboard', element: <ProvincialHeadDashboard mainRole={"security"} /> },
+            { path: 'internal/dashboard', element: <ProvincialInternalRecruitmentDashboard isDakheli={true} mainRole={"security"} /> },
+            { path: 'external/dashboard', element: <ProvincialInternalRecruitmentDashboard isDakheli={false} mainRole={"security"} /> },
+            { path: 'request/:requestType', element: <ProvencialInternalInitialReview mainRole={"security"} /> },
+            { path: 'request/:requestType/:requestId', element: <ProvencialInternalInitialReviewDetail mainRole={"security"} /> },
             { path: 'internalRequest', element: <SecurityInternalRequests /> },
             { path: 'internalRequest/detail', element: <SecurityInternalRequestDetail /> },
             { path: 'requestsHistory', element: <SecurityRequestsHistory /> },
 
         ],
-    }, {
+    },
+    {
+        element: <SecurityLayout mainRole={"daryayi"} />,
+        path: '/daryayi',
+        errorElement: (
+            <h3 className="text-center">Nothing !</h3>
+        ),
+        children: [
+
+            { path: 'dashboard', element: <ProvincialHeadDashboard mainRole={"daryayi"} /> },
+            { path: 'internal/dashboard', element: <ProvincialInternalRecruitmentDashboard isDakheli={true} mainRole={"daryayi"} /> },
+            { path: 'external/dashboard', element: <ProvincialInternalRecruitmentDashboard isDakheli={false} mainRole={"daryayi"} /> },
+            { path: 'request/:requestType', element: <ProvencialInternalInitialReview mainRole={"security"} /> },
+            { path: 'request/:requestType/:requestId', element: <ProvencialInternalInitialReviewDetail mainRole={"daryayi"} /> },
+            // { path: 'internalRequest', element: <SecurityInternalRequests /> },
+            // { path: 'internalRequest/detail', element: <SecurityInternalRequestDetail /> },
+            // { path: 'requestsHistory', element: <SecurityRequestsHistory /> },
+        ],
+    },
+
+    {
         element: <CentralLayout />,
         path: '/central',
         errorElement: (
@@ -219,6 +252,7 @@ export const router = createBrowserRouter([
 
             { path: 'dashboard', element: <CentralDashboardPage /> },
             { path: 'submittedAppeals', element: <CentralSubmittedAppeals /> },
+            { path: 'request/:requestType/:requestId', element: <ProvencialInternalInitialReviewDetail mainRole={"central"} /> },
             { path: 'submittedAppeals/detail', element: <CentralSubmittedAppealsDetail /> },
             { path: 'requestsHistory', element: <SecurityRequestsHistory /> },
 
@@ -245,17 +279,31 @@ export const router = createBrowserRouter([
         ),
         children: [
 
-            { path: 'dashboard', element: <AdminDashboardPage /> },
+            { path: 'dashboard', element: <ProvincialHeadDashboard mainRole={"admin"} /> },
+            // { path: 'report', element: <ProvincialReport mainRole={"setad"} /> },
+            { path: 'staticalReport', element: <SetadStatisticalReportsPage /> },
+            { path: 'detailReport', element: <SetadDetailReport /> },
+            { path: 'report', element: <ProvincialReport mainRole={"setad"} /> },
+            { path: 'changePassword', element: <SetadChangePassPage mainRole={"admin"} /> },
+            { path: 'users', element: <AdminOnlyUsers /> },
+            { path: 'provinceUsers', element: <AdminProvinceUsers /> },
+            { path: 'setadUsers', element: <AdminSetadUsers /> },
+            { path: 'usersList/add', element: <ProvincialAddUser mainRole={"admin"} /> },
+            { path: 'internal/dashboard', element: <ProvincialInternalRecruitmentDashboard isDakheli={true} mainRole={"admin"} /> },
+            { path: 'external/dashboard', element: <ProvincialInternalRecruitmentDashboard isDakheli={false} mainRole={"admin"} /> },
+            { path: 'request/:requestType/:ostanCode', element: <ProvencialInternalInitialReview mainRole={"admin"} /> },
+            { path: 'request/detail/:requestType/:requestId', element: <ProvencialInternalInitialReviewDetail mainRole={"admin"} /> },
             { path: 'usersList', element: <AdminUsersList /> },
-            { path: 'increaseTime', element: <AdminIncreaseTime /> }
-
+            { path: 'increaseTime', element: <AdminIncreaseTime /> },
+            { path: 'support', element: <AdminSupportPage /> },
+            { path: 'newTicket', element: <AdminNewTicketPage /> },
 
 
         ],
     },
     {
 
-        path: "/karyabiLogin",
+        path: "/",
         element: <MainLogin />,
         errorElement: <h3 className="text-center">Nothing !</h3>,
     },

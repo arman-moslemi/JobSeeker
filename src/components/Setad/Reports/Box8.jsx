@@ -1,61 +1,20 @@
-import React, { useState } from "react";
-import { MainButton, MainInput2, MainTable2 } from "../..";
+// src/components/Boxes/Box8.jsx
+import React, { useState, useEffect, useCallback } from "react";
+import { MainButton, MainInput2, MainTable2 } from "../../";
 import Analysis from "../../../assets/icons/UserIcon/Analysis";
+import { axiosReq } from "../../../commons/axiosReq";
 
-// گزینه‌های نوع گزارش (صرفاً تستی)
 const reportTypeOptions = [
   { id: 1, name: "گزارش استانی" },
   { id: 2, name: "گزارش کشوری" },
 ];
 
-// دیتا‌ی تستی برای تفکیک جنسیت بر اساس استان
-const mockGenderStatsByProvince = {
-  tehran: { male: 15, female: 7 },
-  isfahan: { male: 9, female: 5 },
-  mazandaran: { male: 6, female: 4 },
-};
-
 const columns = [
-  {
-    name: "row",
-    title: (
-      <div className="w-full flex justify-start">
-        <p>ردیف</p>
-      </div>
-    ),
-  },
-  {
-    name: "province",
-    title: (
-      <div className="w-full flex justify-start">
-        <p>استان</p>
-      </div>
-    ),
-  },
-  {
-    name: "maleCount",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>تعداد کاریابی‌های مرد</p>
-      </div>
-    ),
-  },
-  {
-    name: "femaleCount",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>تعداد کاریابی‌های زن</p>
-      </div>
-    ),
-  },
-  {
-    name: "total",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>جمع کل</p>
-      </div>
-    ),
-  },
+  { name: "row", title: "ردیف" },
+  { name: "province", title: "استان" },
+  { name: "maleCount", title: "کاریابی مرد" },
+  { name: "femaleCount", title: "کاریابی زن" },
+  { name: "total", title: "جمع کل" },
 ];
 
 const Box8 = ({ provinceKey, provinceName }) => {
@@ -63,73 +22,97 @@ const Box8 = ({ provinceKey, provinceName }) => {
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
 
-  const stats = mockGenderStatsByProvince[provinceKey] || {
-    male: 0,
-    female: 0,
-  };
-  const total = stats.male + stats.female;
+  const [rows, setRows] = useState([]);
+  const [count, setCount] = useState(0);
 
-  const data = [
-    {
-      row: (
-        <div className="w-full flex justify-start">
-          <p>1</p>
-        </div>
-      ),
-      province: (
-        <div className="w-full flex justify-start">
-          <p>{provinceName}</p>
-        </div>
-      ),
-      maleCount: (
-        <div className="w-full flex justify-center">
-          <p>{stats.male}</p>
-        </div>
-      ),
-      femaleCount: (
-        <div className="w-full flex justify-center">
-          <p>{stats.female}</p>
-        </div>
-      ),
-      total: (
-        <div className="w-full flex justify-center">
-          <p>{total}</p>
-        </div>
-      ),
-    },
-  ];
+  const [page, setPage] = useState(1);
+  const [row, setRow] = useState(12);
 
+  const [loading, setLoading] = useState(false);
+
+  /* ----------------------------- Load Data ----------------------------- */
+  const loadData = useCallback(async () => {
+    if (!provinceKey) return;
+
+    try {
+      setLoading(true);
+
+      const url =
+        "setad/GetKaryabiStats" +
+        "?ostanCode=" + provinceKey +
+        "&startDate=" + (fromDate ?? "") +
+        "&endDate=" + (toDate ?? "") +
+        "&pageNumber=" + page +
+        "&pageSize=" + row;
+
+      const res = await axiosReq(url, "get");
+
+      const apiData = res?.data?.data?.data || [];
+      const total = res?.data?.data?.count || 0;
+
+      const mapped = apiData.map((item, index) => ({
+        row: (page - 1) * row + index + 1,
+        province: item.ostanName,
+        maleCount: item.maleCount?.toLocaleString(),
+        femaleCount: item.femaleCount?.toLocaleString(),
+        total: (item.maleCount + item.femaleCount)?.toLocaleString(),
+      }));
+
+      setRows(mapped);
+      setCount(total);
+
+    } catch (e) {
+      console.log("❌ Box8 API Error:", e);
+      setRows([]);
+      setCount(0);
+    } finally {
+      setLoading(false);
+    }
+  }, [provinceKey, fromDate, toDate, page, row]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  /* ------------------------- Download Excel ------------------------- */
   const handleDownloadExcel = () => {
-    console.log("BOX 8 / Gender Stats Excel", {
-      provinceKey,
-      provinceName,
-      reportType,
-      fromDate,
-      toDate,
-    });
+    const url =
+      "/api/Reports/ExportKaryabiStatsExcel" +
+      "?ostanCode=" + provinceKey +
+      "&startDate=" + (fromDate ?? "") +
+      "&endDate=" + (toDate ?? "");
+
+    window.open(url, "_blank");
   };
 
   return (
     <div className="w-full pt-[32px] pb-[40px] border-t mt-10 border-dGray">
-      {/* فیلترها */}
+      {/* Filters */}
       <div className="w-full flex flex-wrap items-end justify-between gap-4 mb-6">
+
         <div className="flex flex-wrap gap-4 justify-start">
-          <div className="w-[220px]">
+
+          {/* <div className="w-[220px]">
             <MainInput2
               label="نوع گزارش"
               listBox
               listItems={reportTypeOptions}
               listBoxHolder="انتخاب کنید"
-              onChange={setReportType}
+              onChange={(v) => {
+                setReportType(v);
+              }}
             />
-          </div>
+          </div> */}
 
           <div className="w-[160px]">
             <MainInput2
               label="از تاریخ"
               date
               value={fromDate}
-              onChange={setFromDate}
+              onChange={(v) => {
+                setFromDate(v);
+                setPage(1);
+              }}
             />
           </div>
 
@@ -138,22 +121,35 @@ const Box8 = ({ provinceKey, provinceName }) => {
               label="تا تاریخ"
               date
               value={toDate}
-              onChange={setToDate}
+              onChange={(v) => {
+                setToDate(v);
+                setPage(1);
+              }}
             />
           </div>
+
         </div>
 
-        <div className="w-[200px]">
+        {/* <div className="w-[200px]">
           <MainButton
             label="دانلود اکسل"
             icon={<Analysis />}
             onClick={handleDownloadExcel}
           />
-        </div>
+        </div> */}
+
       </div>
 
-      {/* جدول */}
-      <MainTable2 data={data} columns={columns} />
+      <MainTable2
+        data={rows}
+        columns={columns}
+        count={count}
+        page={page}
+        setPage={setPage}
+        row={row}
+        setRow={setRow}
+        loading={loading}
+      />
     </div>
   );
 };

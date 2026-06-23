@@ -13,9 +13,9 @@ const MainLogin = () => {
 
   const navigate = useNavigate();
   const handleForgotExpertPassword = () => {
-  console.log('n')
+    console.log('n')
     navigate("/forgetPass"); // آدرس روت بازیابی رمز کارشناسان
-  
+
   };
   return (
     <>
@@ -24,14 +24,14 @@ const MainLogin = () => {
         <LoginNavbar />
       </div>
 
-      <div className="px-[100px] py-[25px] grid grid-cols-3 gap-6">
-        <div className="col-span-1">
-   
-            <LoginForm />
-         
+      <div className="px-[100px] py-[25px] lg:px-[20px] grid grid-cols-3 gap-6 h-screen">
+        <div className="col-span-1 lg:col-span-3">
+
+          <LoginForm />
+
         </div>
 
-        <div className="col-span-2">
+        <div className="col-span-2 lg:col-span-3">
           <InfoBox />
         </div>
       </div>

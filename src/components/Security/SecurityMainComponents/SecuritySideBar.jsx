@@ -9,10 +9,11 @@ import ProtestsIcon from "../../../assets/icons/UserIcon/File2";
 import DocumentationIcon from "../../../assets/icons/UserIcon/Book";
 import SupportIcon from "../../../assets/icons/UserIcon/Message";
 
+
 import BlueDown from "../../../assets/icons/UserIcon/BlueDown";
 import X from "../../../assets/icons/UserIcon/X";
 import { useState } from "react";
-const SecuritySideBar = ({ setIsOpen, isOpen }) => {
+const SecuritySideBar = ({ setIsOpen, isOpen, mainRole }) => {
 
     const location = useLocation();
     const isActive = (path) => location.pathname === path;
@@ -26,20 +27,20 @@ const SecuritySideBar = ({ setIsOpen, isOpen }) => {
     const [openOldRequests, setOpenOldRequests] = useState(false);
     const isRequestsActive = requestsPaths.includes(location.pathname);
     return (
-        <div className={`${isOpen ? "b1115:absolute b1115:z-10 w-[310px] h-[750px]" : "b1115:hidden w-[390px] h-screen"} top-0 sticky bg-darkBlue`}>
+        <div className={`${isOpen ? "b1115:absolute b1115:z-10 w-[310px] h-screen min-h-screen" : "b1115:hidden w-[360px] h-screen min-h-screen"} top-0 sticky bg-darkBlue`}>
             <div onClick={() => setIsOpen(false)} className="hidden b1115:flex justify-end pt-2 pl-2 cursor-pointer "><X color={'#86BBD8'} /></div>
             <div className="w-full flex justify-center">
                 <img src={pic} alt="img" className="w-[170px] mt-[42px] mb-[36px]" />
             </div>
             <ul className="px-[20px]">
                 <li onClick={() => setIsOpen(false)} className="w-full h-[56px] mb-2">
-                    {isActive("/security/dashboard") ?
-                        <Link to="/security/dashboard" className="w-full h-full flex justify-start items-center px-3 bg-lightBlue rounded-[15px]">
+                    {isActive(mainRole === "daryayi" ? "/daryayi/dashboard" : "/security/dashboard") ?
+                        <Link to={mainRole === "daryayi" ? "/daryayi/dashboard" : "/security/dashboard"} className="w-full h-full flex justify-start items-center px-3 bg-lightBlue rounded-[15px]">
                             <DashboardIcon color={"#33658A"} />
                             <p className="mr-[15px] text-[16px] text-mainBlue font-IRANYekanExtra hover:text-darkBlue">داشبورد</p>
                         </Link>
                         :
-                        <Link to="/security/dashboard" className="w-full h-full flex justify-start items-center px-3 bg-none rounded-[15px]">
+                        <Link to={mainRole === "daryayi" ? "/daryayi/dashboard" : "/security/dashboard"} className="w-full h-full flex justify-start items-center px-3 bg-none rounded-[15px]">
                             <DashboardIcon />
                             <p className="mr-[15px] text-[16px] text-white font-IRANYekanMedium hover:text-lightBlue">داشبورد</p>
                         </Link>
@@ -61,7 +62,7 @@ const SecuritySideBar = ({ setIsOpen, isOpen }) => {
                                         : "text-white font-IRANYekanMedium"
                                     }`}
                             >
-                                درخواست‌های جدید
+                                درخواست‌های واصله
                             </p>
                         </div>
 
@@ -75,9 +76,9 @@ const SecuritySideBar = ({ setIsOpen, isOpen }) => {
                         <ul className="mt-2 mr-10 flex flex-col pr-[30px] gap-1 transition-all">
                             <li onClick={() => setIsOpen(false)}>
                                 <Link
-                                    to="/security/internalRequest"
+                                    to={mainRole === "daryayi" ? "/daryayi/internal/dashboard" : "/security/internal/dashboard"}
                                     className={`text-[14px] font-IRANYekanMedium flex py-1 
-                                        ${isActive("/security/internalRequest")
+                                        ${isActive(mainRole === "daryayi" ? "/daryayi/internal/dashboard" : "/security/internal/dashboard")
                                             ? "text-lightBlue"
                                             : "text-white hover:text-lightBlue"
                                         }`}
@@ -85,22 +86,24 @@ const SecuritySideBar = ({ setIsOpen, isOpen }) => {
                                     کاریابی داخلی
                                 </Link>
                             </li>
-                            <li onClick={() => setIsOpen(false)}>
-                                <Link
-                                    to="/security/internalRequest"
-                                    className={`text-[14px] font-IRANYekanMedium flex py-1 
-                                        ${isActive("/security/internalRequest")
-                                            ? "text-mainBlue"
-                                            : "text-white hover:text-lightBlue"
-                                        }`}
-                                >
-                                    کاریابی خارجی
-                                </Link>
-                            </li>
+                            {mainRole?.toLowerCase().trim() !== "daryayi" && (
+                                <li onClick={() => setIsOpen(false)}>
+                                    <Link
+                                        to={mainRole === "daryayi" ? "/daryayi/external/dashboard" : "/security/external/dashboard"}
+                                        className={`text-[14px] font-IRANYekanMedium flex py-1 
+                                            ${isActive(mainRole === "daryayi" ? "/daryayi/external/dashboard" : "/security/external/dashboard")
+                                                ? "text-lightBlue"
+                                                : "text-white hover:text-lightBlue"
+                                            }`}
+                                    >
+                                        کاریابی خارجی
+                                    </Link>
+                                </li>
+                            )}
                         </ul>
                     )}
                 </li>
-                <li onClick={() => setIsOpen(false)} className="w-full h-[56px] mb-2">
+                {/* <li onClick={() => setIsOpen(false)} className="w-full h-[56px] mb-2">
                     {isActive("/security/requestsHistory") ?
                         <Link to="/security/requestsHistory" className="w-full h-full flex justify-start items-center px-3 bg-lightBlue rounded-[15px]">
                             <ProtestsIcon color={"#33658A"} />
@@ -112,10 +115,10 @@ const SecuritySideBar = ({ setIsOpen, isOpen }) => {
                             <p className="mr-[15px] text-[16px] text-white font-IRANYekanMedium hover:text-lightBlue">تاریخچه درخواست ها</p>
                         </Link>
                     }
-                </li>
+                </li> */}
 
 
-                <li onClick={() => setIsOpen(false)} className="w-full h-[56px] mb-2">
+                {/* <li onClick={() => setIsOpen(false)} className="w-full h-[56px] mb-2">
                     {isActive("/user/protests") ?
                         <Link to="/user/protests" className="w-full h-full flex justify-start items-center px-3 bg-lightBlue rounded-[15px]">
                             <ProtestsIcon color={"#33658A"} />
@@ -127,7 +130,7 @@ const SecuritySideBar = ({ setIsOpen, isOpen }) => {
                             <p className="mr-[15px] text-[16px] text-white font-IRANYekanMedium hover:text-lightBlue">نظرسنجی</p>
                         </Link>
                     }
-                </li>
+                </li> */}
                 <li onClick={() => setIsOpen(false)} className="w-full h-[56px] mb-2">
                     {isActive("/user/documentation") ?
                         <Link to="/user/documentation" className="w-full h-full flex justify-start items-center px-3 bg-lightBlue rounded-[15px]">
@@ -144,7 +147,7 @@ const SecuritySideBar = ({ setIsOpen, isOpen }) => {
 
                 <li className="w-full h-[56px] rounded-[15px] mb-2 flex justify-start items-center px-3 bg-none">
                     <ExitIcon />
-                    <Link to={'/karyabiLogin'} className="mr-[15px] text-[16px] text-mainOrange font-IRANYekanMedium">خروج</Link>
+                    <Link to={'/'} className="mr-[15px] text-[16px] text-mainOrange font-IRANYekanMedium">خروج</Link>
                 </li>
 
             </ul>

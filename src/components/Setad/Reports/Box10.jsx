@@ -1,115 +1,98 @@
-import React, { useState } from "react";
+// src/components/Boxes/Box10.jsx
+import React, { useState, useEffect, useCallback } from "react";
 import { MainButton, MainInput2, MainTable2 } from "../..";
 import Analysis from "../../../assets/icons/UserIcon/Analysis";
-
-// دیتای تستی
-const mockUniqueIdApplicantsByProvince = {
-  tehran: { sent: 5, notAns: 1 ,ans:5 },
-  isfahan: { sent: 2, notAns :5 ,ans:12 },
-};
+import { axiosReq } from "../../../commons/axiosReq";
 
 const columns = [
-  {
-    name: "row",
-    title: (
-      <div className="w-full flex justify-start">
-        <p>ردیف</p>
-      </div>
-    ),
-  },
-  {
-    name: "province",
-    title: (
-      <div className="w-full flex justify-start">
-        <p>استان</p>
-      </div>
-    ),
-  },
-  {
-    name: "sentCount",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>تعداد کل درخواست‌ها</p>
-      </div>
-    ),
-  },
-  {
-    name: "notAns",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>اعلام نظر نشده</p>
-      </div>
-    ),
-  },
-  {
-    name: "ans",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>اعلام نظر شده</p>
-      </div>
-    ),
-  },
+  { name: "row", title: <div className="w-full flex justify-start"><p>ردیف</p></div> },
+  { name: "province", title: <div className="w-full flex justify-start"><p>استان</p></div> },
+  { name: "sentCount", title: <div className="w-full flex justify-center"><p>تعداد کل درخواست‌ها</p></div> },
+  { name: "notAns", title: <div className="w-full flex justify-center"><p>اعلام نظر نشده</p></div> },
+  { name: "ans", title: <div className="w-full flex justify-center"><p>اعلام نظر شده</p></div> },
 ];
 
 const Box10 = ({ provinceKey, provinceName }) => {
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
 
-  const stats = mockUniqueIdApplicantsByProvince[provinceKey] || {
-    sent: 0,
-    rejected: 0,
-  };
+  const [data, setData] = useState([]);
+  const [count, setCount] = useState(0);
 
-  const data = [
-    {
-      row: (
-        <div className="w-full flex justify-start">
-          <p>1</p>
-        </div>
-      ),
-      province: (
-        <div className="w-full flex justify-start">
-          <p>{provinceName}</p>
-        </div>
-      ),
-      sentCount: (
-        <div className="w-full flex justify-center">
-          <p>{stats.sent}</p>
-        </div>
-      ),
-      notAns: (
-        <div className="w-full flex justify-center">
-          <p>{stats.notAns}</p>
-        </div>
-      ),
-      ans: (
-        <div className="w-full flex justify-center">
-          <p>{stats.ans}</p>
-        </div>
-      ),
-    },
-  ];
+  const [page, setPage] = useState(1);
+  const [row, setRow] = useState(12);
 
+  const [loading, setLoading] = useState(false);
+
+  /* ---------------------- Load Data ---------------------- */
+  const loadData = useCallback(async () => {
+    try {
+      setLoading(true);
+
+      const url =
+        "setad/GetKaryabiPortalReport" +
+        "?ostanCode=" + (provinceKey ?? "") +
+        "&startDate=" + (fromDate ?? "") +
+        "&endDate=" + (toDate ?? "") +
+        "&pageNumber=" + page +
+        "&pageSize=" + row;
+
+      const res = await axiosReq(url, "get");
+
+      const items = res?.data?.data?.data || [];
+      const total = res?.data?.data?.count || 0;
+
+      const mapped = items.map((item, index) => ({
+        row: (page - 1) * row + index + 1,
+        province: item.ostanTitle,
+        sentCount: item.cnt,
+        notAns: item.cntNull,
+        ans: item.cntNotNull,
+      }));
+
+      setData(mapped);
+      setCount(total);
+    } catch (err) {
+      console.log("❌ Box10 API Error:", err);
+      setData([]);
+      setCount(0);
+    } finally {
+      setLoading(false);
+    }
+  }, [provinceKey, fromDate, toDate, page, row]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  /* ---------------------- Download Excel ---------------------- */
   const handleDownloadExcel = () => {
-    console.log("BOX 10 / Unique ID Applicants Excel", {
-      provinceKey,
-      provinceName,
-      fromDate,
-      toDate,
-    });
+    const url =
+      "/api/Reports/ExportKaryabiPortalReportExcel" +
+      "?ostanCode=" + (provinceKey ?? "") +
+      "&startDate=" + (fromDate ?? "") +
+      "&endDate=" + (toDate ?? "");
+
+    window.open(url, "_blank");
   };
 
   return (
     <div className="w-full pt-[32px] pb-[40px] border-t mt-10 border-dGray">
-      {/* فیلتر بالا مطابق اسکرین‌شات راست: فقط بازه تاریخ */}
+      
+      {/* Filters */}
       <div className="w-full flex flex-wrap items-end justify-between gap-4 mb-6">
+
         <div className="flex flex-wrap gap-4 justify-start">
+
           <div className="w-[160px]">
             <MainInput2
               label="از تاریخ"
               date
               value={fromDate}
-              onChange={setFromDate}
+              onChange={(v) => {
+                setFromDate(v);
+                setPage(1);
+              }}
             />
           </div>
 
@@ -118,7 +101,10 @@ const Box10 = ({ provinceKey, provinceName }) => {
               label="تا تاریخ"
               date
               value={toDate}
-              onChange={setToDate}
+              onChange={(v) => {
+                setToDate(v);
+                setPage(1);
+              }}
             />
           </div>
         </div>
@@ -132,8 +118,16 @@ const Box10 = ({ provinceKey, provinceName }) => {
         </div>
       </div>
 
-      {/* جدول درخواست‌های شناسه یکتا */}
-      <MainTable2 data={data} columns={columns} />
+      <MainTable2
+        data={data}
+        columns={columns}
+        count={count}
+        page={page}
+        setPage={setPage}
+        row={row}
+        setRow={setRow}
+        loading={loading}
+      />
     </div>
   );
 };

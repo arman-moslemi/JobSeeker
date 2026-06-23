@@ -1,9 +1,9 @@
 
 import { Outlet } from "react-router-dom";
-import { SecuritySideBar, SecurityTopBar } from "../components";
+import { SecuritySideBar, SecurityTopBar, BottomBox } from "../components";
 import { useState, useRef, useEffect } from "react";
 
-const SecurityLayout = () => {
+const SecurityLayout = ({ mainRole }) => {
 
     const [isOpen, setIsOpen] = useState(false);
     const sidebarRef = useRef(null);
@@ -27,11 +27,15 @@ const SecurityLayout = () => {
         <>
             <div className="w-full flex">
                 <div ref={sidebarRef}>
-                    <SecuritySideBar setIsOpen={setIsOpen} isOpen={isOpen} />
+                    <SecuritySideBar setIsOpen={setIsOpen} isOpen={isOpen} mainRole={mainRole} />
                 </div>
-                <div className="w-full pb-28">
-                    <div className="w-full"><SecurityTopBar setIsOpen={setIsOpen} /></div>
-                    <Outlet />
+                <div className="w-full  flex flex-col min-h-screen">
+                    <div className="w-full"><SecurityTopBar setIsOpen={setIsOpen} mainRole={mainRole} /></div>
+                    <div className="flex-grow pb-10">
+                        <Outlet />
+                    </div>
+
+                    <BottomBox mode={true} getFromCookie={true} />
                 </div>
             </div>
         </>

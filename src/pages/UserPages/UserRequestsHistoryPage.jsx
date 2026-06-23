@@ -7,6 +7,7 @@ import Eye from '../../assets/icons/UserIcon/Eye';
 import Info from '../../assets/icons/UserIcon/InfoTab';
 import Analysis from '../../assets/icons/UserIcon/Analysis';
 import { axiosReq } from "../../commons/axiosReq";
+import Cookies from 'universal-cookie';
 
 const tableColumns1 = [
     {
@@ -78,7 +79,6 @@ const UserRequestsHistoryPage = () => {
 
             // params.append("pageNumber", page);
             // params.append("pageSize", row);
-            // params.append("nationalCode", "6469566308");
 
             // if (filters.employmentType)
             //     params.append("karyabiTypeCo", filters.employmentType);
@@ -99,8 +99,10 @@ const UserRequestsHistoryPage = () => {
             //     `request/GetKaryabiRequestsByUser?${params.toString()}`,
             //     "get"
             // );
+                            const cookies = new Cookies();
+                                          const userNationalCode = cookies.get("userNationalCode");
             var noe = filters.noeShakhsCo ? filters.noeShakhsCo : "";
-            const response = await axiosReq("request/GetKaryabiRequestsByUser?pageNumber=" + page + "&pageSize=" + row + "&karyabiTypeCo=" + filters.employmentType + "&vaziatCode=" + noe + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate + "&nationalCode=" + '6469566308' + "&requestType=" + filters.requestType + "&noeShakhsCo=" + filters.noeShakhsCo, "get");
+            const response = await axiosReq("request/GetKaryabiRequestsByUser?pageNumber=" + page + "&pageSize=" + row + "&karyabiTypeCo=" + filters.employmentType + "&vaziatCode=" + noe + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate + "&nationalCode=" + userNationalCode + "&requestType=" + filters.requestType + "&noeShakhsCo=" + filters.noeShakhsCo, "get");
             console.log("Response from getTableData API:");
             console.log(response)
 
@@ -204,7 +206,7 @@ const UserRequestsHistoryPage = () => {
         employmentType: <div className='w-full flex justify-center'><p>{data.employmentType}</p></div>,
         date: <div className='w-full flex justify-center'><p>{data.date}</p></div>,
         latestStatus: <div className='w-full flex justify-center'><div onClick={() => { setSelectedStatus(data.latestStatus); setViewInfoModal(true); }} className='cursor-pointer'><Info /></div></div>,
-        view: <div className='w-full flex justify-end pl-12'><button onClick={() => navigate("/user/requestInformation/personal", { state: data.view })} className='w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center'><Eye color={'#F6AE2D'} /></button></div>,
+        view: <div className='w-full flex justify-end pl-12'><button onClick={() => navigate(`/user/requestInformation/personal?edit=${data.view}`)} className='w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center'><Eye color={'#F6AE2D'} /></button></div>,
 
     }));
 

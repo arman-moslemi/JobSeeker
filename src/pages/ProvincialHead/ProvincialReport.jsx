@@ -1,9 +1,11 @@
 // src/pages/Provincial/ProvincialReport.jsx
 import React, { useMemo, useState, useEffect } from "react";
-import { MainInput2, MainTable2, MainButton } from "../../components";
+import { MainInput2, MainTable2, MainButton, MainModal } from "../../components";
 import Analysis from "../../assets/icons/UserIcon/Analysis";
 import { axiosReq } from "../../commons/axiosReq";
 import { OrbitProgress } from 'react-loading-indicators';
+import Info from '../../assets/icons/UserIcon/InfoTab';
+import ExportExcel from "../../components/Setad/ExcelExportModal";
 
 
 const tableColumns = [
@@ -13,6 +15,9 @@ const tableColumns = [
   { name: "nationalCode", title: <div className="w-full flex justify-center"><p>کد ملی</p></div> },
   { name: "agencyName", title: <div className="w-full flex justify-center"><p>نام کاریابی</p></div> },
   { name: "city", title: <div className="w-full flex justify-center"><p>شهرستان</p></div> },
+  { name: "karyabiType", title: <div className="w-full flex justify-center"><p>نوع کاریابی</p></div> },
+  { name: "lastModidiedDate", title: <div className="w-full flex justify-center"><p>تاریخ آخرین تغییر</p></div> },
+  { name: "lastVaziat", title: <div className="w-full flex justify-center"><p>وضعیت</p></div> },
 ];
 
 const baseRows = [
@@ -49,6 +54,9 @@ const ProvincialReport = () => {
   const [count, setCount] = useState();
   const [tableData, setTableData] = useState([]);
   const [tableLoading, setTableLoading] = useState(true);
+  const [selectedStatus, setSelectedStatus] = useState("");
+  const [viewInfoModal, setViewInfoModal] = useState(false);
+  const [excelOpen, setExcelOpen] = useState(false);
 
   const [filters, setFilters] = useState({
     nationalCode: "",
@@ -81,6 +89,9 @@ const ProvincialReport = () => {
           nationalCode: u.nationalCode,
           agencyName: u.karyabiName,
           city: u.shahrestanName,
+          karyabiType: u.karyabiType,
+          lastModidiedDate: u.lastModidiedDate,
+          lastVaziat: u.lastVaziat,
         }));
 
         setTableData(mapped);
@@ -117,8 +128,26 @@ const ProvincialReport = () => {
     city: (
       <div className="w-full flex justify-center"><p>{row.city}</p></div>
     ),
+    karyabiType: (
+      <div className="w-full flex justify-center"><p>{row.karyabiType}</p></div>
+    ),
+    lastModidiedDate: (
+      <div className="w-full flex justify-center"><p>{row.lastModidiedDate}</p></div>
+    ),
+    lastVaziat: (
+      <div className='w-full flex justify-center'><div onClick={() => { setSelectedStatus(row.lastVaziat); setViewInfoModal(true); }} className='cursor-pointer'><Info /></div></div>
+    ),
   }));
+  const exportUrl = useMemo(() => {
+    return (
+      "expert/GetEstelam?pageNumber=" + 1 +
+      "&pageSize=" + 100000 + "&nationalCode=" + filters.nationalCode + "&rahgiriCode=" + filters.trackingCode +
+      "&karyabiName=" + filters.agencyName
 
+    );
+  }, [
+    filters.nationalCode, filters.trackingCode, filters.agencyName
+  ]);
 
   return (
     <div className="w-full px-[23px] pt-[57px] pb-[70px]">
@@ -133,7 +162,7 @@ const ProvincialReport = () => {
             <MainButton
               label="گزارش‌گیری"
               icon={<Analysis color={"#86BBD8"} />}
-              onClick={() => console.log("TODO: گزارش‌گیری")}
+              onClick={() => setExcelOpen(true)}
             />
           </div>
         </div>
@@ -143,8 +172,8 @@ const ProvincialReport = () => {
           {/* 1) نام کاریابی */}
           <div className="col-span-4 md:col-span-6 xs:col-span-12">
             <MainInput2
-              label="جستجو بر اساس نام کاریابی"
-              holder="مثلاً فراپویش..."
+              label="جستجو"
+              holder="بر اساس نام،نام خانوادگی،نام کاریابی"
               value={filters.agencyName}
               onChange={(e) => updateFilter('agencyName', e.target.value)}
 
@@ -187,10 +216,52 @@ const ProvincialReport = () => {
           {tableLoading ?
             <div className='w-full flex justify-center'><OrbitProgress variant="dotted" color="#33658A" size="medium" text="" textColor="" /></div>
             :
-            <MainTable2 data={tableData1} columns={tableColumns} />
+            <MainTable2 data={tableData1} columns={tableColumns} count={count} page={page} setPage={setPage} row={row} setRow={setRow} />
           }
         </div>
       </div>
+
+      {excelOpen && (
+        <MainModal
+          mid
+          setShowModal={setExcelOpen}
+          title="انتخاب ستون‌های خروجی اکسل"
+          text={
+            <ExportExcel
+              apiUrl={exportUrl}
+              columns={tableColumns}
+              fileName="گزارش.xlsx"
+              onClose={() => setExcelOpen(false)}
+              mapData={(apiData) =>
+                apiData.map((u, idx) => ({
+                  row: idx + 1,
+                  id: u.row ?? idx,
+                  fullName: u.fullName,
+                  trackingCode: u.rahgiriCode,
+                  nationalCode: u.nationalCode,
+                  agencyName: u.karyabiName,
+                  city: u.shahrestanName,
+                  karyabiType: u.karyabiType,
+                  lastModidiedDate: u.lastModidiedDate,
+                  lastVaziat: u.lastVaziat,
+                }))
+              }
+            />
+          }
+        />
+
+      )}
+
+      {viewInfoModal && (
+        <MainModal
+          title={'آخرین وضعیت'}
+
+          setShowModal={setViewInfoModal}
+          text={
+            <p className='font-IRANYekanBold text-[17px]'>{selectedStatus}</p>
+          }
+        />
+      )}
     </div>
   );
 };

@@ -27,7 +27,8 @@ export { default as UserRequestInformationEmploymentPage } from "./UserPages/Use
 export { default as UserRequestInformationJobPage } from "./UserPages/UserRequestInformationPages/UserRequestInformationJobPage";
 export { default as UserRequestInformationPersonalPage } from "./UserPages/UserRequestInformationPages/UserRequestInformationPersonalPage";
 export { default as UserRequestInformationUploadDocumentsPage } from "./UserPages/UserRequestInformationPages/UserRequestInformationUploadDocumentsPage";
-export { default as UserRequestInformationForm } from "./UserPages/UserRequestInformationPages/UserRequestInformationForm"
+export { default as UserRequestInformationForm } from "./UserPages/UserRequestInformationPages/UserRequestInformationForm";
+export { default as UserRequestInformationForeign } from "./UserPages/UserRequestInformationPages/UserRequestInformationForeign";
 
 
 //*************************************Login ******************** */
@@ -49,8 +50,8 @@ export { default as AddOldAgency } from "./ProvincialHead/OldAgencies/AddOldAgen
 export { default as ProvencialUsersList } from "./ProvincialHead/Users/UsersList";
 export { default as ProvincialAddUser } from "./ProvincialHead/Users/AddUser";
 export { default as RequestInformationPage } from "./ProvincialHead/RequestInformationPage";
-export { default as ProvincialReport} from "./ProvincialHead/ProvincialReport";
-export { default as OldManagerList} from "./ProvincialHead/Users/OldManagerList";
+export { default as ProvincialReport } from "./ProvincialHead/ProvincialReport";
+export { default as OldManagerList } from "./ProvincialHead/Users/OldManagerList";
 export { default as ProvincialHeadViewRequestsStepsPage } from "./ProvincialHead/ProvincialHeadViewRequestsStepsPage";
 //************************************Setad******************************** */
 
@@ -99,4 +100,9 @@ export { default as ContactUs } from "./MainPages/ContactUs";
 //**************************************Admin **************************/
 export { default as AdminDashboardPage } from "./Admin/AdminDashboardPage";
 export { default as AdminUsersList } from "./Admin/AdminUsersList";
-export { default as AdminIncreaseTime } from "./Admin/AdminIncreaseTime"
+export { default as AdminIncreaseTime } from "./Admin/AdminIncreaseTime";
+export { default as AdminSetadUsers } from "./Admin/AdminSetadUsers";
+export { default as AdminOnlyUsers } from "./Admin/AdminOnlyUsers";
+export { default as AdminProvinceUsers } from "./Admin/AdminProvinceUsers";
+export { default as AdminSupportPage } from "./Admin/AdminSupportPage";
+export { default as AdminNewTicketPage } from "./Admin/AdminNewTicketPage";

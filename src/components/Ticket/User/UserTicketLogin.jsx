@@ -136,7 +136,7 @@ const UserTicketLogin = () => {
         <div className="flex justify-between">
           {/* <div className="flex justify-end">
           <Link
-            to={"/karyabiLogin"}
+            to={"/"}
             className="text-[15px] text-[#1844a8] border-b border-dashed border-b-[#1844a8]"
           >
             ورود به سایت کاریابی

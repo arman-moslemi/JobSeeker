@@ -34,7 +34,7 @@ export const demoUsers = [
         username: "central",
         password: "123456",
         role: "central",
-        homeRoute: "/central/dashboard",
+        homeRoute: "/central/submittedAppeals",
       },
       {
         username: "admin",

@@ -4,10 +4,11 @@ import Bell from "../../../assets/icons/UserIcon/Bell";
 import Person from "../../../assets/icons/UserIcon/Person";
 import Down from "../../../assets/icons/UserIcon/Down";
 import More from "../../../assets/icons/UserIcon/More";
+import Cookies from "universal-cookie";
 
 const internalRequestTitles = {
   initialReview:
-    "درخواست‌های در انتظار بررسی اولیه و بارگزاری گزارش ارزیابی و تعیین زمان جلسه و ارسال دعوتنامه",
+    "درخواست‌های در انتظار بررسی اولیه و بارگذاری گزارش ارزیابی و تعیین زمان جلسه و ارسال دعوتنامه",
   defectReReview:
     "درخواست‌های رفع نقص شده و نیاز به بررسی مجدد و تعیین زمان جلسه",
   sessionMinutesUpload:
@@ -31,6 +32,17 @@ const ProvincialTopBar = ({ setIsOpen }) => {
   const segments = pathname.split("/");
   const { user } = location.state || {};
   const isEdit = !!user?.id;
+  const cookies = new Cookies();
+  const role2 = cookies.get("Role");
+  const alertNearDeadline = cookies.get("alertNearDeadline");
+
+
+  useEffect(() => {
+    console.log('fff');
+    console.log(alertNearDeadline);
+    console.log(role2);
+  }, []);
+
 
   useEffect(() => {
     const updateTime = () => {
@@ -56,6 +68,7 @@ const ProvincialTopBar = ({ setIsOpen }) => {
     const intervalId = setInterval(updateTime, 1000);
 
     return () => clearInterval(intervalId);
+
   }, []);
 
   return (
@@ -68,6 +81,9 @@ const ProvincialTopBar = ({ setIsOpen }) => {
         )}
         {isActive("/provincial/internal/dashboard") && (
           <p className="text-[18px] font-IRANYekanExtra">کاریابی داخلی</p>
+        )}
+        {isActive("/provincial/external/dashboard") && (
+          <p className="text-[18px] font-IRANYekanExtra">کاریابی خارجی</p>
         )}
 
         {segments[1] === "provincial" &&
@@ -111,9 +127,14 @@ const ProvincialTopBar = ({ setIsOpen }) => {
         <div className="ml-3 z940:ml-0 z940:mt-2 max-w-[280px]">
           <p className="text-[15px] font-IRANYekanBold text-[#444] truncate">
             کاربر{" "}
-            <span className="font-IRANYekanExtra text-mainBlue">
-              رئیس هیئت استانی
-            </span>
+            {role2 === "ExpertOstan" ?
+              <span className="font-IRANYekanExtra text-mainBlue">
+                کارشناس استانی
+              </span>
+              :
+              <span className="font-IRANYekanExtra text-mainBlue">
+                رئیس هیئت استانی
+              </span>}
             ، خوش آمدید!
           </p>
         </div>
@@ -139,7 +160,7 @@ const ProvincialTopBar = ({ setIsOpen }) => {
             >
               <Bell color={"#C00000"} />
               <div className="absolute right-0 top-1 w-[11px] h-[11px] bg-darkRed rounded-full flex  justify-center items-center ">
-                <p className="text-[10px] font-IRANYekanExtra text-white">3</p>
+                <p className="text-[10px] font-IRANYekanExtra text-white">{alertNearDeadline}</p>
               </div>
             </button>
 
@@ -172,12 +193,12 @@ const ProvincialTopBar = ({ setIsOpen }) => {
           </div>
 
           {/* آیکن پروفایل و فلش پایین */}
-          <div className="h-[48px] w-[48px] bg-mainYellow flex justify-center items-center rounded-full mr-2">
+          {/* <div className="h-[48px] w-[48px] bg-mainYellow flex justify-center items-center rounded-full mr-2">
             <Person />
           </div>
           <div className="mr-[6px]">
             <Down />
-          </div>
+          </div> */}
         </div>
       </div>
     </div>

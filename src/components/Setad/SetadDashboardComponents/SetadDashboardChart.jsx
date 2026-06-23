@@ -99,8 +99,8 @@ const SetadDashboardChart = () => {
       legendItems={legendItems}
       filters={filters}
       min={0}
-      max={110}
-      stepSize={10}
+      max={2000}
+      stepSize={50}
       stacked={false}
     />
   );

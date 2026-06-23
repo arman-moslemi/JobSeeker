@@ -6,9 +6,10 @@ import Eye from "../../../assets/icons/UserIcon/Eye";
 import { axiosReq } from "../../../commons/axiosReq";
 import { useNavigate, useLocation } from "react-router-dom";
 import { OrbitProgress } from 'react-loading-indicators';
+import Info from '../../../assets/icons/UserIcon/Info';
 
 
-const AddUser = ({ token }) => {
+const AddUser = ({ token, mainRole }) => {
   const [signatureFileName, setSignatureFileName] = useState("");
   const navigate = useNavigate();
   const location = useLocation();
@@ -17,9 +18,11 @@ const AddUser = ({ token }) => {
   const [mainUser, setMainUser] = useState();
   const [isLoading, setIsLoading] = useState(true);
   const [isLoading2, setIsLoading2] = useState(true);
+  const [provincesResData, setProvincesResData] = useState(null);
 
   const [initialValues, setInitialValues] = useState({
     roleId: 0,
+    province: 0,
     sematId: 0,
     firstName: "",
     lastName: "",
@@ -32,7 +35,7 @@ const AddUser = ({ token }) => {
     sign: ""
   });
   // const ostanCode = location.state?.ostanCode || localStorage.getItem("ostanCode") || "1206000000";
-  const { user } = location.state || {};
+  const { user, isSetad } = location.state || {};
   console.log('jhvjhv');
   console.log(user);
   const isEdit = !!user?.id;
@@ -83,6 +86,7 @@ const AddUser = ({ token }) => {
     console.log(user)
     setInitialValues({
       roleId: user?.roleId,
+      province: user?.province,
       sematId: user?.sematId === null ? 0 : user?.sematId,
       firstName: user?.name,
       lastName: user?.family,
@@ -104,6 +108,10 @@ const AddUser = ({ token }) => {
     getpositions();
     getSemat();
 
+    if (mainRole === "admin" && isSetad === false) {
+      getProvincesList();
+    }
+
   }, []);
 
   const normalizeDigits = (val) => {
@@ -120,10 +128,23 @@ const AddUser = ({ token }) => {
 
   const validationSchema = Yup.object().shape({
 
-    roleId: Yup.string()
-      .required("نقش الزامی است"),
-    sematId: Yup.string()
-      .required("سمت الزامی است"),
+    roleId: Yup.string().when([], {
+      is: () => mainRole !== "admin",
+      then: (schema) => schema.required("نقش الزامی است"),
+      otherwise: (schema) => schema.notRequired(),
+    }),
+
+    sematId: Yup.string().when([], {
+      is: () => mainRole !== "admin",
+      then: (schema) => schema.required("سمت الزامی است"),
+      otherwise: (schema) => schema.notRequired(),
+    }),
+
+    province: Yup.string().when([], {
+      is: () => mainRole === "admin" && isSetad === false,
+      then: (schema) => schema.required("استان الزامی است"),
+      otherwise: (schema) => schema.notRequired(),
+    }),
     firstName: Yup.string()
       .trim()
       .required("نام الزامی است")
@@ -157,20 +178,46 @@ const AddUser = ({ token }) => {
     })
   });
 
+  const getProvincesList = async () => {
+    if (provincesResData) return;
+    try {
+      const res = await axiosReq("baseInfo/GetAllOstans", "get");
+      if ((res?.status === 200 || res?.status === 204)) {
+        var prov = [];
+        res.data.data.forEach(item => {
+
+          prov.push({ id: item.code, name: item.name })
+        });
+        setProvincesResData(prov);
+        console.log(res.data.data);
+      } else {
+        console.warn("Unexpected API structure:", res);
+      }
+    } catch (err) {
+      console.error("❌ Error fetching alerts:", err);
+    }
+  };
+
 
 
   const handleSubmit = async (values, { setSubmitting, setStatus, setFieldError }) => {
     setStatus("");
 
     try {
-      const isHarasat = values?.roleId === 3;
-      const isHarasat2 = user?.roleId === 3;
+
+      const isHarasat = [3, 4, 5].includes(Number(values?.roleId));
+      const isHarasat2 = [3, 4, 5].includes(Number(user?.roleId));
       const isEdit = !!user?.id;
 
       const dto = {
         userId: user?.id,   // مهم برای ویرایش
-        roleId: values?.roleId || 0,
-        sematId: isHarasat || isHarasat2 ? 0 : values?.sematId || 0,
+        roleId: mainRole === "admin"
+          ? (isSetad ? 2 : 3)
+          : (values?.roleId || 0),
+        ostanCode: values?.province || "",
+        sematId: mainRole === "admin"
+          ? (isSetad ? 0 : 1)
+          : (isHarasat || isHarasat2 ? 0 : values?.sematId || 0),
         name: values?.firstName.trim(),
         family: values?.lastName.trim(),
         username: values?.username.trim(),
@@ -185,7 +232,8 @@ const AddUser = ({ token }) => {
         ? "expert/UpdateHeiatOstan"
         : "expert/CreateHeiatOstan";
 
-      const method = isEdit ? "put" : "post";
+      // const method = isEdit ? "put" : "post";
+      const method = "post";
 
       const res = await axiosReq(url, method, dto, "application/json");
 
@@ -204,8 +252,12 @@ const AddUser = ({ token }) => {
       if (res?.status === 200 || res?.status === 201) {
         setStatus(isEdit ? "کاربر با موفقیت ویرایش شد" : "کاربر با موفقیت ثبت شد");
 
+        const targetPath = mainRole === "admin"
+          ? (isSetad ? "/admin/setadUsers" : "/admin/provinceUsers")
+          : "/provincial/usersList";
+
         setTimeout(() => {
-          navigate("/provincial/usersList", {
+          navigate(targetPath, {
             state: {
               refresh: true,
               message: "کاربر جدید با موفقیت ایجاد شد",
@@ -223,6 +275,7 @@ const AddUser = ({ token }) => {
           Object.keys(data.errors).forEach((key) => {
             const fieldMap = {
               roleId: "roleId",
+              province: "province",
               sematId: "sematId",
               name: "firstName",
               family: "lastName",
@@ -265,13 +318,15 @@ const AddUser = ({ token }) => {
 
               return (
                 <Form>
-                  <button
-                    type="button"
-                    onClick={() => navigate("/provincial/usersList")}
-                    className="h-[44px] px-6 rounded-lg border mr-auto border-[#E5E5E5] text-[#555] font-IRANYekanBold hover:bg-gray-50 transition mb-6"
-                  >
-                    بازگشت به لیست کاربران
-                  </button>
+                  {mainRole === "admin" ? null :
+                    <button
+                      type="button"
+                      onClick={() => navigate("/provincial/usersList")}
+                      className="h-[44px] px-6 rounded-lg border mr-auto border-[#E5E5E5] text-[#555] font-IRANYekanBold hover:bg-gray-50 transition mb-6"
+                    >
+                      بازگشت به لیست کاربران
+                    </button>
+                  }
 
                   {status && (
                     <div className={`mb-6 p-4 rounded-lg text-[14px] font-IRANYekanBold ${status.includes("موفقیت")
@@ -282,41 +337,47 @@ const AddUser = ({ token }) => {
                     </div>
                   )}
 
-                  <div className="grid grid-cols-2 gap-6">
-
-                    <MainInput2
-                      label="نقش"
-                      listBox
-                      listItems={roles}
-                      listBoxHolder="انتخاب کنید"
-                      defaultVal={values?.roleId}
-                      // value={values?.role}
-                      value={roles.find(i => i.id === values?.roleId) || null}
-                      onChange={(item) => {
-                        setFieldValue("roleId", item.id);
-                        if (item?.id === 3) {
-                          setFieldValue("sematId", 0);
-                        }
-                      }}
-                      error={touched.roleId && errors.roleId}
-                      errorText={errors.roleId}
-                    />
+                  <div className="grid grid-cols-2 z940:grid-cols-1 gap-6">
+                    {mainRole === "admin" ? null :
+                      <MainInput2
+                        label="نقش"
+                        listBox
+                        listItems={roles}
+                        listBoxHolder="انتخاب کنید"
+                        defaultVal={values?.roleId}
+                        // value={values?.role}
+                        value={roles.find(i => i.id === values?.roleId) || null}
+                        onChange={(item) => {
+                          setFieldValue("roleId", item.id);
+                          console.log(item)
+                          if ([3, 4, 5].includes(item?.id)) {
+                            setFieldValue("sematId", 0);
+                          }
+                        }}
+                        error={touched.roleId && errors.roleId}
+                        errorText={errors.roleId}
+                      />
+                    }
 
                     {/* {!isHarasat || */}
-                    {values?.roleId != 3 ?
-                      <MainInput2
-                        label="سمت"
-                        listBox
-                        listItems={semats}
-                        listBoxHolder="انتخاب کنید"
-                        defaultVal={values?.sematId}
-                        value={semats.find(i => i.id === values?.sematId) || null}
-                        onChange={(item) => setFieldValue("sematId", item.id)}
-                        error={touched.sematId && errors.sematId}
-                        errorText={errors.sematId}
-                      />
-                      : null
-                    }
+                    {/* {mainRole === "admin" ? null : */}
+                      <div>
+                        {Number(values?.roleId)==3 ?
+                          <MainInput2
+                            label="سمت"
+                            listBox
+                            listItems={semats}
+                            listBoxHolder="انتخاب کنید"
+                            defaultVal={values?.sematId}
+                            value={semats.find(i => i.id === values?.sematId) || null}
+                            onChange={(item) => setFieldValue("sematId", item.id)}
+                            error={touched.sematId && errors.sematId}
+                            errorText={errors.sematId}
+                          />
+                          : null
+                        }
+                      </div>
+                    {/* } */}
 
                     <MainInput2
                       label="نام"
@@ -354,28 +415,55 @@ const AddUser = ({ token }) => {
                       error={touched.mobile && errors.mobile}
                       errorText={errors.mobile}
                     />
-
-                    <MainInput2
-                      label="رمز عبور"
-                      password
-                      leftIcon={<Eye />}
-                      value={values?.password}
-                      holder="رمزعبور را وارد کنید"
-                      onChange={(e) => setFieldValue("password", e.target.value)}
-                      error={touched.password && errors.password}
-                      errorText={errors.password}
-                    />
-
-                    <MainInput2
-                      label="تکرار رمز عبور"
-                      password
-                      leftIcon={<Eye />}
-                      value={values?.repeatPassword}
-                      holder="رمز عبور را مجدداً وارد کنید"
-                      onChange={(e) => setFieldValue("repeatPassword", e.target.value)}
-                      error={touched.repeatPassword && errors.repeatPassword}
-                      errorText={errors.repeatPassword}
-                    />
+                    <div>
+                      <MainInput2
+                        label="رمز عبور"
+                        password
+                        leftIcon={<Eye />}
+                        value={values?.password}
+                        holder="رمزعبور را وارد کنید"
+                        onChange={(e) => setFieldValue("password", e.target.value)}
+                        error={touched.password && errors.password}
+                        errorText={errors.password}
+                      />
+                      <div className="flex pt-[2px]">
+                        <div className="pt-[3px] pl-[3px]"><Info red /></div>
+                        <p className="font-IRANYekanMedium text-[12px] text-darkRed">حداقل ۸ کاراکتر و ترکیبی از حروف انگلیسی کوچک و بزرگ و اعداد و کاراکتر خاص باشد.</p>
+                      </div>
+                    </div>
+                    <div>
+                      <MainInput2
+                        label="تکرار رمز عبور"
+                        password
+                        leftIcon={<Eye />}
+                        value={values?.repeatPassword}
+                        holder="رمز عبور را مجدداً وارد کنید"
+                        onChange={(e) => setFieldValue("repeatPassword", e.target.value)}
+                        error={touched.repeatPassword && errors.repeatPassword}
+                        errorText={errors.repeatPassword}
+                      />
+                      <div className="flex pt-[2px]">
+                        <div className="pt-[3px] pl-[3px]"><Info red /></div>
+                        <p className="font-IRANYekanMedium text-[12px] text-darkRed">حداقل ۸ کاراکتر و ترکیبی از حروف انگلیسی کوچک و بزرگ و اعداد و کاراکتر خاص باشد.</p>
+                      </div>
+                    </div>
+                    {mainRole === "admin" && isSetad === false ?
+                      <MainInput2
+                        onClick={getProvincesList}
+                        label={'استان'}
+                        listBox={true}
+                        value={provincesResData?.find(c => c?.id == values.province) || null}
+                        onChange={(val) => {
+                          setFieldValue("province", val.id)
+                        }}
+                        // onBlur={() => setFieldTouched("province", true)}
+                        error={touched.province && errors.province}
+                        defaultVal={values?.province}
+                        listItems={provincesResData}
+                        listBoxHolder={'انتخاب کنید'}
+                      />
+                      : null
+                    }
 
                     <div className="mt-4">
                       <p className="font-IRANYekanBold text-[15px] mb-4">جنسیت</p>

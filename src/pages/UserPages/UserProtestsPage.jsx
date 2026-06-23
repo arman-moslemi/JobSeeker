@@ -9,6 +9,8 @@ import Info from '../../assets/icons/UserIcon/InfoTab';
 import { axiosReq } from "../../commons/axiosReq";
 import { useFormik } from "formik";
 import * as Yup from "yup";
+import Cookies from 'universal-cookie';
+import { apiUrl } from '../../commons/inFormTypes';
 
 const list1 = [
   { id: 1, name: 'در انتظار بررسی اولیه' },
@@ -69,16 +71,19 @@ const UserProtestsPage = () => {
   const [fileLoading, setFileLoading] = useState(true);
   const [viewInfoModal, setViewInfoModal] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState("");
+  const [sendEterasDescription, setSendEterasDescription] = useState("");
   const [tableData, setTableData] = useState([]);
   const [filesData, setFilesData] = useState([]);
   const [selectedFile, setSelectedFile] = useState(null);
   const [modalStatus, setModalStatus] = useState(null);
+  const [sel, setSel] = useState(null);
 
   const protestValidationSchema = Yup.object().shape({
     requestId: Yup.string().required("انتخاب پرونده الزامی است"),
     description: Yup.string()
       .required("وارد کردن توضیحات الزامی است")
       .min(10, "حداقل 10 کاراکتر وارد کنید"),
+    file: Yup.string().required("این فیلد الزامی است"),
 
     // file: Yup.mixed()
     //   .required("بارگذاری فایل الزامی است"),
@@ -88,7 +93,7 @@ const UserProtestsPage = () => {
     initialValues: {
       requestId: "",
       description: "",
-      // file: null,
+      file: "",
     },
     validationSchema: protestValidationSchema,
     onSubmit: async (values, { resetForm }) => {
@@ -101,10 +106,11 @@ const UserProtestsPage = () => {
 
         const payload = {
           description: values.description,
-          // file: values.file,
+          userEterasFile: values.file,
+          type: values.requestId.split('T')[1]
         };
 
-        const res = await axiosReq(`request/CreateKaryabiEterazByUserId/${values.requestId}`, "post", payload);
+        const res = await axiosReq(`request/CreateKaryabiEterazByUserId/${values.requestId.split('T')[0]}`, "post", payload);
 
         if (res?.status === 200 || res?.status === 201) {
           resetForm();
@@ -184,8 +190,11 @@ const UserProtestsPage = () => {
   const getTableData = async () => {
     setTableLoading(true);
     try {
+
       var noe = filters.noeShakhsCo ? filters.noeShakhsCo : "";
-      const response = await axiosReq("request/GetEterazByUserId?pageNumber=" + page + "&pageSize=" + row + "&karyabiTypeCo=" + filters.employmentType + "&vaziatCode=" + noe + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate + "&nationalCode=" + '6469566308' + "&requestType=" + filters.requestType + "&noeShakhsCo=" + filters.noeShakhsCo, "get");
+      const cookies = new Cookies();
+
+      const response = await axiosReq("request/GetEterazByUserId?pageNumber=" + page + "&pageSize=" + row + "&karyabiTypeCo=" + filters.employmentType + "&vaziatCode=" + noe + "&startDate=" + filters.fromDate + "&endDate=" + filters.toDate + "&nationalCode=" + cookies.get("userNationalCode") + "&requestType=" + filters.requestType + "&noeShakhsCo=" + filters.noeShakhsCo, "get");
       console.log("Response from getTableData API:");
       console.log(response)
 
@@ -201,6 +210,7 @@ const UserProtestsPage = () => {
           date: u.insertDate,
           latestStatus: u.vaziatName,
           view: u.idm,
+          sendEterasDescription: u.sendEterasDescription,
         }));
 
         setTableData(mapped);
@@ -217,7 +227,8 @@ const UserProtestsPage = () => {
   const getFiles = async () => {
     setFileLoading(true);
     try {
-      const response = await axiosReq("request/GetEterazByUserId?pageNumber=" + 1 + "&pageSize=" + 50 + "&karyabiTypeCo=" + 0 + "&vaziatCode=" + "" + "&startDate=" + "" + "&endDate=" + "" + "&nationalCode=" + '6469566308' + "&requestType=" + 0 + "&noeShakhsCo=" + 0 + "&eteraz=" + true, "get");
+      const cookies = new Cookies();
+      const response = await axiosReq("request/GetEterazByUserId?pageNumber=" + 1 + "&pageSize=" + 50 + "&karyabiTypeCo=" + 0 + "&vaziatCode=" + "" + "&startDate=" + "" + "&endDate=" + "" + "&nationalCode=" + cookies.get("userNationalCode") + "&requestType=" + 0 + "&noeShakhsCo=" + 0 + "&eteraz=" + true, "get");
       console.log("Response from getTableData API:");
       console.log(response)
 
@@ -225,7 +236,7 @@ const UserProtestsPage = () => {
         var prov = [];
         response.data.data.data.forEach(item => {
 
-          prov.push({ id: item.id, name: <p>{item.requestNumber} - {item.requestType} - {item.karyabiType}</p> })
+          prov.push({ id: item.idm + "T" + item.type, name: <p>{item.requestNumber} - {item.requestType} - {item.karyabiType}</p> })
         });
         setFilesData(prov);
         console.log("bnbnb");
@@ -255,11 +266,61 @@ const UserProtestsPage = () => {
     requestType: <div className="w-full flex justify-center"><p>{data.requestType}</p></div>,
     employmentType: <div className="w-full flex justify-center"><p>{data.employmentType}</p></div>,
     date: <div className="w-full flex justify-center"><p>{data.date}</p></div>,
-    latestStatus: <div className='w-full flex justify-center'><div onClick={() => { setSelectedStatus(data.latestStatus); setViewInfoModal(true); }} className='cursor-pointer'><Info /></div></div>,
-    view: <div className='w-full flex justify-end pl-12'><button onClick={() => { setSelectedStatus(data.latestStatus); setViewProtestModal(true); }} className='w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center'><Eye color={'#F6AE2D'} /></button></div>,
+    latestStatus: <div className='w-full flex justify-center'><div onClick={() => { setSelectedStatus(data?.latestStatus); setViewInfoModal(true); }} className='cursor-pointer'><Info /></div></div>,
+    view: <div className='w-full flex justify-end pl-12'><button onClick={() => { setSendEterasDescription(data?.sendEterasDescription); setViewProtestModal(true); setSel(data) }} className='w-[30px] h-[30px] rounded-full bg-lightYellow flex justify-center items-center'><Eye color={'#F6AE2D'} /></button></div>,
 
   }));
+  const handleDownload = async (item) => {
+    try {
+      const cookies = new Cookies();
 
+      // const token = localStorage.getItem('token'); // or wherever you store your token
+      const response = await fetch(`${apiUrl}file/download/${item}`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${cookies.get('token')}`, // if needed
+          'Accept': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const blob = await response.blob();
+
+      // Get filename from Content-Disposition header
+      const contentDisposition = response.headers.get('content-disposition');
+      let filename = item;
+      if (contentDisposition) {
+        const filenameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+        if (filenameMatch && filenameMatch[1]) {
+          filename = filenameMatch[1].replace(/['"]/g, '');
+        }
+      }
+
+      // Ensure filename has correct extension
+      // if (!filename.endsWith('.xlsx') && !filename.endsWith('.xls')) {
+      //     filename += '.xlsx';
+      // }
+
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+
+      // Cleanup
+      setTimeout(() => {
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+      }, 100);
+
+    } catch (error) {
+      console.error("Error downloading file:", error);
+    }
+  };
 
   return (
     <div className="w-full px-[23px] pt-[57px] pb-[70px]">
@@ -290,7 +351,7 @@ const UserProtestsPage = () => {
                 }}
               />
             </div>
-            <div className="col-span-1">
+            {/* <div className="col-span-1">
               <MainInput2
                 label={'وضعیت درخواست'}
                 listBox={true}
@@ -300,7 +361,7 @@ const UserProtestsPage = () => {
                 value={requestStatusResData?.find(x => x.id === filters.requestStatus)}
                 onChange={(item) => updateFilter('requestStatus', item.id)}
               />
-            </div>
+            </div> */}
             <div className="col-span-1">
               <MainInput2
                 date={true}
@@ -377,8 +438,15 @@ const UserProtestsPage = () => {
                     }
                   />
                 </div>
-                <p className='text-[15px] font-IRANYekanBold mt-[17px] mb-2'>بارگزاری فایل</p>
-                <div className='w-full'><UploadFile /></div>
+                <p className='text-[15px] font-IRANYekanBold mt-[17px] mb-2'>بارگذاری فایل</p>
+                <div className='w-full'>
+                  <UploadFile
+                    setFile={(f) => {
+                      protestFormik.setFieldValue("file", f || "");
+                    }}
+                    type={protestFormik.values.requestId.split('T')[1]}
+                  />
+                </div>
                 <div className='w-full flex justify-center'>
                   <button
                     type="submit"
@@ -401,7 +469,7 @@ const UserProtestsPage = () => {
           text={
             <div className='flex flex-col w-full'>
               {/* چیپ وضعیت بالای مودال */}
-              <div className='w-full flex justify-end'>
+              {/* <div className='w-full flex justify-end'>
                 {modalStatus === "rejected" ? (
                   <div className='bg-darkRed w-[90px] h-[30px] rounded-full flex justify-center items-center'>
                     <p className='text-[14px] text-white font-IRANYekanExtra'>رد شده</p>
@@ -415,34 +483,35 @@ const UserProtestsPage = () => {
                     <p className='text-[14px] text-white font-IRANYekanExtra'>تایید شده</p>
                   </div>
                 )}
-              </div>
+              </div> */}
 
               {/* متن اعتراض کاربر */}
               <div className='w-full bg-lightLightBlue rounded-[5px] p-4 my-4'>
                 <p className='w-full text-[15px] font-IRANYekanMedium mb-[10px]'>
-                  من به دلیل فلان و فلان به این نتیجه اعتراض دارم
+                  {sendEterasDescription}
                 </p>
                 <div className='w-full flex justify-start'>
-                  <div className='h-[33px] bg-mainBlue rounded-full px-4 flex justify-center items-center'>
+                  <div onClick={() => handleDownload(sel?.userEterazFileName)} className='h-[33px] bg-mainBlue rounded-full px-4 flex justify-center items-center cursor-pointer'>
                     <TagFile />
-                    <p className='text-[15px] text-white font-IRANYekanMedium mr-[9px]'>ax.jpg</p>
+                    <p className='text-[15px] text-white font-IRANYekanMedium mr-[9px]'>{sel?.userEterazFileName}</p>
                   </div>
                 </div>
               </div>
 
               {/* نتیجه ارزیابی */}
               <p className='text-[18px] font-IRANYekanExtra'>نتیجه ارزیابی</p>
-              <div className='w-full bg-lightYellow rounded-[5px] p-4 mt-3'>
-                <p className='w-full text-[15px] font-IRANYekanMedium mb-[10px]'>
-                  با توجه به بررسی‌های انجام شده و نتیجه هیئت مرکزی، اعتراض شما مورد تایید واقع نشد.
-                </p>
-                <div className='w-full flex justify-start'>
-                  <div className='h-[33px] bg-mainBlue rounded-full px-4 flex justify-center items-center'>
-                    <TagFile />
-                    <p className='text-[15px] text-white font-IRANYekanMedium mr-[9px]'>ax.jpg</p>
+              {sel?.setadResponse ?
+                <div className='w-full bg-lightYellow rounded-[5px] p-4 mt-3'>
+                  <p className='w-full text-[15px] font-IRANYekanMedium mb-[10px]'>
+                    {sel?.setadResponse}
+                  </p>
+                  <div className='w-full flex justify-start'>
+                    <div onClick={() => handleDownload(sel?.setadEterazFileName)} className='h-[33px] bg-mainBlue rounded-full px-4 flex justify-center items-center cursor-pointer'>
+                      <TagFile />
+                      <p className='text-[15px] text-white font-IRANYekanMedium mr-[9px]'>{sel?.setadEterazFileName}</p>
+                    </div>
                   </div>
-                </div>
-              </div>
+                </div> : null}
 
               {/* فقط اگر "اعلام نقص شده" باشد، امکان توضیح و آپلود مجدد نشان داده شود */}
               {modalStatus === "defect" && (
@@ -454,7 +523,7 @@ const UserProtestsPage = () => {
                       holder={'توضیحات خود را اینجا بنویسید'}
                     />
                   </div>
-                  <p className='text-[15px] font-IRANYekanBold mt-[17px] mb-2'>بارگزاری فایل</p>
+                  <p className='text-[15px] font-IRANYekanBold mt-[17px] mb-2'>بارگذاری فایل</p>
                   <div className='w-full'><UploadFile /></div>
                 </>
               )}

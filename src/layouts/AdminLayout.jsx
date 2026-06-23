@@ -1,15 +1,40 @@
 
 import { Outlet } from "react-router-dom";
-import { AdminSideBar,AdminTopBar } from "../components";
-const AdminLayout = () =>{
+import { AdminSideBar, AdminTopBar, BottomBox } from "../components";
+import { useState, useRef, useEffect } from "react";
+const AdminLayout = () => {
+
+    const [isOpen, setIsOpen] = useState(false);
+    const sidebarRef = useRef(null);
+
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (
+                isOpen &&
+                sidebarRef.current &&
+                !sidebarRef.current.contains(event.target)
+            ) {
+                setIsOpen(false);
+            }
+        };
+
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => document.removeEventListener("mousedown", handleClickOutside);
+    }, [isOpen]);
 
     return (
         <>
-             <div className="w-full flex">
-                <AdminSideBar />
-                <div className="w-full pb-28">
-                    <div className="w-full"><AdminTopBar /></div>
-                    <Outlet />
+            <div className="w-full flex">
+                <div ref={sidebarRef}>
+                    <AdminSideBar setIsOpen={setIsOpen} isOpen={isOpen} />
+                </div>
+                <div className="w-full  flex flex-col min-h-screen">
+                    <div className="w-full"><AdminTopBar setIsOpen={setIsOpen} /></div>
+                    <div className="flex-grow pb-10">
+                        <Outlet />
+                    </div>
+
+                    <BottomBox mode={true} getFromCookie={true} />
                 </div>
             </div>
         </>

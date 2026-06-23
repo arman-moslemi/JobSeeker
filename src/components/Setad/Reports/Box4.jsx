@@ -1,195 +1,150 @@
-// مثلا: src/components/BoxReports/Box4.jsx
+// src/components/BoxReports/Box4.jsx
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { MainButton, MainInput2, MainTable2 } from "../..";
 import Analysis from "../../../assets/icons/UserIcon/Analysis";
+import { axiosReq } from "../../../commons/axiosReq";
 
-// آپشن‌های تستی
 const reportTypeOptions = [
-  { id: 1, name: "همه گزارش‌ها" },
-  { id: 2, name: "گزارش صدور" },
-  { id: 3, name: "گزارش تمدید" },
-  { id: 4, name: "گزارش ابطال / تعلیق" },
+  { id: 1, name: "همه گزارش‌ها" },        // dbType = 1
+  { id: 3, name: "داخلی‌ها" },            // dbType = 3
+  { id: 4, name: "خارجی‌ها" },            // dbType = 4
 ];
 
 const requestTypeOptions = [
-  { id: 1, name: "همه درخواست‌ها" },
-  { id: 2, name: "درخواست جدید" },
-  { id: 3, name: "درخواست تمدید" },
-  { id: 4, name: "درخواست ابطال / تعلیق" },
+  { id: -1, name: "همه درخواست‌ها" },
+  { id: 1, name: "درخواست جدید" },
+  { id: 2, name: "درخواست تمدید" },
+  { id: 3, name: "درخواست ابطال / تعلیق" },
 ];
 
-// ستون‌های جدول مطابق عکس
 const tableColumns = [
-  {
-    name: "row",
-    title: (
-      <div className="w-full flex justify-start">
-        <p>ردیف</p>
-      </div>
-    ),
-  },
-  {
-    name: "province",
-    title: (
-      <div className="w-full flex justify-start">
-        <p>استان</p>
-      </div>
-    ),
-  },
-  {
-    name: "internalReal",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>تعداد کاریابی داخلی حقیقی</p>
-      </div>
-    ),
-  },
-  {
-    name: "internalLegal",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>تعداد کاریابی داخلی حقوقی</p>
-      </div>
-    ),
-  },
-  {
-    name: "internalTotal",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>کل داخل</p>
-      </div>
-    ),
-  },
-  {
-    name: "foreignReal",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>تعداد کاریابی خارجی حقیقی</p>
-      </div>
-    ),
-  },
-  {
-    name: "foreignLegal",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>تعداد کاریابی خارجی حقوقی</p>
-      </div>
-    ),
-  },
-  {
-    name: "foreignTotal",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>کل خارجی</p>
-      </div>
-    ),
-  },
-  {
-    name: "grandTotal",
-    title: (
-      <div className="w-full flex justify-center">
-        <p>جمع کل</p>
-      </div>
-    ),
-  },
+  { name: "row", title: "ردیف" },
+  { name: "province", title: "استان" },
+
+  { name: "internalReal", title: "داخلی حقیقی" },
+  { name: "internalLegal", title: "داخلی حقوقی" },
+  { name: "internalTotal", title: "کل داخلی" },
+
+  { name: "foreignReal", title: "خارجی حقیقی" },
+  { name: "foreignLegal", title: "خارجی حقوقی" },
+  { name: "foreignTotal", title: "کل خارجی" },
+
+  { name: "grandTotal", title: "جمع کل" },
 ];
-
-// دیتای تستی – فقط برای استان انتخاب‌شده
-const buildMockTableData = (provinceName) => {
-  const name = provinceName || "-";
-
-  return [
-    {
-      row: (
-        <div className="w-full flex justify-start">
-          <p>1</p>
-        </div>
-      ),
-      province: (
-        <div className="w-full flex justify-start">
-          <p>{name}</p>
-        </div>
-      ),
-      internalReal: (
-        <div className="w-full flex justify-center">
-          <p>1</p>
-        </div>
-      ),
-      internalLegal: (
-        <div className="w-full flex justify-center">
-          <p>1</p>
-        </div>
-      ),
-      internalTotal: (
-        <div className="w-full flex justify-center">
-          <p>2</p>
-        </div>
-      ),
-      foreignReal: (
-        <div className="w-full flex justify-center">
-          <p>1</p>
-        </div>
-      ),
-      foreignLegal: (
-        <div className="w-full flex justify-center">
-          <p>1</p>
-        </div>
-      ),
-      foreignTotal: (
-        <div className="w-full flex justify-center">
-          <p>2</p>
-        </div>
-      ),
-      grandTotal: (
-        <div className="w-full flex justify-center">
-          <p>4</p>
-        </div>
-      ),
-    },
-  ];
-};
 
 const Box4 = ({ provinceKey, provinceName }) => {
-  const [selectedReportType, setSelectedReportType] = useState(null);
-  const [selectedRequestType, setSelectedRequestType] = useState(null);
+  const [selectedReportType, setSelectedReportType] = useState(null); // dbType
+  const [selectedRequestType, setSelectedRequestType] = useState(null); // requestType
+
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
 
-  const tableData = buildMockTableData(provinceName);
+  const [rows, setRows] = useState([]);
+  const [count, setCount] = useState(0);
 
+  const [page, setPage] = useState(1);
+  const [row, setRow] = useState(12);
+
+  const [loading, setLoading] = useState(false);
+
+  /* --------------------- Load Data ------------------------ */
+  const loadData = useCallback(async () => {
+    if (!provinceKey) return;
+
+    try {
+      setLoading(true);
+
+      const url =
+        "setad/GetKaryabiPersonTypeReport" +
+        "?ostCode=" + provinceKey +
+        "&startDate=" + (fromDate || "") +
+        "&endDate=" + (toDate || "") +
+        "&dbType=" + (selectedReportType?.id || 1) +
+        "&requestType=" + (selectedRequestType?.id ?? -1) +
+        "&pageNumber=" + page +
+        "&pageSize=" + row;
+
+      const res = await axiosReq(url, "get");
+
+      const apiData = res?.data?.data?.data || [];
+      const total = res?.data?.data?.count || 0;
+
+      // mapping DTO from backend
+      const mapped = apiData.map((item, index) => {
+        return {
+          row: (page - 1) * row + index + 1,
+          province: item.ostanName,
+
+          internalReal: item.cntHagDa?.toLocaleString(),
+          internalLegal: item.cntHogDa?.toLocaleString(),
+          internalTotal: item.daAll?.toLocaleString(),
+
+          foreignReal: item.cntHagKh?.toLocaleString(),
+          foreignLegal: item.cntHogKh?.toLocaleString(),
+          foreignTotal: item.khAll?.toLocaleString(),
+
+          grandTotal: item.total?.toLocaleString(),
+        };
+      });
+
+      setRows(mapped);
+      setCount(total);
+
+    } catch (err) {
+      console.log("❌ Box4 API Error:", err);
+      setRows([]);
+      setCount(0);
+    } finally {
+      setLoading(false);
+    }
+
+  }, [
+    provinceKey,
+    fromDate,
+    toDate,
+    selectedReportType,
+    selectedRequestType,
+    page,
+    row,
+  ]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  /* ------------------ Download Excel ------------------- */
   const handleDownloadExcel = () => {
-    console.log("Download Excel (Box4) with filters:", {
-      provinceKey,
-      provinceName,
-      reportType: selectedReportType,
-      requestType: selectedRequestType,
-      fromDate,
-      toDate,
-    });
+    const url =
+      "/api/Reports/ExportKaryabiPersonTypeExcel" +
+      "?ostCode=" + provinceKey +
+      "&startDate=" + (fromDate || "") +
+      "&endDate=" + (toDate || "") +
+      "&dbType=" + (selectedReportType?.id || 1) +
+      "&requestType=" + (selectedRequestType?.id ?? -1);
+
+    window.open(url, "_blank");
   };
 
   return (
     <div className="w-full pt-[32px] pb-[40px] border-t mt-10 border-dGray">
-      <div className="w-full bg-white rounded-[15px] pt-[32px] pb-[40px]">
-        {/* تیتر */}
-        <div className="w-full mb-6 px-[4px]">
-          <p className="font-IRANYekanBold text-[16px]">
-            مجوزهای صادره به تفکیک نوع شخص - استان {provinceName || "-"}
-          </p>
-        </div>
+      <div className="w-full bg-white rounded-[15px] pt-[24px] pb-[32px] px-[24px]">
 
-        {/* فیلترها + دکمه اکسل */}
-        <div className="w-full flex flex-wrap items-end justify-between gap-4 mb-6">
-          {/* فیلترها (راست) */}
-          <div className="flex flex-wrap gap-4 justify-start">
+        <p className="font-IRANYekanBold mb-6 text-lg">
+          مجوزهای صادره به تفکیک نوع شخصیت - استان {provinceName}
+        </p>
+
+        {/* FILTERS */}
+        <div className="w-full flex flex-wrap justify-between gap-4 mb-6">
+
+          <div className="flex gap-3 flex-wrap">
+
             <div className="w-[200px]">
               <MainInput2
                 label="نوع گزارش"
                 listBox
                 listItems={reportTypeOptions}
-                listBoxHolder="انتخاب کنید"
-                onChange={setSelectedReportType}
+                onChange={(v) => { setSelectedReportType(v); setPage(1); }}
               />
             </div>
 
@@ -198,8 +153,7 @@ const Box4 = ({ provinceKey, provinceName }) => {
                 label="نوع درخواست"
                 listBox
                 listItems={requestTypeOptions}
-                listBoxHolder="انتخاب کنید"
-                onChange={setSelectedRequestType}
+                onChange={(v) => { setSelectedRequestType(v); setPage(1); }}
               />
             </div>
 
@@ -208,7 +162,7 @@ const Box4 = ({ provinceKey, provinceName }) => {
                 label="از تاریخ"
                 date
                 value={fromDate}
-                onChange={setFromDate}
+                onChange={(v) => { setFromDate(v); setPage(1); }}
               />
             </div>
 
@@ -217,23 +171,33 @@ const Box4 = ({ provinceKey, provinceName }) => {
                 label="تا تاریخ"
                 date
                 value={toDate}
-                onChange={setToDate}
+                onChange={(v) => { setToDate(v); setPage(1); }}
               />
             </div>
+
           </div>
 
-          {/* دکمه خروجی اکسل (چپ) */}
-          <div className="w-[200px]">
+          {/* <div className="w-[220px]">
             <MainButton
-              label="دانلود اکسل"
+              label="دانلود خروجی اکسل"
               icon={<Analysis />}
               onClick={handleDownloadExcel}
             />
-          </div>
+          </div> */}
+
         </div>
 
-        {/* جدول */}
-        <MainTable2 data={tableData} columns={tableColumns} />
+        <MainTable2
+          data={rows}
+          columns={tableColumns}
+          count={count}
+          page={page}
+          setPage={setPage}
+          row={row}
+          setRow={setRow}
+          loading={loading}
+        />
+
       </div>
     </div>
   );
